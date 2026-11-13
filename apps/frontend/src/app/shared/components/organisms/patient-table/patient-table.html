@@ -15,7 +15,8 @@
       </thead>
       <tbody class="divide-y divide-nutri-rose/[0.03] dark:divide-white/5">
         @for (patient of patients(); track patient.id; let i = $index) {
-          <tr class="group relative hover:bg-nutri-rose/[0.03] dark:hover:bg-white/[0.04] transition-all duration-300"
+          <tr (click)="view.emit(patient)"
+              class="group relative cursor-pointer hover:bg-nutri-rose/[0.04] dark:hover:bg-white/[0.04] transition-all duration-300"
               [ngClass]="{
                   'grayscale opacity-70 !bg-gray-200/70 dark:!bg-gray-800/40': patient.dado_de_baja,
                   '!bg-amber-50/40 dark:!bg-amber-500/5': !patient.acceso_portal && !patient.dado_de_baja
@@ -47,6 +48,13 @@
                     } @else if (!patient.acceso_portal) {
                       <app-a-badge label="PENDIENTE" variant="warning" size="sm" customClass="!bg-amber-500/10 !text-amber-600 !border-amber-500/20"></app-a-badge>
                     }
+                    @if (hasAllergies(patient)) {
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[8px] font-black uppercase tracking-wider shrink-0"
+                            [title]="'Alergias: ' + patient.alergias_alimentarias">
+                        <app-a-icon name="warning" size="10px"></app-a-icon>
+                        <span>Alergia</span>
+                      </span>
+                    }
                   </div>
                   <div class="group/meta relative inline-block max-w-full">
                     <p class="text-[10px] text-nutri-text/50 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5 truncate max-w-full">
@@ -64,7 +72,7 @@
               </div>
             </td>
 
-            <td class="w-[10%] px-3 py-5 text-center">
+            <td class="w-[10%] px-3 py-5 text-center" (click)="$event.stopPropagation()">
                 @if (getMenuStatus(patient) !== 'none') {
                     <div (click)="patient.menu_url && openMenu(patient.menu_url, $event)" 
                          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl cursor-pointer transition-all hover:scale-105 active:scale-95 group/badge shadow-sm border"
@@ -84,7 +92,7 @@
               </div>
             </td>
 
-            <td class="w-[6%] px-3 py-5 text-center">
+            <td class="w-[6%] px-3 py-5 text-center" (click)="$event.stopPropagation()">
               <div class="relative group/tooltip inline-block">
                 <app-a-button (onClick)="toggleTooltip(i + '-prefs', $event)" [disabled]="!patient.alimentos_preferidos && !patient.alimentos_no_agradan"
                         variant="ghost" icon="favorite" size="sm"
@@ -128,7 +136,7 @@
               </div>
             </td>
 
-            <td class="w-[15%] p-2 text-center">
+            <td class="w-[15%] p-2 text-center" (click)="$event.stopPropagation()">
               <div (click)="onObjetivoClick(patient, $event)"
                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl cursor-pointer transition-all hover:scale-105 active:scale-95 group/badge shadow-sm border"
                    [ngClass]="{
@@ -149,30 +157,39 @@
               </div>
             </td>
 
-            <td class="w-[15%] p-2 text-center">
-              <div (click)="onPaqueteClick(patient, $event)"
-                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl cursor-pointer transition-all hover:scale-105 active:scale-95 group/badge shadow-sm border"
-                   [ngClass]="patient.plan_citas ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-slate-500/10 border-slate-500/20 text-slate-500 dark:text-slate-400'">
-                <app-a-icon [name]="patient.plan_citas ? 'event_repeat' : 'event'" size="14px"></app-a-icon>
-                <span class="text-[9px] font-black uppercase tracking-widest">
-                  {{ patient.plan_citas ? (patient.plan_citas_completadas || 0) + ' de ' + patient.plan_citas : 'Única' }}
-                </span>
+            <td class="w-[15%] p-2 text-center" (click)="$event.stopPropagation()">
+              <div class="inline-flex flex-col items-center">
+                <div (click)="onPaqueteClick(patient, $event)"
+                     class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl cursor-pointer transition-all hover:scale-105 active:scale-95 group/badge shadow-sm border"
+                     [ngClass]="patient.plan_citas ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-slate-500/10 border-slate-500/20 text-slate-500 dark:text-slate-400'">
+                  <app-a-icon [name]="patient.plan_citas ? 'event_repeat' : 'event'" size="14px"></app-a-icon>
+                  <span class="text-[9px] font-black uppercase tracking-widest">
+                    {{ patient.plan_citas ? (patient.plan_citas_completadas || 0) + ' de ' + patient.plan_citas : 'Única' }}
+                  </span>
+                </div>
+                @if (patient.plan_citas) {
+                  <div class="w-16 h-1 bg-emerald-500/20 dark:bg-emerald-500/30 rounded-full overflow-hidden mt-1.5" [title]="getAppointmentProgress(patient) + '% completado'">
+                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" [style.width.%]="getAppointmentProgress(patient)"></div>
+                  </div>
+                }
               </div>
             </td>
 
-            <td class="w-[13%] pr-6 pl-2 py-5 text-right">
+            <td class="w-[13%] pr-6 pl-2 py-5 text-right" (click)="$event.stopPropagation()">
               <div class="flex items-center justify-end gap-2 px-2">
                 <app-a-button 
                   variant="primary" 
                   size="sm" 
-                  icon="visibility" 
+                  icon="visibility"
+                  label="Abrir"
+                  customClass="!h-8 !px-2.5 !text-[9px] !font-bold !tracking-wider"
                   (onClick)="view.emit(patient)">
                 </app-a-button>
                 <app-a-button 
                   variant="ghost" 
                   size="sm" 
                   icon="delete" 
-                  customClass="hover:!text-rose-500 dark:text-slate-500 dark:hover:!text-rose-500"
+                  customClass="hover:!text-rose-500 dark:text-slate-500 dark:hover:!text-rose-500 !h-8 !w-8"
                   (onClick)="delete.emit(patient)">
                 </app-a-button>
               </div>

@@ -1,12 +1,12 @@
 <header class="fixed top-0 left-0 right-0 z-[100] bg-white/90 dark:bg-[#080808]/90 backdrop-blur-xl border-b border-nutri-rose/5 dark:border-white/5 transition-all duration-300">
-    <div class="max-w-7xl mx-auto h-16 sm:h-20 md:h-24 px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
+    <div class="max-w-7xl mx-auto h-16 sm:h-18 md:h-20 px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
         
         <!-- Left: Branding -->
         <div class="flex items-center gap-2 sm:gap-6 shrink-0">
             <div class="flex flex-col">
                 <app-a-badge label="Panel de Control" variant="primary" size="sm" customClass="mb-0.5 sm:mb-1 !px-1.5 sm:!px-2 !py-0.5 !text-[7px] sm:!text-[8px] hidden xs:inline-flex"></app-a-badge>
                 <img ngSrc="images/logo.png" alt="Nutrilev Logo" width="120" height="46" 
-                     class="h-8 sm:h-10 md:h-12 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
+                     class="h-8 sm:h-9 md:h-10 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
             </div>
         </div>
 
@@ -32,8 +32,9 @@
                 <button (click)="openAi.emit()" 
                         aria-label="Automatización IA"
                         title="Automatización IA"
-                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-nutri-rose/10 text-nutri-rose/80 dark:text-nutri-rose/70 hover:text-nutri-rose hover:shadow-[0_0_15px_rgba(235,100,105,0.3)] active:scale-95">
+                        class="h-8 sm:h-9 md:h-10 px-2 sm:px-2.5 md:px-3 rounded-lg sm:rounded-xl flex items-center gap-1.5 transition-all duration-300 hover:bg-nutri-rose/10 text-nutri-rose/80 dark:text-nutri-rose/70 hover:text-nutri-rose hover:shadow-[0_0_15px_rgba(235,100,105,0.3)] active:scale-95 cursor-pointer">
                     <app-a-icon name="auto_awesome" size="16px" customClass="animate-pulse"></app-a-icon>
+                    <span class="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider text-nutri-rose">Generador IA</span>
                 </button>
 
                 <!-- Sync -->

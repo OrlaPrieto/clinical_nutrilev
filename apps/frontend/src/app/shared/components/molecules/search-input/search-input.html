@@ -8,10 +8,14 @@
     (valueChange)="onInput($event)">
   </app-a-input>
   
-    @if (value()) {
+  @if (value()) {
     <button (click)="onClear()" 
-            class="absolute right-6 top-1/2 -translate-y-1/2 text-nutri-text/20 hover:text-nutri-rose transition-colors flex items-center justify-center">
-      <app-a-icon name="cancel" customClass="text-lg"></app-a-icon>
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-nutri-text/30 hover:text-nutri-rose transition-colors flex items-center justify-center cursor-pointer">
+      <app-a-icon name="cancel" customClass="text-base"></app-a-icon>
     </button>
+  } @else {
+    <div class="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none items-center gap-0.5 px-2 py-0.5 rounded-lg bg-nutri-rose/5 dark:bg-white/5 border border-nutri-rose/10 dark:border-white/10 text-[10px] font-black text-nutri-text/30 dark:text-slate-500 select-none">
+      <span class="text-[9px]">⌘</span>K
+    </div>
   }
 </div>

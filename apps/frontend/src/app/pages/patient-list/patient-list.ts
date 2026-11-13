@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PatientService } from '../../services/patient';
@@ -136,6 +136,18 @@ export class PatientListPage implements OnInit {
   ngOnInit() {
     this.titleService.setTitle('Panel de Pacientes - Nutrilev');
     this.loadPatients();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardShortcut(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      const input = document.querySelector('app-o-dashboard-header input') as HTMLInputElement | null;
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
   }
 
   async loadPatients(forceRefresh = false) {

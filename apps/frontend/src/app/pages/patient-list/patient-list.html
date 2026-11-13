@@ -9,9 +9,9 @@
     </app-o-dashboard-header>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-h-0 relative z-20 max-w-7xl mx-auto w-full px-3 sm:px-6 md:px-12 pt-36 sm:pt-36 md:pt-32 pb-24 sm:pb-16">
+    <div class="flex-1 flex flex-col min-h-0 relative z-20 max-w-7xl mx-auto w-full px-3 sm:px-6 md:px-12 pt-36 sm:pt-28 md:pt-28 pb-24 sm:pb-16">
         <!-- Patient Status Filter Chips (Smooth horizontal scroll on mobile) -->
-        <div class="flex-initial flex items-center gap-2 sm:gap-3 mb-3 sm:mb-6 overflow-x-auto no-scrollbar py-1.5 px-1 -mx-1 flex-nowrap scroll-smooth touch-pan-x animate-fade-up">
+        <div class="sm:hidden flex-initial flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar py-1.5 px-1 -mx-1 flex-nowrap scroll-smooth touch-pan-x animate-fade-up">
             <app-a-badge 
                 [label]="'Total: ' + totalCount()" 
                 variant="primary" 
@@ -40,6 +40,85 @@
                 [customClass]="'cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 select-none ' + (currentFilter() === 'baja' ? 'opacity-100 ring-2 ring-slate-500/30 ring-offset-2 dark:ring-offset-[#080808]' : 'opacity-50 hover:opacity-80')"
                 (click)="setFilter('baja')">
             </app-a-badge>
+        </div>
+
+        <!-- Desktop KPI Metrics & Quick Filters -->
+        <div class="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-5 sm:mb-6 animate-fade-up">
+            <!-- Total Card -->
+            <button type="button" (click)="setFilter('total')" 
+                    class="group relative flex items-center justify-between p-4 rounded-2xl border transition-all text-left shadow-sm active:scale-[0.98] cursor-pointer"
+                    [ngClass]="currentFilter() === 'total' 
+                        ? 'bg-gradient-to-br from-nutri-rose/15 to-nutri-rose/5 border-nutri-rose/30 shadow-nutri-rose/10 ring-2 ring-nutri-rose/20' 
+                        : 'bg-white/80 dark:bg-[#111111]/80 hover:bg-white dark:hover:bg-[#161616] border-nutri-rose/10 dark:border-white/5 hover:border-nutri-rose/20'">
+                <div class="space-y-1">
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] transition-colors"
+                          [ngClass]="currentFilter() === 'total' ? 'text-nutri-rose' : 'text-nutri-text/50 dark:text-slate-400 group-hover:text-nutri-rose'">
+                        Expedientes
+                    </span>
+                    <div class="text-2xl font-bold font-serif text-nutri-text dark:text-slate-100">{{ totalCount() }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                     [ngClass]="currentFilter() === 'total' ? 'bg-nutri-rose text-white shadow-md shadow-nutri-rose/30' : 'bg-nutri-rose/10 dark:bg-white/5 text-nutri-rose'">
+                    <app-a-icon name="groups" size="20px"></app-a-icon>
+                </div>
+            </button>
+
+            <!-- Activos Card -->
+            <button type="button" (click)="setFilter('activos')" 
+                    class="group relative flex items-center justify-between p-4 rounded-2xl border transition-all text-left shadow-sm active:scale-[0.98] cursor-pointer"
+                    [ngClass]="currentFilter() === 'activos' 
+                        ? 'bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 border-emerald-500/30 shadow-emerald-500/10 ring-2 ring-emerald-500/20' 
+                        : 'bg-white/80 dark:bg-[#111111]/80 hover:bg-white dark:hover:bg-[#161616] border-nutri-rose/10 dark:border-white/5 hover:border-emerald-500/20'">
+                <div class="space-y-1">
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] transition-colors"
+                          [ngClass]="currentFilter() === 'activos' ? 'text-emerald-600 dark:text-emerald-400' : 'text-nutri-text/50 dark:text-slate-400 group-hover:text-emerald-600'">
+                        Activos Portal
+                    </span>
+                    <div class="text-2xl font-bold font-serif text-emerald-600 dark:text-emerald-400">{{ activeCount() }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                     [ngClass]="currentFilter() === 'activos' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30' : 'bg-emerald-500/10 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'">
+                    <app-a-icon name="check_circle" size="20px"></app-a-icon>
+                </div>
+            </button>
+
+            <!-- Pendientes Card -->
+            <button type="button" (click)="setFilter('pendientes')" 
+                    class="group relative flex items-center justify-between p-4 rounded-2xl border transition-all text-left shadow-sm active:scale-[0.98] cursor-pointer"
+                    [ngClass]="currentFilter() === 'pendientes' 
+                        ? 'bg-gradient-to-br from-amber-500/15 to-amber-500/5 border-amber-500/30 shadow-amber-500/10 ring-2 ring-amber-500/20' 
+                        : 'bg-white/80 dark:bg-[#111111]/80 hover:bg-white dark:hover:bg-[#161616] border-nutri-rose/10 dark:border-white/5 hover:border-amber-500/20'">
+                <div class="space-y-1">
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] transition-colors"
+                          [ngClass]="currentFilter() === 'pendientes' ? 'text-amber-600 dark:text-amber-400' : 'text-nutri-text/50 dark:text-slate-400 group-hover:text-amber-600'">
+                        Sin Portal
+                    </span>
+                    <div class="text-2xl font-bold font-serif text-amber-600 dark:text-amber-400">{{ pendingCount() }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                     [ngClass]="currentFilter() === 'pendientes' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/30' : 'bg-amber-500/10 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400'">
+                    <app-a-icon name="schedule" size="20px"></app-a-icon>
+                </div>
+            </button>
+
+            <!-- Baja Card -->
+            <button type="button" (click)="setFilter('baja')" 
+                    class="group relative flex items-center justify-between p-4 rounded-2xl border transition-all text-left shadow-sm active:scale-[0.98] cursor-pointer"
+                    [ngClass]="currentFilter() === 'baja' 
+                        ? 'bg-gradient-to-br from-slate-500/15 to-slate-500/5 border-slate-500/30 shadow-slate-500/10 ring-2 ring-slate-500/20' 
+                        : 'bg-white/80 dark:bg-[#111111]/80 hover:bg-white dark:hover:bg-[#161616] border-nutri-rose/10 dark:border-white/5 hover:border-slate-500/20'">
+                <div class="space-y-1">
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] transition-colors"
+                          [ngClass]="currentFilter() === 'baja' ? 'text-slate-600 dark:text-slate-300' : 'text-nutri-text/50 dark:text-slate-400 group-hover:text-slate-600'">
+                        En Pausa / Baja
+                    </span>
+                    <div class="text-2xl font-bold font-serif text-slate-600 dark:text-slate-300">{{ bajaCount() }}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                     [ngClass]="currentFilter() === 'baja' ? 'bg-slate-600 text-white shadow-md shadow-slate-600/30' : 'bg-slate-500/10 dark:bg-white/5 text-slate-500 dark:text-slate-400'">
+                    <app-a-icon name="person_off" size="20px"></app-a-icon>
+                </div>
+            </button>
         </div>
 
         <!-- Unified Table + Footer Container -->

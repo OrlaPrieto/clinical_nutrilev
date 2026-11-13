@@ -65,6 +65,18 @@ export class PatientTableOrganism {
     return diffDays <= limit ? 'active' : 'expired';
   }
 
+  getAppointmentProgress(patient: Patient): number {
+    if (!patient.plan_citas || patient.plan_citas <= 0) return 0;
+    const completed = patient.plan_citas_completadas || 0;
+    return Math.min(100, Math.round((completed / patient.plan_citas) * 100));
+  }
+
+  hasAllergies(patient: Patient): boolean {
+    if (!patient.alergias_alimentarias) return false;
+    const clean = patient.alergias_alimentarias.trim().toLowerCase();
+    return clean.length > 0 && clean !== 'ninguna' && clean !== 'ninguno' && clean !== 'no' && clean !== 'sin alergias';
+  }
+
   openMenu(url: string, event: Event) {
     event.stopPropagation();
     if (url) {
