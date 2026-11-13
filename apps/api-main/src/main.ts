@@ -32,9 +32,15 @@ async function bootstrap() {
   app.enableCors({
     origin: (origin, callback) => {
       // Allow if no origin (like mobile apps or curl), if in allowed list, or if it's a Vercel preview deployment for this project
+      const isNutrilevDomain =
+        origin &&
+        (origin.endsWith('nutrilevnutricion.com') ||
+          origin.endsWith('nutrilevespecializada.com'));
+
       if (
         !origin ||
         allowedOrigins.includes(origin) ||
+        isNutrilevDomain ||
         (isDev && origin.includes('localhost')) ||
         (origin.includes('vercel.app') && origin.includes('clinical-nutrilev'))
       ) {

@@ -13,7 +13,7 @@ export class NotificationsService {
   ) {
     const vapidPublicKey = this.configService.get<string>('VAPID_PUBLIC_KEY');
     const vapidPrivateKey = this.configService.get<string>('VAPID_PRIVATE_KEY');
-    const emailFrom = this.configService.get<string>('EMAIL_FROM') || 'citas@nutrilevespecializada.com';
+    const emailFrom = this.configService.get<string>('EMAIL_FROM') || 'citas@nutrilevnutricion.com';
 
     if (vapidPublicKey && vapidPrivateKey) {
       webpush.setVapidDetails(
