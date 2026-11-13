@@ -78,7 +78,7 @@
                 </div>
             </div>
 
-            <!-- Logout Desktop -->
+            <!-- Logout Desktop (On mobile, logout is in the bottom navigation bar) -->
             <app-a-button 
                 variant="outline" 
                 label="Salir" 
@@ -87,15 +87,6 @@
                 customClass="!rounded-2xl border-nutri-rose/10 dark:border-white/10 hover:border-nutri-rose/30 !h-12 !px-5 text-[10px] font-black uppercase tracking-widest transition-all dark:text-slate-400 hidden sm:flex"
                 (onClick)="logout.emit()">
             </app-a-button>
-
-            <!-- Mobile Logout: High contrast, thumb-friendly, labeled -->
-            <button (click)="logout.emit()" 
-                    aria-label="Cerrar sesión"
-                    title="Cerrar sesión"
-                    class="sm:hidden min-w-[38px] h-9 px-2 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 dark:border-rose-500/30 flex items-center justify-center gap-1 active:scale-95 active:bg-rose-500 active:text-white transition-all shadow-sm">
-                <app-a-icon name="logout" size="16px"></app-a-icon>
-                <span class="text-[9px] font-black tracking-wider uppercase">Salir</span>
-            </button>
         </div>
     </div>
 
