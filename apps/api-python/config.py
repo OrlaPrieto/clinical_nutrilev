@@ -8,7 +8,15 @@ if root_env.exists():
     load_dotenv(root_env)
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200")
-ALLOWED_ORIGINS = [FRONTEND_URL, "https://app.clinicanutrilev.com"]
+ALLOWED_ORIGINS = [
+    FRONTEND_URL,
+    "https://app.nutrilevnutricion.com",
+    "https://nutrilevnutricion.com",
+    "https://www.nutrilevnutricion.com",
+    "https://nutrilevespecializada.com",
+    "https://www.nutrilevespecializada.com",
+    "https://app.clinicanutrilev.com",
+]
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY")
 
