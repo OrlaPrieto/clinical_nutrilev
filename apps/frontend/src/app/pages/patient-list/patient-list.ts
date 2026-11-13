@@ -54,6 +54,7 @@ export class PatientListPage implements OnInit {
   selectedPatient = signal<Patient | null>(null);
   showDeleteConfirm = signal<boolean>(false);
   patientToDelete = signal<Patient | null>(null);
+  showLogoutConfirmModal = signal<boolean>(false);
 
   // Pagination Signals
   currentPage = signal<number>(1);
@@ -338,6 +339,28 @@ export class PatientListPage implements OnInit {
     const p = this.quickEditPatient();
     if (p) {
       p.plan_citas_completadas = 0;
+    }
+  }
+
+  openLogoutConfirm() {
+    this.showLogoutConfirmModal.set(true);
+  }
+
+  closeLogoutConfirm() {
+    this.showLogoutConfirmModal.set(false);
+  }
+
+  async confirmLogout() {
+    this.showLogoutConfirmModal.set(false);
+    await this.authService.logout();
+  }
+
+  scrollToTop() {
+    const tableContainer = document.querySelector('.scroll-premium');
+    if (tableContainer) {
+      tableContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 }
