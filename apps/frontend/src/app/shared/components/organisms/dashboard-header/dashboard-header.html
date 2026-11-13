@@ -1,12 +1,12 @@
-<header class="fixed top-0 left-0 right-0 z-[100] bg-white/80 dark:bg-[#080808]/80 backdrop-blur-xl border-b border-nutri-rose/5 dark:border-white/5 transition-all duration-300">
-    <div class="max-w-7xl mx-auto h-24 px-6 md:px-12 flex items-center justify-between gap-8">
+<header class="fixed top-0 left-0 right-0 z-[100] bg-white/90 dark:bg-[#080808]/90 backdrop-blur-xl border-b border-nutri-rose/5 dark:border-white/5 transition-all duration-300">
+    <div class="max-w-7xl mx-auto h-16 sm:h-20 md:h-24 px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
         
         <!-- Left: Branding -->
-        <div class="flex items-center gap-6 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-6 shrink-0">
             <div class="flex flex-col">
-                <app-a-badge label="Panel de Control" variant="primary" size="sm" customClass="mb-1 !px-2 !py-0.5 !text-[8px]"></app-a-badge>
+                <app-a-badge label="Panel de Control" variant="primary" size="sm" customClass="mb-0.5 sm:mb-1 !px-1.5 sm:!px-2 !py-0.5 !text-[7px] sm:!text-[8px] hidden xs:inline-flex"></app-a-badge>
                 <img ngSrc="images/logo.png" alt="Nutrilev Logo" width="120" height="46" 
-                     class="h-12 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
+                     class="h-8 sm:h-10 md:h-12 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
             </div>
         </div>
 
@@ -25,31 +25,35 @@
         }
 
         <!-- Right: Actions -->
-        <div class="flex items-center gap-2 md:gap-4 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 md:gap-4 shrink-0">
             
-            <div class="flex items-center bg-nutri-bg/50 dark:bg-white/5 rounded-2xl p-1 gap-1 border border-nutri-rose/10 dark:border-white/5 transition-colors">
+            <div class="flex items-center bg-nutri-bg/50 dark:bg-white/5 rounded-xl sm:rounded-2xl p-0.5 sm:p-1 gap-0.5 sm:gap-1 border border-nutri-rose/10 dark:border-white/5 transition-colors">
                 <!-- AI Button -->
                 <button (click)="openAi.emit()" 
-                        class="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-nutri-rose/10 text-nutri-rose/70 dark:text-nutri-rose/60 hover:text-nutri-rose hover:shadow-[0_0_15px_rgba(235,100,105,0.3)]">
-                    <app-a-icon name="auto_awesome" size="18px" customClass="animate-pulse"></app-a-icon>
+                        aria-label="Automatización IA"
+                        title="Automatización IA"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-nutri-rose/10 text-nutri-rose/80 dark:text-nutri-rose/70 hover:text-nutri-rose hover:shadow-[0_0_15px_rgba(235,100,105,0.3)] active:scale-95">
+                    <app-a-icon name="auto_awesome" size="16px" customClass="animate-pulse"></app-a-icon>
                 </button>
 
                 <!-- Sync -->
                 <button (click)="sync.emit()" 
                         [disabled]="loading()"
-                        class="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-white dark:hover:bg-white/10 text-nutri-text/40 dark:text-white/40 hover:text-nutri-rose dark:hover:text-nutri-rose disabled:opacity-50 group">
-                    <app-a-icon [name]="loading() ? 'sync' : 'sync'" size="18px" [customClass]="loading() ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'"></app-a-icon>
+                        aria-label="Sincronizar"
+                        title="Sincronizar base de datos"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 hover:bg-white dark:hover:bg-white/10 text-nutri-text/60 dark:text-white/60 hover:text-nutri-rose dark:hover:text-nutri-rose disabled:opacity-50 active:scale-95 group">
+                    <app-a-icon [name]="loading() ? 'sync' : 'sync'" size="16px" [customClass]="loading() ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'"></app-a-icon>
                 </button>
 
                 <!-- Discrete Theme Selector -->
-                <div class="group relative flex items-center h-10 px-2 rounded-xl transition-all duration-300 hover:bg-white dark:hover:bg-white/5">
+                <div class="group relative flex items-center h-8 sm:h-10 px-1 sm:px-2 rounded-lg sm:rounded-xl transition-all duration-300 hover:bg-white dark:hover:bg-white/5">
                     <!-- Trigger Icon -->
-                    <div class="flex items-center justify-center w-8 h-8 text-nutri-text/40 dark:text-white/40 group-hover:text-nutri-rose transition-colors">
-                        <app-a-icon name="palette" size="18px"></app-a-icon>
+                    <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 text-nutri-text/50 dark:text-white/50 group-hover:text-nutri-rose transition-colors">
+                        <app-a-icon name="palette" size="16px"></app-a-icon>
                     </div>
 
                     <!-- Floating Dots (Vertical Reveal) -->
-                    <div class="absolute top-full left-1/2 -translate-x-1/2 mt-1 flex flex-col items-center gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 translate-y-[-10px] group-hover:translate-y-0 bg-white dark:bg-[#111111] p-1.5 rounded-xl shadow-xl border border-nutri-rose/10 dark:border-white/5">
+                    <div class="absolute top-full right-0 sm:left-1/2 sm:-translate-x-1/2 mt-1 flex flex-col items-center gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 translate-y-[-10px] group-hover:translate-y-0 bg-white dark:bg-[#111111] p-1.5 rounded-xl shadow-xl border border-nutri-rose/10 dark:border-white/5 z-50">
                         <!-- Light -->
                         <button (click)="themeService.setTheme('light')" 
                                 class="w-5 h-5 rounded-full bg-[#D81B60] transition-all hover:scale-125 relative ring-offset-2 ring-[#D81B60]/40"
@@ -74,7 +78,7 @@
                 </div>
             </div>
 
-            <!-- Logout -->
+            <!-- Logout Desktop -->
             <app-a-button 
                 variant="outline" 
                 label="Salir" 
@@ -84,15 +88,19 @@
                 (onClick)="logout.emit()">
             </app-a-button>
 
-            <!-- Mobile Logout (Icon only) -->
-            <button (click)="logout.emit()" class="sm:hidden w-12 h-12 rounded-2xl border border-nutri-rose/10 dark:border-white/10 flex items-center justify-center text-nutri-text/40">
-                <app-a-icon name="logout" size="20px"></app-a-icon>
+            <!-- Mobile Logout: High contrast, thumb-friendly, labeled -->
+            <button (click)="logout.emit()" 
+                    aria-label="Cerrar sesión"
+                    title="Cerrar sesión"
+                    class="sm:hidden min-w-[38px] h-9 px-2 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 dark:border-rose-500/30 flex items-center justify-center gap-1 active:scale-95 active:bg-rose-500 active:text-white transition-all shadow-sm">
+                <app-a-icon name="logout" size="16px"></app-a-icon>
+                <span class="text-[9px] font-black tracking-wider uppercase">Salir</span>
             </button>
         </div>
     </div>
 
     <!-- Mobile Search Bar (Only visible on small screens) -->
-    <div class="md:hidden px-6 pb-4 animate-fade-in">
+    <div class="md:hidden px-3 sm:px-6 pb-2.5 sm:pb-3 animate-fade-in">
         <app-m-search-input 
             [value]="searchTerm()" 
             [loading]="loading()" 
