@@ -634,17 +634,25 @@ def _segment_menu_document(full_text: str) -> dict:
     }
 
 
-def _call_gemini_micro_task(prompt: str, schema: dict, gemini_key: str, task_name: str = "MicroTask") -> dict:
-    """Ejecuta una subtarea atómica de Gemini con conmutación inmediata ante 503/404."""
+def _call_gemini_micro_task(
+    prompt: str,
+    schema: dict,
+    gemini_key: str,
+    task_name: str = "MicroTask",
+    pdf_bytes: Optional[bytes] = None,
+    thinking_budget: int = 0,
+) -> dict:
+    """Executes an atomic Gemini task with immediate fallback on 503/404 and optional multimodal PDF input."""
     import time
     import json
     from google import genai
     from google.genai import types
     from services.gemini_engine import _resolve_model
 
+    timeout_ms = 50000 if pdf_bytes else 30000
     client = genai.Client(
         api_key=gemini_key,
-        http_options=types.HttpOptions(timeout=25000)
+        http_options=types.HttpOptions(timeout=timeout_ms)
     )
     models_to_try = _resolve_model(client)
     last_exception = None
@@ -652,9 +660,8 @@ def _call_gemini_micro_task(prompt: str, schema: dict, gemini_key: str, task_nam
     for model in models_to_try:
         for attempt in range(2):
             try:
-                print(f"[MenuParser AI] [{task_name}] Invoking {model} (attempt {attempt + 1})...")
-                
-                # Desactivar thinking budget para respuesta instantánea (<1s) en modelos 2.5 / 3.x
+                print(f"[MenuParser AI] [{task_name}] Invoking {model} (attempt {attempt + 1}, multimodal={bool(pdf_bytes)}, thinking={thinking_budget})...")
+
                 config_kwargs = {
                     "temperature": 0.1,
                     "max_output_tokens": 8192,
@@ -663,13 +670,18 @@ def _call_gemini_micro_task(prompt: str, schema: dict, gemini_key: str, task_nam
                 }
                 try:
                     if hasattr(types, 'ThinkingConfig'):
-                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=thinking_budget)
                 except Exception:
                     pass
 
+                parts = []
+                if pdf_bytes:
+                    parts.append(types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"))
+                parts.append(types.Part.from_text(text=prompt))
+
                 response = client.models.generate_content(
                     model=model,
-                    contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                    contents=[types.Content(role="user", parts=parts)],
                     config=types.GenerateContentConfig(**config_kwargs),
                 )
                 text = response.text.strip()
@@ -678,7 +690,7 @@ def _call_gemini_micro_task(prompt: str, schema: dict, gemini_key: str, task_nam
                 err_str = str(e).lower()
                 print(f"[MenuParser AI] [{task_name}] Error with {model}: {e}")
                 last_exception = e
-                
+
                 is_not_found = any(kw in err_str for kw in ["404", "not_found", "deprecated"])
                 if is_not_found:
                     break
@@ -699,7 +711,7 @@ def _call_gemini_micro_task(prompt: str, schema: dict, gemini_key: str, task_nam
                         print(f"[MenuParser AI] [{task_name}] Model {model} rate limit wait ({delay:.1f}s) is too long. Discarding immediately.")
                         break  # Fall back to next model immediately
                     if attempt == 0:
-                        sleep_time = min(delay + 1.0 if delay > 0 else 3.0, 5.0)
+                        sleep_time = min(delay + 1.0 if delay > 0 else 3.0, 10.0)
                         time.sleep(sleep_time)
                         continue
                 break
@@ -889,20 +901,33 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
     file_bytes = response.content
     content_type = response.headers.get('Content-Type', '')
 
-    # 1. Extraer texto plano de todas las páginas del PDF o tablas de DOCX
+    # 1. Extraer texto con preservación de estructura tabular (DOCX/PDF) y preparar PDF multimodal
     full_text = ""
-    if 'officedocument.wordprocessingml.document' in content_type or menu_url.endswith('.docx'):
-        print("[MenuParser AI] Parsing DOCX...")
+    pdf_bytes: Optional[bytes] = None
+    is_docx = 'officedocument.wordprocessingml.document' in content_type or menu_url.lower().split('?')[0].endswith('.docx')
+    if is_docx:
+        print("[MenuParser AI] Parsing DOCX with table row preservation...")
         doc = Document(io.BytesIO(file_bytes))
-        full_text = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])
+        table_lines = []
+        for t in doc.tables:
+            for r in t.rows:
+                row_cells = [c.text.strip().replace("\n", " ") for c in r.cells]
+                if any(row_cells):
+                    table_lines.append(" | ".join(row_cells))
+        full_text = "\n".join([p.text for p in doc.paragraphs if p.text.strip()] + table_lines)
     else:
-        print("[MenuParser AI] Parsing PDF...")
+        print("[MenuParser AI] Parsing PDF (multimodal + layout text)...")
+        if file_bytes[:4] == b'%PDF' or 'pdf' in content_type.lower() or menu_url.lower().split('?')[0].endswith('.pdf'):
+            pdf_bytes = file_bytes
         reader = PdfReader(io.BytesIO(file_bytes))
         for page_idx, page in enumerate(reader.pages):
-            page_text = page.extract_text() or ""
+            try:
+                page_text = page.extract_text(extraction_mode="layout") or ""
+            except TypeError:
+                page_text = page.extract_text() or ""
             full_text += f"\n--- PÁGINA {page_idx + 1} ---\n" + page_text
 
-    print(f"[MenuParser AI] Extracted raw text length: {len(full_text)}")
+    print(f"[MenuParser AI] Extracted raw text length: {len(full_text)}, multimodal_pdf={bool(pdf_bytes)}")
     cleaned_text = _clean_and_trim_menu_text(full_text)
 
     # 2. Esquema unificado completo
@@ -976,7 +1001,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
     prompt = f"""
     Eres un nutriólogo clínico experto de máxima precisión. Digitaliza el 100% del siguiente plan de alimentación:
     
-    TEXTO COMPLETO DEL DOCUMENTO:
+    TEXTO DE REFERENCIA DEL DOCUMENTO (si se adjunta PDF visual, úsalo como fuente principal de columnas y celdas):
     \"\"\"
     {cleaned_text}
     \"\"\"
@@ -984,10 +1009,12 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
     REGLAS DE DIGITALIZACIÓN OBLIGATORIAS:
     1. EXTRACCIÓN TOTAL DE TODOS LOS DÍAS / OPCIONES:
        - Si el plan es semanal (LUNES a DOMINGO): DEBES incluir una sección para CADA UNO de los 7 días de la semana sin omitir ninguno.
-       - Si el plan es por opciones (Menú 1, Menú 2, Menú 3, etc.): DEBES incluir TODAS y cada una de las opciones del documento.
-    2. TIEMPOS DE COMIDA COMPLETOS:
-       - Para cada día u opción, extrae TODOS los tiempos de comida: Desayuno, Licuado/Batido, Colación 1/Matutina, Comida, Colación 2/Vespertina, Cena y Bebidas.
-       - NUNCA omitas colaciones, snacks ni bebidas.
+       - Si el plan es por opciones (Menú 1, Menú 2, Menú 3, etc.): DEBES incluir TODAS y cada una de las opciones del documento sin mezclar columnas.
+       - Si existe una fila combinada a lo ancho de toda la tabla (ej. una COLACIÓN compartida que aplica para todos los días o menús), inclúyela dentro de CADA sección/día/menú correspondiente.
+    2. TIEMPOS DE COMIDA E INGREDIENTES COMPLETOS:
+       - Para cada día u opción, extrae TODOS los tiempos de comida: Licuado/Batido, Desayuno, Colación 1/A.M., Comida, Colación 2/P.M., Cena y Bebidas.
+       - NUNCA omitas colaciones, snacks, tés, aceites (ej. aceite en aerosol), condimentos (limón, cilantro, albahaca, salsa) ni postres/suplementos (gelatina, nueces, almendras, proteína en polvo).
+       - Desglosa los ingredientes dentro de paréntesis o ensaladas compuestas (ej. "ensalada (lechuga, pepino, repollo morado)" o "Licuado Verde (pepino, espinacas, manzana, chía)") como ítems individuales claros en `ingredientes` con su cantidad aproximada.
     3. TÍTULOS DE PLATILLOS DESCRIPTIVOS ('platillo'):
        - PROHIBIDO usar palabras genéricas como 'Desayuno', 'Comida', 'Cena', 'Colación', 'Snack' o 'Bebida' como nombre del platillo.
        - Si el texto trae el nombre (ej. junto a MENÚ 1 o en la comida), úsalo.
@@ -998,7 +1025,28 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
        - Para cada platillo incluye 'termino_busqueda_imagen' con 2 a 4 palabras clave en inglés.
     """
 
-    parsed = _call_gemini_micro_task(prompt, menu_schema, gemini_key, task_name="UnifiedMenuParser")
+    try:
+        parsed = _call_gemini_micro_task(
+            prompt,
+            menu_schema,
+            gemini_key,
+            task_name="UnifiedMenuParser",
+            pdf_bytes=pdf_bytes,
+            thinking_budget=1024,
+        )
+    except Exception as multimodal_err:
+        if pdf_bytes:
+            print(f"[MenuParser AI] Multimodal PDF failed ({multimodal_err}), retrying with layout text-only...")
+            parsed = _call_gemini_micro_task(
+                prompt,
+                menu_schema,
+                gemini_key,
+                task_name="UnifiedMenuParserTextFallback",
+                pdf_bytes=None,
+                thinking_budget=1024,
+            )
+        else:
+            raise
     if not parsed or not isinstance(parsed, dict):
         parsed = {}
 
