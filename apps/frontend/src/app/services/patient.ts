@@ -160,11 +160,11 @@ export class PatientService {
     return result;
   }
 
-  async getShoppingList(menuUrl: string): Promise<ShoppingCategory[]> {
+  async getShoppingList(menuUrl: string, forceRefresh?: boolean): Promise<ShoppingCategory[]> {
     if (this.authService.isDevMode()) {
       return new Promise<ShoppingCategory[]>(resolve => setTimeout(() => resolve(JSON.parse(JSON.stringify(MOCK_SHOPPING_LIST))), 500));
     }
-    return firstValueFrom(this.http.post<ShoppingCategory[]>(`${this.apiUrl}/shopping-list`, { menu_url: menuUrl }));
+    return firstValueFrom(this.http.post<ShoppingCategory[]>(`${this.apiUrl}/shopping-list`, { menu_url: menuUrl, forceRefresh }));
   }
 
   async getParsedMenu(menuUrl: string, forceRefresh?: boolean): Promise<any> {

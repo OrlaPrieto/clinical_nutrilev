@@ -610,7 +610,7 @@ export class PortalPage implements OnInit, OnDestroy {
     }
   }
 
-  async fetchShoppingList() {
+  async fetchShoppingList(forceRefresh = false) {
     if (this.loadingShoppingList()) return;
     if (this.state.shoppingListInterval) {
       clearInterval(this.state.shoppingListInterval);
@@ -657,7 +657,7 @@ export class PortalPage implements OnInit, OnDestroy {
     }, 1000);
 
     try {
-      const list = await this.patientService.getShoppingList(menu.url);
+      const list = await this.patientService.getShoppingList(menu.url, forceRefresh);
       clearInterval(this.state.shoppingListInterval);
       this.shoppingListProgress.set(100);
       this.shoppingListLoadingMessage.set('¡Lista generada con éxito!');
@@ -714,8 +714,13 @@ export class PortalPage implements OnInit, OnDestroy {
   }
 
   async retryShoppingList() {
+    const p = this.patient();
+    const menu = this.getActiveMenu();
+    if (p && menu?.created_at) {
+      this.storageService.removeItem(`nutri_shop_list_${p.email}_${menu.created_at}`);
+    }
     this.shoppingList.set([]);
-    await this.fetchShoppingList();
+    await this.fetchShoppingList(true);
   }
 
   toggleShoppingItem(category: string, item: ShoppingItem) {
