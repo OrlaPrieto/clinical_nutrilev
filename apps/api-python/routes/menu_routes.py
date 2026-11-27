@@ -255,10 +255,11 @@ def get_shopping_list():
     if request.method == 'OPTIONS':
         return '', 200
     
-    data = request.json
+    data = request.json or {}
     menu_url = data.get('menu_url')
+    parsed_menu = data.get('parsed_menu')
     
-    if not menu_url or not is_safe_url(menu_url):
+    if (not parsed_menu or not isinstance(parsed_menu, dict) or not parsed_menu.get("secciones")) and (not menu_url or not is_safe_url(menu_url)):
         return jsonify({"error": "Invalid or restricted menu URL"}), 400
         
     gemini_key = GEMINI_API_KEY # Strictly from environment
@@ -266,8 +267,11 @@ def get_shopping_list():
     try:
         from services.ai_service import parse_menu_document_to_json, generate_shopping_list_from_parsed_menu_ai, build_shopping_list_from_parsed_menu
 
-        # 1. Digitalizar el menú (1 sola llamada atómica ultra rápida de 2s)
-        parsed_menu = parse_menu_document_to_json(menu_url, gemini_key)
+        # 1. Reutilizar menú ya digitalizado si viene de caché, o digitalizar solo si hace falta
+        if parsed_menu and isinstance(parsed_menu, dict) and parsed_menu.get("secciones"):
+            print(f"[ShoppingList] Reusing cached parsed_menu with {len(parsed_menu.get('secciones', []))} sections.")
+        else:
+            parsed_menu = parse_menu_document_to_json(menu_url, gemini_key)
         
         # 2. Generar la lista de compras clínica enriquecida con IA a partir del menú ya estructurado
         if parsed_menu and parsed_menu.get("secciones"):

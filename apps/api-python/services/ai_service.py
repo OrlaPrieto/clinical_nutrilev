@@ -237,79 +237,192 @@ def generate_shopping_list_json(menu_data: dict, gemini_key: str) -> list:
     import json
     import traceback
     from google import genai
+def _normalize_text_for_match(text: str) -> str:
+    """Normalizes Spanish text for accent-insensitive matching."""
+    import unicodedata
+    s = (text or "").strip().lower()
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
+def _parse_amount_and_unit(amount_str: str):
+    """Extracts leading numeric value (including fractions like 1/2, 3/4) and normalized unit."""
+    import re
+    s = (amount_str or "").strip()
+    if not s:
+        return None, ""
+    m = re.match(r"^\s*(\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)\s*(.*)$", s)
+    if not m:
+        return None, s.lower()
+    num_raw, rest = m.group(1), m.group(2).strip()
+    try:
+        if " " in num_raw and "/" in num_raw:
+            whole, frac = num_raw.split(" ", 1)
+            n, d = frac.split("/", 1)
+            val = float(whole) + (float(n) / float(d))
+        elif "/" in num_raw:
+            n, d = num_raw.split("/", 1)
+            val = float(n) / float(d)
+        else:
+            val = float(num_raw.replace(",", "."))
+    except (ValueError, ZeroDivisionError):
+        return None, s.lower()
+
+    unit_norm = rest.lower()
+    unit_aliases = {
+        "pza": "piezas", "pzas": "piezas", "pieza": "piezas", "piezas": "piezas",
+        "tza": "tazas", "tzas": "tazas", "taza": "tazas", "tazas": "tazas",
+        "reb": "rebanadas", "rebanada": "rebanadas", "rebanadas": "rebanadas",
+        "cda": "cdas", "cdas": "cdas", "cucharada": "cdas", "cucharadas": "cdas",
+        "cdita": "cditas", "cditas": "cditas", "cucharadita": "cditas",
+        "g": "g", "gr": "g", "gramo": "g", "gramos": "g",
+        "kg": "kg", "ml": "ml", "l": "l", "litro": "l", "litros": "l",
+        "lata": "latas", "latas": "latas", "scoop": "scoops", "scoops": "scoops",
+        "mitad": "mitades", "mitades": "mitades",
+    }
+    first_word = unit_norm.split(" ")[0].rstrip(".,") if unit_norm else ""
+    canon_unit = unit_aliases.get(first_word, first_word)
+    return val, canon_unit
+
+
+def _aggregate_amounts(amounts: list) -> str:
+    """Sums numeric amounts by matching unit instead of truncating occurrences."""
+    if not amounts:
+        return "Según plan"
+    totals_by_unit = {}
+    unparsed = []
+    for raw in amounts:
+        val, unit = _parse_amount_and_unit(raw)
+        if val is not None and unit:
+            totals_by_unit[unit] = totals_by_unit.get(unit, 0.0) + val
+        elif raw and raw not in unparsed:
+            unparsed.append(raw)
+
+    parts = []
+    for unit, total in totals_by_unit.items():
+        if unit == "g" and total >= 1000:
+            parts.append(f"{round(total / 1000, 2):g} kg")
+        elif unit == "ml" and total >= 1000:
+            parts.append(f"{round(total / 1000, 2):g} L")
+        else:
+            parts.append(f"{round(total, 2):g} {unit}")
+    parts.extend(unparsed)
+    return " + ".join(parts) if parts else "Según plan"
+
+
+_SHOPPING_CATEGORY_RULES = {
+    "🥩 PROTEÍNAS Y CARNES": {
+        "icon": "🍗",
+        "keywords": [
+            "pollo", "pechuga", "res", "bistec", "carne", "deshebrada", "molida",
+            "atun", "atún", "medallon", "medallón", "pescado", "filete", "salmon",
+            "salmón", "tilapia", "camaron", "camarón", "huevo", "claras", "jamon",
+            "jamón", "pavo", "queso panela", "queso cottage", "cottage", "queso oaxaca",
+            "requeson", "requesón", "tofu", "suero de leche", "proteina", "proteína",
+            "whey", "frijoles", "lentejas", "queso",
+        ],
+        "tip": "Elegir cortes magros y pechuga sin piel; jamón de pavo bajo en sodio."
+    },
+    "🥦 VERDURAS Y HORTALIZAS": {
+        "icon": "🥦",
+        "keywords": [
+            "lechuga", "espinaca", "espinacas", "pepino", "jicama", "jícama",
+            "zanahoria", "betabel", "jitomate", "tomate", "calabacita", "calabaza",
+            "brocoli", "brócoli", "coliflor", "repollo", "col morada", "rabano",
+            "rábano", "elote", "ejotes", "ejote", "nopal", "nopales", "champiñones",
+            "champiñon", "pimiento", "morron", "morrón", "cebolla", "apio", "chayote",
+            "pico de gallo", "salsa verde", "salsa de tomate", "pure de tomate",
+            "puré de tomate", "verduras", "ensalada",
+        ],
+        "tip": "Comprar frescas, lavar y desinfectar al llegar a casa."
+    },
+    "🍎 FRUTAS FRESCAS": {
+        "icon": "🍎",
+        "keywords": [
+            "manzana", "platano", "plátano", "fresas", "fresa", "moras", "frambuesas",
+            "arandanos", "arándanos", "frutos rojos", "papaya", "melon", "melón",
+            "piña", "naranja", "mandarina", "pera", "durazno", "toronja", "uvas",
+            "kiwi", "sandia", "sandía", "mango", "fruta",
+        ],
+        "tip": "Seleccionar piezas firmes en su punto óptimo de maduración natural."
+    },
+    "🍞 CEREALES Y TUBÉRCULOS": {
+        "icon": "🍞",
+        "keywords": [
+            "pan pita", "pan de caja", "pan", "bimbo", "nature own", "tortilla",
+            "tortillas", "avena", "quinoa", "arroz", "galletas de arroz",
+            "galletas habaneras", "galletas", "tostadas", "tostada", "pasta",
+            "tornillo", "coditos", "codito", "espagueti", "papa", "camote",
+            "granola", "all-bran", "cereal",
+        ],
+        "tip": "Preferir versiones 100% integrales y sin azúcares añadidos."
+    },
+    "🥜 GRASAS Y SEMILLAS": {
+        "icon": "🥑",
+        "keywords": [
+            "aguacate", "aceite en aerosol", "aceite", "oliva", "mayonesa",
+            "mantequilla", "queso parmesano", "parmesano", "nuez de la india",
+            "nuez", "nueces", "almendras", "almendra", "cacahuate", "chia", "chía",
+            "linaza", "ajonjoli", "ajonjolí", "semillas", "crema",
+        ],
+        "tip": "Grasas cardiosaludables y semillas naturales sin sal añadida."
+    },
+    "🥛 LÁCTEOS Y BEBIDAS": {
+        "icon": "🥛",
+        "keywords": [
+            "leche de coco", "bebida de coco", "leche", "yogur", "yogurt",
+            "kefir", "kéfir", "te verde", "té verde", "te de", "té", "cafe",
+            "café", "agua de limon", "agua de limón", "bebida",
+        ],
+        "tip": "Leche descremada o vegetal sin azúcar añadida; yogur griego natural."
+    },
+    "🧂 DESPENSA Y CONDIMENTOS": {
+        "icon": "🧂",
+        "keywords": [
+            "limon", "limón", "cilantro", "albahaca", "gelatina", "especias",
+            "condimentos", "sal", "pimienta", "oregano", "orégano", "canela",
+            "stevia", "vainilla", "vinagre", "mostaza", "ajo",
+        ],
+        "tip": "Condimentos naturales para realzar el sabor sin añadir calorías."
+    }
+}
+
+
+def _classify_ingredient_rule(name: str) -> tuple:
+    norm = _normalize_text_for_match(name)
+    for cat_name, cat_info in _SHOPPING_CATEGORY_RULES.items():
+        if any(_normalize_text_for_match(kw) in norm for kw in cat_info["keywords"]):
+            return cat_name, cat_info["icon"], cat_info["tip"]
+    return "🧂 DESPENSA Y CONDIMENTOS", "🛒", "Ingrediente recomendado en tu plan nutricional."
+
+
+def _is_plain_water(name: str) -> bool:
+    norm = _normalize_text_for_match(name)
+    return norm in {"agua", "agua natural", "beber agua", "beber agua natural", "agua simple"} or (
+        "agua natural" in norm and "limon" not in norm and "coco" not in norm
+    )
+
+
 def build_shopping_list_from_parsed_menu(parsed_menu: dict) -> list:
     """
     Construye la lista de compras categorizada y consolidada directamente
-    a partir del menú estructurado en 0ms, sin consumir cuota ni fallar por timeouts.
+    a partir del menú estructurado en 0ms, sumando cantidades reales sin truncar.
     """
     if not parsed_menu or not isinstance(parsed_menu, dict):
         return []
 
-    category_keywords = {
-        "🥩 PROTEÍNAS Y CARNES": {
-            "icon": "🍗",
-            "keywords": ["pollo", "pechuga", "res", "bistec", "carne", "atun", "atún", "pescado", "filete", "salmón", "salmon", "tilapia", "huevo", "claras", "jamon", "jamón", "pavo", "queso", "panela", "requeson", "requesón", "tofu", "atun en agua"],
-            "tip": "Elegir cortes magros y pechuga sin piel; jamón de pavo bajo en sodio."
-        },
-        "🥦 VERDURAS Y HORTALIZAS": {
-            "icon": "🥦",
-            "keywords": ["lechuga", "espinaca", "espinacas", "pepino", "zanahoria", "betabel", "jitomate", "tomate", "calabacita", "calabaza", "brocoli", "brócoli", "coliflor", "nopal", "nopales", "champiñones", "champiñon", "pimiento", "cebolla", "apio", "chayote", "verduras"],
-            "tip": "Comprar frescas, desinfectar y guardar en recipientes herméticos."
-        },
-        "🍎 FRUTAS FRESCAS": {
-            "icon": "🍎",
-            "keywords": ["manzana", "platano", "plátano", "fresas", "fresa", "moras", "frutos rojos", "papaya", "melon", "melón", "piña", "naranja", "toronja", "uvas", "kiwi", "sandia", "sandía", "mango", "durazno", "fruta"],
-            "tip": "Seleccionar piezas en su punto óptimo de maduración natural."
-        },
-        "🍞 CEREALES Y TUBÉRCULOS": {
-            "icon": "🍞",
-            "keywords": ["pan", "bimbo", "tortilla", "tortillas", "avena", "arroz", "pasta", "coditos", "codito", "espagueti", "tostadas", "papa", "camote", "galletas", "cereal"],
-            "tip": "Preferir versiones 100% integrales o sin azúcar añadida (ej. Bimbo Cero Cero)."
-        },
-        "🥜 GRASAS Y SEMILLAS": {
-            "icon": "🥑",
-            "keywords": ["aguacate", "aceite", "oliva", "mayonesa", "crema", "almendras", "almendra", "nuez", "nueces", "cacahuate", "chia", "chía", "semillas", "mantequilla", "crema agria"],
-            "tip": "Grasas cardiosaludables y semillas sin sal añadida."
-        },
-        "🥛 LÁCTEOS Y BEBIDAS": {
-            "icon": "🥛",
-            "keywords": ["leche", "yogur", "yogurt", "kefir", "kéfir", "te", "té", "cafe", "café", "limonada", "agua", "bebida"],
-            "tip": "Leche descremada o vegetal sin azúcar; yogur griego natural."
-        },
-        "🧂 DESPENSA Y CONDIMENTOS": {
-            "icon": "🧂",
-            "keywords": ["sal", "pimienta", "oregano", "orégano", "canela", "stevia", "vainilla", "vinagre", "limon", "limón", "mostaza", "ajo"],
-            "tip": "Condimentos naturales para realzar el sabor sin añadir calorías."
-        }
-    }
+    categorized_items = {cat: {} for cat in _SHOPPING_CATEGORY_RULES}
 
-    categorized_items = {cat: {} for cat in category_keywords}
-
-    # Recorrer todos los ingredientes del plan
     for sec in parsed_menu.get("secciones", []):
         for meal in sec.get("tiempos_comida", []):
             for ing in meal.get("ingredientes", []):
                 name = (ing.get("nombre") or "").strip()
                 amount = (ing.get("cantidad") or "").strip()
-                if not name:
+                if not name or _is_plain_water(name):
                     continue
 
-                name_lower = name.lower()
-                matched_cat = None
-                matched_icon = "🛒"
-                matched_tip = "Ingrediente recomendado en tu plan nutricional."
+                matched_cat, matched_icon, matched_tip = _classify_ingredient_rule(name)
+                norm_key = name.strip().capitalize()
 
-                for cat_name, cat_info in category_keywords.items():
-                    if any(kw in name_lower for kw in cat_info["keywords"]):
-                        matched_cat = cat_name
-                        matched_icon = cat_info["icon"]
-                        matched_tip = cat_info["tip"]
-                        break
-
-                if not matched_cat:
-                    matched_cat = "🧂 DESPENSA Y CONDIMENTOS"
-
-                norm_key = name.capitalize()
                 if norm_key not in categorized_items[matched_cat]:
                     categorized_items[matched_cat][norm_key] = {
                         "icon": matched_icon,
@@ -318,19 +431,18 @@ def build_shopping_list_from_parsed_menu(parsed_menu: dict) -> list:
                         "tip": matched_tip
                     }
                 else:
-                    if amount and amount not in categorized_items[matched_cat][norm_key]["amounts"]:
+                    if amount:
                         categorized_items[matched_cat][norm_key]["amounts"].append(amount)
 
     result_categories = []
     for cat_name, items_dict in categorized_items.items():
         if items_dict:
             items_list = []
-            for item_key, data in items_dict.items():
-                consolidated_amount = ", ".join(data["amounts"][:3]) if data["amounts"] else "Según plan"
+            for _, data in items_dict.items():
                 items_list.append({
                     "icon": data["icon"],
                     "name": data["name"],
-                    "amount": consolidated_amount,
+                    "amount": _aggregate_amounts(data["amounts"]),
                     "tip": data["tip"]
                 })
             result_categories.append({
@@ -341,11 +453,81 @@ def build_shopping_list_from_parsed_menu(parsed_menu: dict) -> list:
     return result_categories
 
 
+def _ensure_shopping_list_completeness(ai_categories: list, parsed_menu: dict) -> list:
+    """
+    Verifies that no distinct ingredient from parsed_menu was dropped by the AI.
+    If any ingredient is missing, computes its aggregated amount deterministically
+    and inserts it into the corresponding category.
+    """
+    if not ai_categories or not parsed_menu:
+        return ai_categories
+
+    existing_names_norm = []
+    for cat in ai_categories:
+        for item in cat.get("items", []):
+            n = _normalize_text_for_match(item.get("name", ""))
+            if n:
+                existing_names_norm.append(n)
+
+    missing_by_cat = {}
+    for sec in parsed_menu.get("secciones", []):
+        for meal in sec.get("tiempos_comida", []):
+            for ing in meal.get("ingredientes", []):
+                raw_name = (ing.get("nombre") or "").strip()
+                amount = (ing.get("cantidad") or "").strip()
+                if not raw_name or _is_plain_water(raw_name):
+                    continue
+
+                norm_ing = _normalize_text_for_match(raw_name)
+                # Check if ingredient core words already appear in AI output
+                tokens = [t for t in norm_ing.replace(",", " ").split() if len(t) > 3 and t not in {"taza", "tazas", "pieza", "piezas", "para", "peso", "crudo", "cocido", "cocida", "rallada", "rallado", "picado", "picada", "fresca", "fresco", "natural", "gusto"}]
+                already_covered = any(
+                    norm_ing in existing or existing in norm_ing or (tokens and any(tok in existing for tok in tokens))
+                    for existing in existing_names_norm
+                )
+                if already_covered:
+                    continue
+
+                cat_name, icon, tip = _classify_ingredient_rule(raw_name)
+                key = raw_name.capitalize()
+                if key not in missing_by_cat:
+                    missing_by_cat[key] = {
+                        "category": cat_name,
+                        "icon": icon,
+                        "name": key,
+                        "amounts": [amount] if amount else [],
+                        "tip": tip,
+                    }
+                elif amount:
+                    missing_by_cat[key]["amounts"].append(amount)
+
+    if not missing_by_cat:
+        return ai_categories
+
+    print(f"[ShoppingList AI] Coverage check recovered {len(missing_by_cat)} omitted ingredients: {list(missing_by_cat.keys())}")
+    cat_index = {c.get("category"): c for c in ai_categories if c.get("category")}
+
+    for _, info in missing_by_cat.items():
+        cat_name = info["category"]
+        if cat_name not in cat_index:
+            new_cat = {"category": cat_name, "items": []}
+            ai_categories.append(new_cat)
+            cat_index[cat_name] = new_cat
+        cat_index[cat_name]["items"].append({
+            "icon": info["icon"],
+            "name": info["name"],
+            "amount": _aggregate_amounts(info["amounts"]),
+            "tip": info["tip"],
+        })
+
+    return ai_categories
+
+
 def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: str) -> list:
     """
     Genera la lista de compras de alta precisión clínica con Gemini
-    alimentándole los ingredientes ya estructurados (input super liviano y limpio).
-    Responde en <0.8s con consejos de compra, sumas exactas y fallback automático.
+    alimentándole los ingredientes ya estructurados, con razonamiento habilitado
+    para sumas exactas, separación estricta de alimentos y verificación de cobertura.
     """
     if not parsed_menu or not isinstance(parsed_menu, dict):
         return []
@@ -358,9 +540,16 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
             meal_time = meal.get("tiempo", "Comida")
             platillo = meal.get("platillo", "")
             ings = meal.get("ingredientes", [])
-            ing_strs = [f"{i.get('cantidad', '')} {i.get('nombre', '')}".strip() for i in ings if i.get('nombre')]
+            ing_strs = [
+                f"{i.get('cantidad', '')} {i.get('nombre', '')}".strip()
+                for i in ings
+                if i.get('nombre') and not _is_plain_water(i.get('nombre'))
+            ]
             if ing_strs:
                 ingredient_lines.append(f"- {sec_name} ({meal_time} - {platillo}): {', '.join(ing_strs)}")
+
+    if not ingredient_lines:
+        return []
 
     ingredientes_str = "\n".join(ingredient_lines)
     print(f"[ShoppingList AI] Structured meals with ingredients: {len(ingredient_lines)}")
@@ -380,14 +569,14 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                         },
                         "items": {
                             "type": "ARRAY",
-                            "description": "Lista de ingredientes consolidados de esta categoría.",
+                            "description": "Lista de ingredientes individuales consolidados de esta categoría.",
                             "items": {
                                 "type": "OBJECT",
                                 "properties": {
                                     "icon": {"type": "STRING", "description": "Un único emoji representativo del alimento."},
-                                    "name": {"type": "STRING", "description": "Nombre claro del ingrediente (ej. Pechuga de pollo, Pan de caja integral, Espinacas)."},
-                                    "amount": {"type": "STRING", "description": "Cantidad consolidada total para toda la semana/menú (ej. '1.2 kg', '8 piezas', '2 manojos')."},
-                                    "tip": {"type": "STRING", "description": "Consejo clínico o de selección en el supermercado (ej. 'Elegir pechuga sin marinar; jamón bajo en sodio', 'Pan sin sellos ni azúcares añadidos')."}
+                                    "name": {"type": "STRING", "description": "Nombre de UN SOLO alimento (ej. Pechuga de pollo, Espinacas, Lechuga, Avena, Quinoa). PROHIBIDO combinar dos alimentos distintos."},
+                                    "amount": {"type": "STRING", "description": "Suma matemática exacta consolidada para todo el plan (ej. '310 g', '2.75 piezas', '10 rebanadas')."},
+                                    "tip": {"type": "STRING", "description": "Consejo práctico de selección en el supermercado."}
                                 },
                                 "required": ["icon", "name", "amount", "tip"]
                             }
@@ -402,8 +591,8 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
 
     system_prompt = (
         "Eres un asistente experto en nutrición clínica y compras de supermercado inteligentes. "
-        "Tu tarea es analizar los ingredientes semanales del plan alimenticio de un paciente y "
-        "devolver una lista consolidada, optimizada y agrupada en formato JSON estricto."
+        "Tu tarea es consolidar con precisión matemática el 100% de los ingredientes del plan alimenticio "
+        "en formato JSON estricto, sin omitir ni fusionar alimentos distintos."
     )
 
     prompt = f"""
@@ -411,9 +600,16 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
     
     {ingredientes_str}
     
-    INSTRUCCIONES CLÍNICAS Y DE CONSOLIDACIÓN:
-    1. **Suma matemática precisa**: Agrupa y unifica los ingredientes repetidos de todos los días (ej. suma todas las porciones de pechuga de pollo, espinacas, pan, atún, claras de huevo, aguacate) y conviértelas a unidades lógicas de compra de supermercado (ej. '1.2 kg', '6 latas', '2 manojos', '1 paquete').
-    2. **Clasificación estricta en categorías**:
+    REGLAS CRÍTICAS DE CONSOLIDACIÓN:
+    1. **1 ALIMENTO = 1 ÍTEM (PROHIBIDO FUSIONAR ALIMENTOS DISTINTOS):**
+       - NUNCA combines dos alimentos diferentes en una misma línea (ej. PROHIBIDO "Avena y Quinoa", "Espinacas y lechuga", "Pepino y jícama", "Pimiento, cebolla y tomate").
+       - Cada verdura, fruta, cereal, proteína o semilla distinta debe tener su propio ítem independiente para que el paciente pueda tacharlo por separado en el súper.
+    2. **COBERTURA 100% (CERO OMISIONES):**
+       - Incluye TODOS los ingredientes sin excepción: guarniciones, verduras en ensaladas o paréntesis (brócoli, rábano, repollo morado, jícama, pepino, elote, ejotes), frutas (fresas, papaya, pera, durazno, melón), cereales (arroz, galletas de arroz, pan pita), aceites (aceite en aerosol, aceite de oliva), semillas/suplementos (chía, nuez de la india, almendras, proteína), hierbas/condimentos (limón, cilantro, albahaca, salsa) y bebidas preparadas (té verde, leche de coco).
+       - NO incluyas agua natural simple de hidratación en la lista de compras.
+    3. **SUMA MATEMÁTICA EXACTA:**
+       - Suma cuidadosamente todas las apariciones del mismo alimento (incluyendo fracciones como 1/4 + 1/2 + 1/3). No dupliques ni inventes cantidades.
+    4. **CLASIFICACIÓN ESTRICTA EN CATEGORÍAS:**
        - 🥩 PROTEÍNAS Y CARNES
        - 🥦 VERDURAS Y HORTALIZAS
        - 🍎 FRUTAS FRESCAS
@@ -421,14 +617,17 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
        - 🥜 GRASAS Y SEMILLAS
        - 🥛 LÁCTEOS Y BEBIDAS
        - 🧂 DESPENSA Y CONDIMENTOS
-    3. **Consejos prácticos de compra (`tip`)**: Agrega recomendaciones de selección fresca o perfil nutricional saludable en cada producto.
+    5. **CONSEJOS PRÁCTICOS (`tip`):** Agrega una recomendación breve de compra fresca o lectura de etiquetas por producto.
     """
 
     import time
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=gemini_key)
+    client = genai.Client(
+        api_key=gemini_key,
+        http_options=types.HttpOptions(timeout=40000)
+    )
     models_to_try = _resolve_model(client)
 
     for model in models_to_try:
@@ -443,7 +642,7 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                 }
                 try:
                     if hasattr(types, 'ThinkingConfig'):
-                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=1024)
                 except Exception:
                     pass
 
@@ -456,19 +655,20 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                 data = json.loads(text)
                 cats = data.get("categories", [])
                 if cats:
+                    cats = _ensure_shopping_list_completeness(cats, parsed_menu)
                     print(f"[ShoppingList AI] Successfully generated {len(cats)} categories with Gemini.")
                     return cats
             except Exception as e:
                 print(f"[ShoppingList AI] Error with model {model} on attempt {attempt + 1}: {e}")
                 err_str = str(e).lower()
-                
-                # Cap rate limit sleep at maximum 5s
+
+                # Cap rate limit sleep at maximum 10s
                 if any(kw in err_str for kw in ["429", "resource_exhausted", "quota", "503", "unavailable", "high demand"]):
                     retry_delay = extract_retry_delay(e)
-                    if retry_delay > 5.0:
+                    if retry_delay > 10.0 or "limit: 0" in err_str or "limit:0" in err_str:
                         print(f"[ShoppingList AI] Rate limit wait ({retry_delay:.1f}s) is too long for {model}. Discarding model.")
                         break
-                    time.sleep(min(retry_delay + 1.0 if retry_delay > 0 else 3.0, 5.0))
+                    time.sleep(min(retry_delay + 1.0 if retry_delay > 0 else 3.0, 10.0))
                     continue
                 break
 
