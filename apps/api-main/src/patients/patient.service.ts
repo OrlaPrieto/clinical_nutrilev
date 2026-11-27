@@ -230,10 +230,14 @@ export class PatientService {
   private readonly inFlightMenuParses = new Map<string, Promise<any>>();
   private readonly inFlightShoppingLists = new Map<string, Promise<any>>();
 
-  async getShoppingList(menuUrl: string, clientIp?: string): Promise<any> {
+  async getShoppingList(
+    menuUrl: string,
+    clientIp?: string,
+    forceRefresh?: boolean,
+  ): Promise<any> {
     const cleanMenuUrl = menuUrl.split('?')[0];
 
-    if (this.inFlightShoppingLists.has(cleanMenuUrl)) {
+    if (!forceRefresh && this.inFlightShoppingLists.has(cleanMenuUrl)) {
       console.log(`[ShoppingList] Deduplicating in-flight request for menu URL: ${cleanMenuUrl}`);
       return this.inFlightShoppingLists.get(cleanMenuUrl);
     }
@@ -243,24 +247,36 @@ export class PatientService {
         const client: any = this.supabaseService.getClient();
         const { data: cached } = await client
           .from('ai_menu_cache')
-          .select('shopping_list')
+          .select('shopping_list, parsed_menu')
           .eq('menu_url', cleanMenuUrl)
           .maybeSingle() as any;
 
-        if (cached && cached.shopping_list) {
+        if (!forceRefresh && cached && cached.shopping_list) {
           console.log(`[ShoppingList] Cache HIT for menu URL: ${cleanMenuUrl}`);
           return cached.shopping_list;
         }
 
-        console.log(`[ShoppingList] Cache MISS. Generating shopping list via AI for menu URL: ${cleanMenuUrl}...`);
-        const result = await this.aiGatewayService.getShoppingList(menuUrl, clientIp);
+        const cachedParsedMenu = !forceRefresh && cached?.parsed_menu ? cached.parsed_menu : undefined;
+        if (forceRefresh) {
+          console.log(`[ShoppingList] Force refresh requested for menu URL: ${cleanMenuUrl}`);
+        } else if (cachedParsedMenu) {
+          console.log(`[ShoppingList] Cache MISS on shopping_list, reusing cached parsed_menu for: ${cleanMenuUrl}`);
+        } else {
+          console.log(`[ShoppingList] Cache MISS. Generating shopping list via AI for menu URL: ${cleanMenuUrl}...`);
+        }
+
+        const result = await this.aiGatewayService.getShoppingList(menuUrl, clientIp, cachedParsedMenu);
 
         if (result && !result.error) {
           console.log(`[ShoppingList] Successfully generated shopping list via AI for menu URL: ${cleanMenuUrl}`);
-          await client.from('ai_menu_cache').upsert({
+          const upsertPayload: Record<string, any> = {
             menu_url: cleanMenuUrl,
             shopping_list: result,
-          });
+          };
+          if (cached?.parsed_menu && !forceRefresh) {
+            upsertPayload.parsed_menu = cached.parsed_menu;
+          }
+          await client.from('ai_menu_cache').upsert(upsertPayload);
         }
         return result;
       } finally {

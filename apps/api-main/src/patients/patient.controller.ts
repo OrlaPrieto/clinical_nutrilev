@@ -124,10 +124,11 @@ export class PatientController {
   @UseGuards(PatientAuthGuard)
   async getShoppingList(
     @Body('menu_url') menuUrl: string,
+    @Body('forceRefresh') forceRefresh: boolean,
     @Req() req: any,
   ): Promise<any> {
     const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    return this.patientService.getShoppingList(menuUrl, clientIp);
+    return this.patientService.getShoppingList(menuUrl, clientIp, forceRefresh);
   }
 
   @Post('parsed-menu')
