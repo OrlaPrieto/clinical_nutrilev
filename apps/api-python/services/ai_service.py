@@ -280,12 +280,19 @@ def _parse_amount_and_unit(amount_str: str):
         "mitad": "mitades", "mitades": "mitades",
     }
     first_word = unit_norm.split(" ")[0].rstrip(".,") if unit_norm else ""
+    if first_word.startswith("(") or not first_word:
+        # Handle cases like "1/4 (30 g)" -> extract "piezas" for fractions, or grams if inside parens
+        m_paren = re.search(r"\((\d+(?:[.,]\d+)?)\s*(g|gr|ml)\b", unit_norm)
+        if m_paren:
+            return float(m_paren.group(1).replace(",", ".")), "g" if m_paren.group(2) in ("g", "gr") else "ml"
+        return val, "piezas"
     canon_unit = unit_aliases.get(first_word, first_word)
     return val, canon_unit
 
 
 def _aggregate_amounts(amounts: list) -> str:
-    """Sums numeric amounts by matching unit instead of truncating occurrences."""
+    """Sums numeric amounts by matching unit and formats practical supermarket totals."""
+    import math
     if not amounts:
         return "Según plan"
     totals_by_unit = {}
@@ -303,10 +310,15 @@ def _aggregate_amounts(amounts: list) -> str:
             parts.append(f"{round(total / 1000, 2):g} kg")
         elif unit == "ml" and total >= 1000:
             parts.append(f"{round(total / 1000, 2):g} L")
+        elif unit == "piezas":
+            rounded_pcs = math.ceil(total) if total > 0.5 else round(total, 2)
+            label = "pieza" if rounded_pcs == 1 else "piezas"
+            parts.append(f"{rounded_pcs:g} {label}")
         else:
             parts.append(f"{round(total, 2):g} {unit}")
-    parts.extend(unparsed)
-    return " + ".join(parts) if parts else "Según plan"
+    if not parts and unparsed:
+        return unparsed[0] if len(unparsed) == 1 else f"{len(unparsed)} porciones según plan"
+    return " · ".join(parts) if parts else "Según plan"
 
 
 _SHOPPING_CATEGORY_RULES = {
@@ -607,8 +619,13 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
     2. **COBERTURA 100% (CERO OMISIONES):**
        - Incluye TODOS los ingredientes sin excepción: guarniciones, verduras en ensaladas o paréntesis (brócoli, rábano, repollo morado, jícama, pepino, elote, ejotes), frutas (fresas, papaya, pera, durazno, melón), cereales (arroz, galletas de arroz, pan pita), aceites (aceite en aerosol, aceite de oliva), semillas/suplementos (chía, nuez de la india, almendras, proteína), hierbas/condimentos (limón, cilantro, albahaca, salsa) y bebidas preparadas (té verde, leche de coco).
        - NO incluyas agua natural simple de hidratación en la lista de compras.
-    3. **SUMA MATEMÁTICA EXACTA:**
-       - Suma cuidadosamente todas las apariciones del mismo alimento (incluyendo fracciones como 1/4 + 1/2 + 1/3). No dupliques ni inventes cantidades.
+    3. **CANTIDADES PRÁCTICAS DE SUPERMERCADO (SIN SUMAS LARGA NI DECIMALES RAROS):**
+       - NUNCA escribas cadenas largas con `+` (ej. PROHIBIDO `"1/4 pza + 1/4 pza + 1/2 pza..."`).
+       - Suma internamente todas las apariciones del mismo alimento y devuelve **UNA sola cantidad práctica de compra en el súper**:
+         - Frutas/verduras/huevos por pieza: redondea hacia arriba a piezas enteras prácticas (ej. `2.75` aguacates -> `"3 piezas"`, `1.5` plátanos -> `"2 piezas"`).
+         - Hojas y vegetales por tazas (espinacas, lechuga, brócoli, zanahoria): convierte a unidad de súper legible (ej. `"1 manojo (aprox. 250 g)"` o `"2 bolsas / 8 tazas"`).
+         - Carnes, quesos y granos: suma el peso total neto (ej. `"310 g"`, `"1.2 kg"`, `"1 paquete (10 reb.)"`).
+         - El campo `amount` debe ser corto y limpio (máximo ~25 caracteres).
     4. **CLASIFICACIÓN ESTRICTA EN CATEGORÍAS:**
        - 🥩 PROTEÍNAS Y CARNES
        - 🥦 VERDURAS Y HORTALIZAS
