@@ -659,7 +659,7 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                 }
                 try:
                     if hasattr(types, 'ThinkingConfig'):
-                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=1024)
+                        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=256)
                 except Exception:
                     pass
 
@@ -1249,7 +1249,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
             gemini_key,
             task_name="UnifiedMenuParser",
             pdf_bytes=pdf_bytes,
-            thinking_budget=1024,
+            thinking_budget=0,
         )
     except Exception as multimodal_err:
         if pdf_bytes:
@@ -1260,7 +1260,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
                 gemini_key,
                 task_name="UnifiedMenuParserTextFallback",
                 pdf_bytes=None,
-                thinking_budget=1024,
+                thinking_budget=0,
             )
         else:
             raise
