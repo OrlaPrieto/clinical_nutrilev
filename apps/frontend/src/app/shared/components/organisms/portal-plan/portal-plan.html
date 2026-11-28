@@ -1,30 +1,42 @@
 @if (loading()) {
-  <div class="flex flex-col items-center justify-center py-12 px-4 space-y-6 animate-fade-in max-w-md mx-auto">
-    <!-- Progress Circle / Spinner -->
-    <div class="relative w-16 h-16">
-      <div class="absolute inset-0 border-4 border-nutri-rose/10 rounded-full"></div>
-      <div class="absolute inset-0 border-4 border-nutri-rose border-t-transparent rounded-full animate-spin"></div>
-    </div>
-
-    <!-- Progress Bar Container -->
-    <div class="w-full space-y-3">
-      <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-nutri-text/50 dark:text-slate-400 min-h-[14px]">
-        <span class="truncate max-w-[280px]">{{ menuLoadingMessage() }}</span>
+  <div class="space-y-6 animate-fade-in py-4">
+    <!-- Status & Tip Banner -->
+    <div class="bg-white dark:bg-white/5 border border-nutri-rose/15 dark:border-white/10 p-4 rounded-2xl shadow-sm space-y-2 relative overflow-hidden">
+      <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-nutri-text/60 dark:text-slate-400">
+        <span class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-nutri-rose animate-ping"></span>
+          {{ menuLoadingMessage() }}
+        </span>
         <span class="text-nutri-rose font-bold">{{ menuProgress() }}%</span>
       </div>
-      <div class="w-full h-2.5 bg-nutri-rose/10 dark:bg-white/5 rounded-full overflow-hidden relative shadow-inner">
-        <div class="h-full bg-gradient-to-r from-nutri-rose via-pink-500 to-purple-600 rounded-full transition-all duration-300 ease-out shadow-[0_0_12px_rgba(216,27,96,0.4)]"
+      <div class="w-full h-1.5 bg-nutri-rose/10 dark:bg-white/5 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-nutri-rose via-pink-500 to-purple-600 rounded-full transition-all duration-300"
              [style.width.%]="menuProgress()"></div>
       </div>
-    </div>
-
-    <!-- Rotating Dynamic Nutrition Tip & Status Card -->
-    <div class="w-full bg-white dark:bg-white/5 border border-nutri-rose/15 dark:border-white/10 p-4 rounded-2xl shadow-sm text-center animate-fade-in transition-all duration-500 relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-nutri-rose to-purple-500 opacity-60"></div>
-      <p class="text-xs text-nutri-text/80 dark:text-slate-300 font-medium leading-relaxed transition-all duration-300">
+      <p class="text-[11px] text-nutri-text/70 dark:text-slate-300 font-medium text-center pt-1">
         {{ currentNutritionTip() }}
       </p>
     </div>
+
+    <!-- Skeleton Meal Cards -->
+    @for (sk of [1, 2, 3]; track sk) {
+      <div class="bg-white dark:bg-[#0c0c0c] border border-nutri-rose/10 dark:border-white/5 rounded-[2rem] p-5 sm:p-8 space-y-4 animate-pulse">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-nutri-rose/10 dark:bg-white/10"></div>
+            <div class="w-24 h-3 rounded-full bg-nutri-rose/10 dark:bg-white/10"></div>
+          </div>
+          <div class="w-16 h-5 rounded-full bg-slate-100 dark:bg-white/5"></div>
+        </div>
+        <div class="w-2/3 h-6 rounded-xl bg-slate-100 dark:bg-white/10"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <div class="h-14 rounded-2xl bg-slate-50 dark:bg-white/[0.03]"></div>
+          <div class="h-14 rounded-2xl bg-slate-50 dark:bg-white/[0.03]"></div>
+          <div class="h-14 rounded-2xl bg-slate-50 dark:bg-white/[0.03]"></div>
+          <div class="h-14 rounded-2xl bg-slate-50 dark:bg-white/[0.03]"></div>
+        </div>
+      </div>
+    }
   </div>
 } @else if (error()) {
   <div class="bg-red-500/5 dark:bg-red-500/10 p-8 rounded-[2.5rem] border border-red-500/10 dark:border-red-500/20 text-center space-y-4 py-12 animate-fade-up">
@@ -75,8 +87,30 @@
       </div>
     }
 
+    <!-- Multi-file selector if patient has more than 1 uploaded menu -->
+    @if (availableMenus().length > 1) {
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        @for (m of availableMenus(); track m.url; let mIdx = $index) {
+          <button (click)="selectMenuFile(mIdx)"
+                  class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0 transition-all border cursor-pointer"
+                  [ngClass]="selectedMenuIdx() === mIdx
+                    ? 'bg-nutri-rose text-white border-nutri-rose shadow-sm'
+                    : 'bg-white dark:bg-white/5 text-nutri-text/60 dark:text-slate-400 border-nutri-rose/10 dark:border-white/10 hover:border-nutri-rose/30'">
+            {{ m.name || ('Menú ' + (mIdx + 1)) }}
+          </button>
+        }
+      </div>
+    }
+
     <!-- 2. Section Selector (Menus / Days) -->
-    <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-nutri-rose/60 px-2">Selecciona tu menú del día</h4>
+    <div class="flex items-center justify-between px-2">
+      <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-nutri-rose/60">Selecciona tu menú del día</h4>
+      @if (dayCompletionStats().total > 0) {
+        <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          {{ dayCompletionStats().completed }}/{{ dayCompletionStats().total }} completadas hoy
+        </span>
+      }
+    </div>
     <div class="day-selector-container sticky top-[64px] md:top-4 z-30 bg-nutri-bg/95 dark:bg-[#080808]/95 backdrop-blur-md pt-3 pb-2 px-1 transition-all !mt-2">
       
       <div class="relative w-full">
@@ -142,10 +176,12 @@
             <div [class]="getMealTimeColorClasses(meal.tiempo).topLineClass" class="absolute top-0 left-0 right-0 h-1.5 z-10"></div>
 
             <!-- Premium Meal Card Header Image -->
-            @if (showMealImages() && meal.platillo_imagen_url) {
+            @if (showMealImages() && meal.platillo_imagen_url && !brokenImages().has(meal.platillo_imagen_url)) {
               <div class="relative h-44 sm:h-56 w-full overflow-hidden shrink-0">
                 <img [src]="meal.platillo_imagen_url" 
-                     [alt]="meal.platillo" 
+                     [alt]="meal.platillo"
+                     loading="lazy"
+                     (error)="onImageError(meal.platillo_imagen_url)"
                      class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div class="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent dark:from-[#0c0c0c] dark:via-[#0c0c0c]/10 dark:to-transparent"></div>
                 
@@ -160,7 +196,7 @@
 
             <div class="p-5 sm:p-8 space-y-5 sm:space-y-6">
               <!-- Header info -->
-              <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
                 <div class="space-y-1 flex-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xl">{{ meal.emoji }}</span>
@@ -172,16 +208,40 @@
                         Ahora
                       </span>
                     }
-                    @if (meal.hora_sugerida && (!showMealImages() || !meal.platillo_imagen_url)) {
+                    @if (meal.hora_sugerida && (!showMealImages() || !meal.platillo_imagen_url || brokenImages().has(meal.platillo_imagen_url))) {
                       <span class="px-2 py-0.5 text-[8px] font-bold rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 tracking-wider">
                         {{ meal.hora_sugerida }}
                       </span>
                     }
                   </div>
-                  <h3 class="text-lg sm:text-xl font-bold serif text-nutri-text dark:text-white mt-2 leading-snug">{{ meal.platillo }}</h3>
+                  <h3 class="text-lg sm:text-xl font-bold serif text-nutri-text dark:text-white mt-2 leading-snug"
+                      [class.line-through]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)"
+                      [class.opacity-60]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)">
+                    {{ meal.platillo }}
+                  </h3>
                 </div>
-                
+
+                <!-- Meal completion check-in button -->
+                <button (click)="toggleMealCompleted(activeSection?.nombre || '', meal.tiempo, $event)"
+                        class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider border transition-all active:scale-95 cursor-pointer"
+                        [ngClass]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)
+                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/20'
+                          : 'bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-white/10 hover:border-emerald-500/40 hover:text-emerald-600'">
+                  <app-a-icon [name]="isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'check_circle' : 'radio_button_unchecked'" size="14px"></app-a-icon>
+                  <span class="hidden sm:inline">{{ isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'Completada' : 'Marcar' }}</span>
+                </button>
               </div>
+
+              <!-- Preparation notes if provided -->
+              @if (meal.preparacion) {
+                <div class="bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/5 rounded-2xl px-4 py-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed flex items-start gap-2.5">
+                  <app-a-icon name="skillet" size="15px" customClass="text-nutri-rose/70 shrink-0 mt-0.5"></app-a-icon>
+                  <div>
+                    <span class="text-[8px] font-black uppercase tracking-widest text-nutri-rose/70 block mb-0.5">Preparación</span>
+                    <span>{{ meal.preparacion }}</span>
+                  </div>
+                </div>
+              }
 
 
               <!-- Ingredients section -->
@@ -197,7 +257,7 @@
                           <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="14px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
                         </div>
                         <div class="min-w-0">
-                          <p class="text-[10px] font-bold text-nutri-text dark:text-slate-300 truncate">{{ ing.nombre }}</p>
+                          <p class="text-[10px] font-bold text-nutri-text dark:text-slate-300 leading-snug break-words">{{ ing.nombre }}</p>
                           <p class="text-[9px] font-bold text-nutri-rose/70 mt-0.5">{{ ing.cantidad }}</p>
                           @if (ing.grupo) {
                             <span class="inline-block text-[8px] font-black tracking-wider uppercase text-slate-400 dark:text-slate-600 mt-1 truncate max-w-full">

@@ -32,11 +32,37 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   error = signal<string | null>(null);
   
   activeSectionIdx = signal<number>(0);
+  selectedMenuIdx = signal<number>(0);
   selectedIngredientForReplacement = signal<any | null>(null);
   showDayDropdown = signal<boolean>(false);
   menuProgress = signal<number>(0);
   menuLoadingMessage = signal<string>('Iniciando lectura de tu plan...');
   showMealImages = signal<boolean>(false);
+  brokenImages = signal<Set<string>>(new Set());
+  completedMeals = signal<Set<string>>(new Set());
+
+  availableMenus = computed(() => {
+    const p = this.patient();
+    if (!p) return [];
+    if (p.current_menus && p.current_menus.length > 0) {
+      return p.current_menus.filter((m: any) => m?.url);
+    }
+    if (p.menu_url) {
+      return [{ name: 'Menú Principal', url: p.menu_url, uploaded_at: p.menu_created_at }];
+    }
+    return [];
+  });
+
+  dayCompletionStats = computed(() => {
+    const sec = this.activeSection;
+    if (!sec || !sec.tiempos_comida || sec.tiempos_comida.length === 0) {
+      return { completed: 0, total: 0 };
+    }
+    const doneSet = this.completedMeals();
+    const total = sec.tiempos_comida.length;
+    const completed = sec.tiempos_comida.filter((m: any) => doneSet.has(`${sec.nombre}::${m.tiempo}`)).length;
+    return { completed, total };
+  });
 
   nutritionTips: string[] = [
     '🥑 Tip Nutrilev: Las grasas saludables del aguacate ayudan a absorber mejor las vitaminas A, D, E y K.',
@@ -184,6 +210,67 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     }
   }
 
+  selectMenuFile(idx: number) {
+    if (this.selectedMenuIdx() === idx) return;
+    this.selectedMenuIdx.set(idx);
+    this.activeSectionIdx.set(0);
+    this.loadPlan(false);
+  }
+
+  onImageError(url: string) {
+    if (!url) return;
+    this.brokenImages.update(set => {
+      const next = new Set(set);
+      next.add(url);
+      return next;
+    });
+  }
+
+  private getTodayMealKey(): string {
+    const p = this.patient();
+    const d = new Date();
+    const dayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return `nutri_meals_done_${p?.email || 'guest'}_${dayStr}`;
+  }
+
+  private loadCompletedMeals() {
+    try {
+      const raw = localStorage.getItem(this.getTodayMealKey());
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          this.completedMeals.set(new Set(arr));
+          return;
+        }
+      }
+      this.completedMeals.set(new Set());
+    } catch {
+      this.completedMeals.set(new Set());
+    }
+  }
+
+  isMealCompleted(secName: string, mealTiempo: string): boolean {
+    return this.completedMeals().has(`${secName}::${mealTiempo}`);
+  }
+
+  toggleMealCompleted(secName: string, mealTiempo: string, event: Event) {
+    event.stopPropagation();
+    const key = `${secName}::${mealTiempo}`;
+    this.completedMeals.update(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      try {
+        localStorage.setItem(this.getTodayMealKey(), JSON.stringify(Array.from(next)));
+      } catch {}
+      return next;
+    });
+    this.triggerHapticFeedback();
+  }
+
   async loadPlan(forceRefresh: boolean = false) {
     if (this.loading()) return;
 
@@ -192,7 +279,10 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     }
 
     const p = this.patient();
-    const url = p?.menu_url || (p?.current_menus && p.current_menus.length > 0 ? p.current_menus[0].url : null);
+    this.loadCompletedMeals();
+    const menus = this.availableMenus();
+    const selectedMenu = menus[this.selectedMenuIdx()] || menus[0];
+    const url = selectedMenu?.url || p?.menu_url || null;
     
     if (!url) {
       this.parsedMenu.set(null);
@@ -208,17 +298,19 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         console.error('Error clearing menu cache:', e);
       }
     } else {
-      // Intentar cargar del caché local de PWA para respuesta instantánea (offline-first)
+      // Intentar cargar del caché local de PWA (solo si coincide con parser_version 2.1)
       try {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
-          this.parsedMenu.set(parsed);
-          this.autoSelectDaySection();
-          setTimeout(() => {
-            this.scrollToCurrentMeal();
-          }, 300);
-          return;
+          if (parsed?.parser_version === '2.1') {
+            this.parsedMenu.set(parsed);
+            this.autoSelectDaySection();
+            setTimeout(() => {
+              this.scrollToCurrentMeal();
+            }, 300);
+            return;
+          }
         }
       } catch (e) {
         console.error('Error reading menu cache:', e);
