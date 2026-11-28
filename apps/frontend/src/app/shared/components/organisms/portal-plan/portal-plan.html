@@ -111,8 +111,9 @@
         </span>
       }
     </div>
-    <div class="day-selector-container sticky z-30 bg-nutri-bg/95 dark:bg-[#080808]/95 backdrop-blur-md transition-all !mt-2"
-         [ngClass]="isPreview() ? 'top-0 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-2 pb-3 border-b border-nutri-rose/5 dark:border-white/5' : 'top-[64px] md:top-4 pt-3 pb-2 px-1'">
+    <div class="day-selector-container sticky z-30 backdrop-blur-md transition-all"
+         [style.top]="isPreview() ? '0px' : null"
+         [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-nutri-bg dark:bg-[#080808] border-b border-nutri-rose/10 dark:border-white/5 !mt-0' : 'top-[64px] md:top-4 bg-nutri-bg/95 dark:bg-[#080808]/95 pt-3 pb-2 px-1 !mt-2'">
       
       <div class="relative w-full">
         <!-- Dropdown trigger button (Vibrant Hero Gradient Card) -->
