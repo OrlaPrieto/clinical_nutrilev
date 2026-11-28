@@ -57,8 +57,11 @@ export class PatientTableOrganism {
   }
 
   getMenuStatus(patient: Patient): 'active' | 'expired' | 'none' {
-    if (!patient.menu_url || !patient.menu_created_at) return 'none';
-    const createdAt = new Date(patient.menu_created_at).getTime();
+    const primaryMenu = patient.current_menus && patient.current_menus.length > 0 ? patient.current_menus[0] : null;
+    const effectiveUrl = primaryMenu?.url || patient.menu_url;
+    const effectiveCreatedAt = primaryMenu?.uploaded_at || patient.menu_created_at;
+    if (!effectiveUrl || !effectiveCreatedAt) return 'none';
+    const createdAt = new Date(effectiveCreatedAt).getTime();
     const now = Date.now();
     const diffDays = (now - createdAt) / (1000 * 60 * 60 * 24);
     const limit = patient.plan_duration_days != null ? Number(patient.plan_duration_days) : environment.menuDurationDays;

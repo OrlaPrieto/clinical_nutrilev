@@ -800,26 +800,20 @@ export class PatientDetailComponent implements OnInit {
 
     this.isUploadingMenu.set(true);
     try {
-      // Eliminar menús anteriores de Supabase Storage para evitar fugas de espacio
+      // Limpiar menús anteriores solo si residen en Supabase Storage legado (R2 se gestiona en backend)
       const oldMenus = p.current_menus || [];
       if (oldMenus.length > 0) {
-        const filesToDelete = oldMenus
-          .map((m: any) => {
-            if (!m.url) return null;
-            try {
-              return m.url.substring(m.url.lastIndexOf('/') + 1);
-            } catch (e) {
-              return null;
-            }
-          })
+        const supabaseFilesToDelete = oldMenus
+          .filter((m: any) => m?.url && m.url.includes('supabase.co'))
+          .map((m: any) => m.url.substring(m.url.lastIndexOf('/') + 1))
           .filter(Boolean) as string[];
 
-        if (filesToDelete.length > 0) {
+        if (supabaseFilesToDelete.length > 0) {
           await supabase.storage
             .from('patient_menus')
-            .remove(filesToDelete);
+            .remove(supabaseFilesToDelete);
         }
-      } else if (p.menu_url) {
+      } else if (p.menu_url && p.menu_url.includes('supabase.co')) {
         try {
           const oldFileName = p.menu_url.substring(p.menu_url.lastIndexOf('/') + 1);
           await supabase.storage.from('patient_menus').remove([oldFileName]);
@@ -849,9 +843,10 @@ export class PatientDetailComponent implements OnInit {
       }
 
       const updatePayload = {
+        id: p.id,
         email: p.email,
         current_menus: uploadedMenus,
-        // Legacy support (optional)
+        // Legacy support
         menu_url: uploadedMenus[0].url,
         menu_created_at: uploadedMenus[0].uploaded_at,
         action: "update"
@@ -859,12 +854,13 @@ export class PatientDetailComponent implements OnInit {
 
       await this.patientService.addPatientEntry(updatePayload);
       
-      // Update local state
+      // Update local state and notify parent list so status/table refreshes immediately
       p.current_menus = uploadedMenus;
       if (uploadedMenus.length > 0) {
         p.menu_url = uploadedMenus[0].url;
         p.menu_created_at = uploadedMenus[0].uploaded_at;
       }
+      this.saved.emit();
       
       try {
         const apiUrl = `${environment.apiUrl}/notify-menu`;

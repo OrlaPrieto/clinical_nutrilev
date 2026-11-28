@@ -236,9 +236,13 @@ export class PortalStateService {
 
       if (currentPatient) {
         const oldPatient = this.patient();
+        const oldPrimary = oldPatient?.current_menus?.[0];
+        const newPrimary = currentPatient?.current_menus?.[0];
         const menuChanged = oldPatient && (
           oldPatient.menu_url !== currentPatient.menu_url || 
-          oldPatient.menu_created_at !== currentPatient.menu_created_at
+          oldPatient.menu_created_at !== currentPatient.menu_created_at ||
+          oldPrimary?.url !== newPrimary?.url ||
+          oldPrimary?.uploaded_at !== newPrimary?.uploaded_at
         );
 
         this.patient.set(currentPatient);

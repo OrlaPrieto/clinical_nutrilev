@@ -194,6 +194,18 @@ export class PatientListPage implements OnInit {
     });
     
     this.uniquePatients.set(sorted);
+
+    // Keep selectedPatient signal synchronized when detail drawer is open
+    const currentSelected = this.selectedPatient();
+    if (currentSelected) {
+      const refreshed = sorted.find(
+        p => (currentSelected.id && p.id === currentSelected.id) ||
+             (currentSelected.email && p.email?.toLowerCase() === currentSelected.email.toLowerCase())
+      );
+      if (refreshed) {
+        this.selectedPatient.set(refreshed);
+      }
+    }
   }
 
   onSearch() {
