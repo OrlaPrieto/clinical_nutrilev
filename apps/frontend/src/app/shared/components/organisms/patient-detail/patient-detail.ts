@@ -48,6 +48,19 @@ export class PatientDetailComponent implements OnInit {
   headerCollapsed = signal<boolean>(false);
   showCopilotModal = signal<boolean>(false);
   showAiMenuPreview = signal<boolean>(false);
+
+  hasActiveMenu = computed(() => {
+    const p = this.patient();
+    if (!p) return false;
+    const primaryMenu = p.current_menus && p.current_menus.length > 0 ? p.current_menus[0] : null;
+    const effectiveUrl = primaryMenu?.url || p.menu_url;
+    const effectiveCreatedAt = primaryMenu?.uploaded_at || p.menu_created_at;
+    if (!effectiveUrl || !effectiveCreatedAt) return false;
+    const createdAt = new Date(effectiveCreatedAt).getTime();
+    const diffDays = (Date.now() - createdAt) / (1000 * 60 * 60 * 24);
+    const limit = p.plan_duration_days != null ? Number(p.plan_duration_days) : environment.menuDurationDays;
+    return diffDays <= limit;
+  });
   saved = output<void>();
   closed = output<void>();
   

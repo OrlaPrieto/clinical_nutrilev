@@ -1510,7 +1510,7 @@
                         <p class="text-[10px] font-black uppercase tracking-[0.2em] text-nutri-text/30 dark:text-slate-500">Actualización semanal de expediente</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        @if (patient()?.current_menus?.length || patient()?.menu_url) {
+                        @if (hasActiveMenu()) {
                             <button (click)="showAiMenuPreview.set(true)"
                                     title="Previsualizar cómo verá el paciente su menú interactivo"
                                     class="h-10 px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider text-nutri-text/60 dark:text-slate-400 hover:text-nutri-rose dark:hover:text-nutri-rose bg-transparent hover:bg-nutri-rose/5 dark:hover:bg-white/5 border border-nutri-rose/10 dark:border-white/10 flex items-center gap-1.5 transition-colors cursor-pointer">
