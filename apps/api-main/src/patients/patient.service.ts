@@ -300,16 +300,23 @@ export class PatientService {
       try {
         const client: any = this.supabaseService.getClient();
         
+        let existingShoppingList: any = undefined;
         if (!forceRefresh) {
           const { data: cached } = await client
             .from('ai_menu_cache')
-            .select('parsed_menu')
+            .select('parsed_menu, shopping_list')
             .eq('menu_url', cleanMenuUrl)
             .maybeSingle() as any;
 
-          if (cached && cached.parsed_menu) {
-            console.log(`[ParsedMenu] Cache HIT for menu URL: ${cleanMenuUrl}`);
+          if (cached?.shopping_list) {
+            existingShoppingList = cached.shopping_list;
+          }
+
+          if (cached && cached.parsed_menu && cached.parsed_menu.parser_version === '2.1') {
+            console.log(`[ParsedMenu] Cache HIT (v2.1) for menu URL: ${cleanMenuUrl}`);
             return cached.parsed_menu;
+          } else if (cached && cached.parsed_menu) {
+            console.log(`[ParsedMenu] Stale parser_version (${cached.parsed_menu.parser_version || 'legacy'}). Re-parsing: ${cleanMenuUrl}`);
           }
         } else {
           console.log(`[ParsedMenu] Force refresh requested. Invalidating cache for: ${cleanMenuUrl}`);
@@ -321,10 +328,14 @@ export class PatientService {
 
         if (result && !result.error) {
           console.log(`[ParsedMenu] Successfully parsed clinical menu via AI for menu URL: ${cleanMenuUrl}`);
-          await client.from('ai_menu_cache').upsert({
+          const upsertPayload: Record<string, any> = {
             menu_url: cleanMenuUrl,
             parsed_menu: result,
-          });
+          };
+          if (existingShoppingList && !forceRefresh) {
+            upsertPayload.shopping_list = existingShoppingList;
+          }
+          await client.from('ai_menu_cache').upsert(upsertPayload);
         }
         return result;
       } finally {
