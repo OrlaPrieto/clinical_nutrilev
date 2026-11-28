@@ -5,7 +5,8 @@
         (search)="searchTerm.set($event); onSearch()"
         (sync)="loadPatients(true)"
         (logout)="openLogoutConfirm()"
-        (openAi)="navigateToAutomation()">
+        (openAi)="navigateToAutomation()"
+        (openAnalytics)="navigateToAnalytics()">
     </app-o-dashboard-header>
 
     <!-- Main Content Area -->
@@ -228,6 +229,13 @@
                 class="flex flex-col items-center gap-0.5 text-nutri-rose px-3 py-1 rounded-xl transition-all active:scale-95 cursor-pointer">
             <app-a-icon name="groups" size="20px"></app-a-icon>
             <span class="text-[8px] font-black uppercase tracking-wider">Pacientes</span>
+        </button>
+
+        <button (click)="navigateToAnalytics()" 
+                aria-label="Progreso Global"
+                class="flex flex-col items-center gap-0.5 text-nutri-text/50 dark:text-slate-400 hover:text-emerald-600 px-2.5 py-1 rounded-xl transition-all active:scale-95 cursor-pointer">
+            <app-a-icon name="monitoring" size="20px" customClass="text-emerald-600 dark:text-emerald-400"></app-a-icon>
+            <span class="text-[8px] font-black uppercase tracking-wider">Progreso</span>
         </button>
 
         <button (click)="navigateToAutomation()" 

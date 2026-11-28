@@ -33,4 +33,5 @@ export class DashboardHeaderComponent {
   sync = output<void>();
   logout = output<void>();
   openAi = output<void>();
+  openAnalytics = output<void>();
 }

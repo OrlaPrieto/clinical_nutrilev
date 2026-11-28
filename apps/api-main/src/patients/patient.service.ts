@@ -457,4 +457,308 @@ export class PatientService {
   async deleteGlucoseLog(id: string, patientEmail: string): Promise<boolean> {
     return this.patientRepository.deleteGlucoseLog(id, patientEmail);
   }
+
+  async getClinicalAnalyticsOverview(): Promise<any> {
+    const [rawPatients, allProgress] = await Promise.all([
+      this.findAll(),
+      this.patientRepository.getAllProgressSummary(),
+    ]);
+
+    const parseNum = (v: any): number | null => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(String(v).replace(',', '.').replace(/[^\d.-]/g, ''));
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const dedupMap = new Map<string, any>();
+    for (const curr of rawPatients || []) {
+      const key = (curr.email || curr.nombre || curr.id).toLowerCase();
+      const existing = dedupMap.get(key);
+      const currTime = curr.fecha_hoy ? new Date(curr.fecha_hoy).getTime() : 0;
+      const extTime = existing?.fecha_hoy ? new Date(existing.fecha_hoy).getTime() : 0;
+      if (!existing || currTime > extTime) {
+        dedupMap.set(key, curr);
+      }
+    }
+
+    const activePatients = Array.from(dedupMap.values()).filter((p: any) => !p.dado_de_baja);
+
+    const progressByPatient = new Map<string, any[]>();
+    for (const row of allProgress || []) {
+      if (!row.patient_id) continue;
+      if (!progressByPatient.has(row.patient_id)) {
+        progressByPatient.set(row.patient_id, []);
+      }
+      progressByPatient.get(row.patient_id)!.push(row);
+    }
+    for (const [, list] of progressByPatient) {
+      list.sort((a, b) => {
+        const da = new Date(a.date || a.created_at).getTime();
+        const db = new Date(b.date || b.created_at).getTime();
+        return da - db;
+      });
+    }
+
+    const now = Date.now();
+    let achievedCount = 0;
+    let almostCount = 0;
+    let inProgressCount = 0;
+    let stalledCount = 0;
+    let noGoalCount = 0;
+    let totalWeightLostKg = 0;
+    let totalFatLostKg = 0;
+    let totalMuscleGainedKg = 0;
+    const visceralDeltas: number[] = [];
+    const waistDeltas: number[] = [];
+    let packagesEndingSoonCount = 0;
+    let staleFollowupCount = 0;
+    let expiredMenusCount = 0;
+
+    const byGoalStats: Record<string, { label: string; total: number; achieved: number; almost: number; progressSum: number }> = {
+      bajar_peso: { label: 'Bajar Peso', total: 0, achieved: 0, almost: 0, progressSum: 0 },
+      bajar_grasa: { label: 'Bajar Grasa', total: 0, achieved: 0, almost: 0, progressSum: 0 },
+      subir_musculo: { label: 'Subir Músculo', total: 0, achieved: 0, almost: 0, progressSum: 0 },
+    };
+
+    const monthlyMap = new Map<string, { monthKey: string; label: string; weightLostKg: number; muscleGainedKg: number; checkinsCount: number }>();
+    const monthFormatter = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const rawLabel = monthFormatter.format(d).replace('.', '');
+      const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
+      monthlyMap.set(key, { monthKey: key, label, weightLostKg: 0, muscleGainedKg: 0, checkinsCount: 0 });
+    }
+
+    const patientRows: any[] = [];
+
+    for (const p of activePatients) {
+      const entries = progressByPatient.get(p.id) || [];
+      const first = entries[0] || null;
+      const latest = entries.length > 0 ? entries[entries.length - 1] : null;
+      const prev = entries.length > 1 ? entries[entries.length - 2] : null;
+
+      for (let idx = 0; idx < entries.length; idx++) {
+        const e = entries[idx];
+        const dt = new Date(e.date || e.created_at);
+        if (!isNaN(dt.getTime())) {
+          const mKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+          const bucket = monthlyMap.get(mKey);
+          if (bucket) {
+            bucket.checkinsCount++;
+            if (idx > 0) {
+              const prevW = parseNum(entries[idx - 1].weight);
+              const currW = parseNum(e.weight);
+              if (prevW !== null && currW !== null && prevW > currW) {
+                bucket.weightLostKg += (prevW - currW);
+              }
+              const prevM = parseNum(entries[idx - 1].musculo_esqueletico ?? entries[idx - 1].muscle_mass);
+              const currM = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
+              if (prevM !== null && currM !== null && currM > prevM) {
+                bucket.muscleGainedKg += (currM - prevM);
+              }
+            }
+          }
+        }
+      }
+
+      if (first && latest && entries.length >= 2) {
+        const w0 = parseNum(first.weight);
+        const w1 = parseNum(latest.weight);
+        if (w0 !== null && w1 !== null && w0 > w1) {
+          totalWeightLostKg += (w0 - w1);
+        }
+        const f0 = parseNum(first.pgc ?? first.body_fat);
+        const f1 = parseNum(latest.pgc ?? latest.body_fat);
+        if (w0 !== null && w1 !== null && f0 !== null && f1 !== null) {
+          const fatKg0 = w0 * (f0 / 100);
+          const fatKg1 = w1 * (f1 / 100);
+          if (fatKg0 > fatKg1) {
+            totalFatLostKg += (fatKg0 - fatKg1);
+          }
+        }
+        const m0 = parseNum(first.musculo_esqueletico ?? first.muscle_mass);
+        const m1 = parseNum(latest.musculo_esqueletico ?? latest.muscle_mass);
+        if (m0 !== null && m1 !== null && m1 > m0) {
+          totalMuscleGainedKg += (m1 - m0);
+        }
+        const gv0 = parseNum(first.gv);
+        const gv1 = parseNum(latest.gv);
+        if (gv0 !== null && gv1 !== null) visceralDeltas.push(gv1 - gv0);
+
+        const c0 = parseNum(first.cintura);
+        const c1 = parseNum(latest.cintura);
+        if (c0 !== null && c1 !== null) waistDeltas.push(c1 - c0);
+      }
+
+      const planCitas = p.plan_citas ? Number(p.plan_citas) : 0;
+      const planDone = p.plan_citas_completadas ? Number(p.plan_citas_completadas) : 0;
+      const packageEndingSoon = planCitas > 0 && (planCitas - planDone) <= 1 && (planCitas - planDone) >= 0;
+      if (packageEndingSoon) packagesEndingSoonCount++;
+
+      const primaryMenu = p.current_menus && p.current_menus.length > 0 ? p.current_menus[0] : null;
+      const menuUrl = primaryMenu?.url || p.menu_url;
+      const menuDate = primaryMenu?.uploaded_at || p.menu_created_at;
+      const durationLimit = p.plan_duration_days != null ? Number(p.plan_duration_days) : 21;
+      const menuExpired = Boolean(menuUrl && menuDate && ((now - new Date(menuDate).getTime()) / 86400000) > durationLimit);
+      if (menuExpired) expiredMenusCount++;
+
+      const daysSinceLastProgress = latest
+        ? Math.floor((now - new Date(latest.date || latest.created_at).getTime()) / 86400000)
+        : null;
+      if (daysSinceLastProgress !== null && daysSinceLastProgress > 30) {
+        staleFollowupCount++;
+      }
+
+      const goalType: string | null = p.meta_objetivo || null;
+      let unit = 'kg';
+      let initialVal: number | null = null;
+      let latestVal: number | null = null;
+      let prevVal: number | null = null;
+      let targetVal: number | null = null;
+      let sparkline: number[] = [];
+
+      if (goalType === 'bajar_grasa') {
+        unit = '%';
+        targetVal = parseNum(p.grasa_meta);
+        initialVal = first ? parseNum(first.pgc ?? first.body_fat) : null;
+        latestVal = latest ? parseNum(latest.pgc ?? latest.body_fat) : null;
+        prevVal = prev ? parseNum(prev.pgc ?? prev.body_fat) : null;
+        sparkline = entries.slice(-6).map((e) => parseNum(e.pgc ?? e.body_fat)).filter((n): n is number => n !== null);
+      } else if (goalType === 'subir_musculo') {
+        unit = 'kg';
+        targetVal = parseNum(p.musculo_meta);
+        initialVal = first ? parseNum(first.musculo_esqueletico ?? first.muscle_mass) : null;
+        latestVal = latest ? parseNum(latest.musculo_esqueletico ?? latest.muscle_mass) : null;
+        prevVal = prev ? parseNum(prev.musculo_esqueletico ?? prev.muscle_mass) : null;
+        sparkline = entries.slice(-6).map((e) => parseNum(e.musculo_esqueletico ?? e.muscle_mass)).filter((n): n is number => n !== null);
+      } else {
+        unit = 'kg';
+        targetVal = parseNum(p.peso_meta);
+        initialVal = (first ? parseNum(first.weight) : null) ?? parseNum(p.peso_habitual);
+        latestVal = latest ? parseNum(latest.weight) : null;
+        prevVal = prev ? parseNum(prev.weight) : null;
+        sparkline = entries.slice(-6).map((e) => parseNum(e.weight)).filter((n): n is number => n !== null);
+      }
+
+      const recentDelta = latestVal !== null && prevVal !== null ? Number((latestVal - prevVal).toFixed(2)) : null;
+      const totalDelta = latestVal !== null && initialVal !== null ? Number((latestVal - initialVal).toFixed(2)) : null;
+
+      let progressPct = 0;
+      let status: 'achieved' | 'almost' | 'in_progress' | 'stalled' | 'no_goal' = 'no_goal';
+
+      if (!goalType || targetVal === null || latestVal === null || initialVal === null) {
+        status = 'no_goal';
+        noGoalCount++;
+      } else {
+        if (goalType === 'subir_musculo') {
+          if (latestVal >= targetVal) {
+            progressPct = 100;
+          } else if (targetVal > initialVal) {
+            progressPct = Math.max(0, Math.min(99, Math.round(((latestVal - initialVal) / (targetVal - initialVal)) * 100)));
+          }
+        } else {
+          if (latestVal <= targetVal) {
+            progressPct = 100;
+          } else if (initialVal > targetVal) {
+            progressPct = Math.max(0, Math.min(99, Math.round(((initialVal - latestVal) / (initialVal - targetVal)) * 100)));
+          }
+        }
+
+        const remainingAbs = Math.abs(latestVal - targetVal);
+        const wrongDirection =
+          (goalType === 'subir_musculo' && recentDelta !== null && recentDelta < -0.3) ||
+          (goalType !== 'subir_musculo' && recentDelta !== null && recentDelta > 0.3);
+
+        if (progressPct >= 100) {
+          status = 'achieved';
+          achievedCount++;
+        } else if (progressPct >= 75 || remainingAbs <= 1.5) {
+          status = 'almost';
+          almostCount++;
+        } else if ((daysSinceLastProgress !== null && daysSinceLastProgress > 45) || (wrongDirection && (totalDelta === null || (goalType === 'subir_musculo' ? totalDelta <= 0 : totalDelta >= 0)))) {
+          status = 'stalled';
+          stalledCount++;
+        } else {
+          status = 'in_progress';
+          inProgressCount++;
+        }
+
+        if (byGoalStats[goalType]) {
+          byGoalStats[goalType].total++;
+          byGoalStats[goalType].progressSum += progressPct;
+          if (status === 'achieved') byGoalStats[goalType].achieved++;
+          if (status === 'almost') byGoalStats[goalType].almost++;
+        }
+      }
+
+      patientRows.push({
+        id: p.id,
+        nombre: p.nombre,
+        email: p.email,
+        goalType,
+        unit,
+        initialVal,
+        latestVal,
+        targetVal,
+        progressPct,
+        recentDelta,
+        totalDelta,
+        status,
+        daysSinceLastProgress,
+        entriesCount: entries.length,
+        planCitas,
+        planCitasCompletadas: planDone,
+        packageEndingSoon,
+        menuExpired,
+        sparkline,
+      });
+    }
+
+    const withGoalsCount = achievedCount + almostCount + inProgressCount + stalledCount;
+    const successRatePct = withGoalsCount > 0 ? Math.round((achievedCount / withGoalsCount) * 100) : 0;
+    const avgVisceralFatDelta = visceralDeltas.length > 0
+      ? Number((visceralDeltas.reduce((a, b) => a + b, 0) / visceralDeltas.length).toFixed(2))
+      : 0;
+    const avgWaistDeltaCm = waistDeltas.length > 0
+      ? Number((waistDeltas.reduce((a, b) => a + b, 0) / waistDeltas.length).toFixed(1))
+      : 0;
+
+    return {
+      summary: {
+        totalActive: activePatients.length,
+        withGoalsCount,
+        achievedCount,
+        almostCount,
+        inProgressCount,
+        stalledCount,
+        noGoalCount,
+        successRatePct,
+        totalWeightLostKg: Number(totalWeightLostKg.toFixed(1)),
+        totalFatLostKg: Number(totalFatLostKg.toFixed(1)),
+        totalMuscleGainedKg: Number(totalMuscleGainedKg.toFixed(1)),
+        avgVisceralFatDelta,
+        avgWaistDeltaCm,
+        packagesEndingSoonCount,
+        staleFollowupCount,
+        expiredMenusCount,
+      },
+      byGoal: Object.entries(byGoalStats).map(([key, val]) => ({
+        goalType: key,
+        label: val.label,
+        total: val.total,
+        achieved: val.achieved,
+        almost: val.almost,
+        avgProgressPct: val.total > 0 ? Math.round(val.progressSum / val.total) : 0,
+      })),
+      monthlyTrend: Array.from(monthlyMap.values()).map((m) => ({
+        ...m,
+        weightLostKg: Number(m.weightLostKg.toFixed(1)),
+        muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
+      })),
+      patients: patientRows.sort((a, b) => b.progressPct - a.progressPct),
+    };
+  }
 }

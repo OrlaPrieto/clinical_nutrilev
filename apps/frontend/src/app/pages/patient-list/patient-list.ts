@@ -167,6 +167,10 @@ export class PatientListPage implements OnInit {
     this.router.navigate(['/menu-automation']);
   }
 
+  navigateToAnalytics() {
+    this.router.navigate(['/analytics']);
+  }
+
   private processPatients(data: Patient[]) {
     const grouped = data.reduce<Record<string, Patient>>((acc, curr) => {
       const key = curr.email || curr.nombre;

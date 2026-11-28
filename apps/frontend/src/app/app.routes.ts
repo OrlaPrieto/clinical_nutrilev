@@ -21,6 +21,11 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/components/organisms/menu-automation/menu-automation-organism').then(c => c.MenuAutomationOrganism), 
     canActivate: [roleGuard(['admin'])] 
   },
+  { 
+    path: 'analytics', 
+    loadComponent: () => import('./pages/clinical-analytics/clinical-analytics').then(c => c.ClinicalAnalyticsPage), 
+    canActivate: [roleGuard(['admin'])] 
+  },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

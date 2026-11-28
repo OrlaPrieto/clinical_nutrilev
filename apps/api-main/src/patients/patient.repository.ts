@@ -222,4 +222,18 @@ export class PatientRepository {
     }
     return true;
   }
+
+  async getAllProgressSummary(): Promise<any[]> {
+    const client: any = this.supabaseService.getClient();
+    const { data, error } = await client
+      .from('patient_progress')
+      .select('patient_id, weight, body_fat, pgc, muscle_mass, musculo_esqueletico, gv, cintura, imc, edad_metabolica, date, created_at')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('[PatientRepository] Error in getAllProgressSummary:', error);
+      throw error;
+    }
+    return data || [];
+  }
 }

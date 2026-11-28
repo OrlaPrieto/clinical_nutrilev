@@ -178,6 +178,10 @@ export class PatientService {
     return firstValueFrom(this.http.post<{ url: string }>(`${this.apiUrl}/upload-menu`, formData));
   }
 
+  async getClinicalAnalyticsOverview(): Promise<any> {
+    return firstValueFrom(this.http.get<any>(`${this.apiUrl}/analytics/overview`));
+  }
+
   async getCopilotSuggestion(email: string): Promise<import('@shared/models/interfaces').MenuCopilotResponse | null> {
     try {
       if (this.authService.isDevMode()) {

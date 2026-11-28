@@ -28,6 +28,15 @@
         <div class="flex items-center gap-1.5 sm:gap-2 md:gap-4 shrink-0">
             
             <div class="flex items-center bg-nutri-bg/50 dark:bg-white/5 rounded-xl sm:rounded-2xl p-0.5 sm:p-1 gap-0.5 sm:gap-1 border border-nutri-rose/10 dark:border-white/5 transition-colors">
+                <!-- Global Analytics Button -->
+                <button (click)="openAnalytics.emit()" 
+                        aria-label="Progreso Global"
+                        title="Progreso Global de Pacientes"
+                        class="h-8 sm:h-9 md:h-10 px-2 sm:px-2.5 md:px-3 rounded-lg sm:rounded-xl flex items-center gap-1.5 transition-all duration-300 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 active:scale-95 cursor-pointer">
+                    <app-a-icon name="monitoring" size="16px"></app-a-icon>
+                    <span class="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider">Progreso</span>
+                </button>
+
                 <!-- AI Button -->
                 <button (click)="openAi.emit()" 
                         aria-label="Automatización IA"

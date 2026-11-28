@@ -35,6 +35,12 @@ export class PatientController {
     return this.patientService.findAll();
   }
 
+  @Get('analytics/overview')
+  @UseGuards(AdminGuard)
+  async getAnalyticsOverview(): Promise<any> {
+    return this.patientService.getClinicalAnalyticsOverview();
+  }
+
   @Get(':email')
   @UseGuards(PatientAuthGuard)
   async findOne(@Param('email') email: string): Promise<Patient> {
