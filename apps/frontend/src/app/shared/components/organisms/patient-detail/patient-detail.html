@@ -1565,11 +1565,19 @@
                     </div>
 
                     @if (patient()?.current_menus?.length || patient()?.menu_url) {
-                        <app-a-button (onClick)="copyToClipboard()" 
-                                    [variant]="copied() ? 'secondary' : (highlightCopy() ? 'primary' : 'outline')" 
-                                    [icon]="copied() ? 'check' : 'content_copy'"
-                                    [label]="copied() ? 'Copiado' : 'Copiar Mensaje'" size="md"
-                                    [customClass]="'!rounded-xl transition-all duration-500 ' + (highlightCopy() ? '!border-nutri-rose !ring-4 !ring-nutri-rose/20 animate-pulse' : '!border-nutri-rose/10')"></app-a-button>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <app-a-button (onClick)="showAiMenuPreview.set(true)"
+                                        label="Vista previa Menú IA"
+                                        icon="auto_awesome"
+                                        variant="secondary"
+                                        size="md"
+                                        customClass="!rounded-xl"></app-a-button>
+                            <app-a-button (onClick)="copyToClipboard()" 
+                                        [variant]="copied() ? 'secondary' : (highlightCopy() ? 'primary' : 'outline')" 
+                                        [icon]="copied() ? 'check' : 'content_copy'"
+                                        [label]="copied() ? 'Copiado' : 'Copiar Mensaje'" size="md"
+                                        [customClass]="'!rounded-xl transition-all duration-500 ' + (highlightCopy() ? '!border-nutri-rose !ring-4 !ring-nutri-rose/20 animate-pulse' : '!border-nutri-rose/10')"></app-a-button>
+                        </div>
                     } @else {
                         <app-a-button [disabled]="true" label="Copiar Mensaje" icon="content_copy" variant="outline" size="md"
                                     customClass="!rounded-xl opacity-30 cursor-not-allowed"></app-a-button>
@@ -1656,6 +1664,33 @@
         [isOpen]="showCopilotModal()" 
         (closed)="showCopilotModal.set(false)">
     </app-o-menu-copilot-modal>
+
+    <!-- Interactive AI Menu Preview Modal for Nutritionist -->
+    @if (showAiMenuPreview() && patient()) {
+        <div class="fixed inset-0 z-[260] flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm animate-fade-in"
+             (click)="showAiMenuPreview.set(false)">
+            <div class="bg-nutri-bg dark:bg-[#080808] w-full max-w-4xl max-h-[90vh] rounded-[2rem] shadow-2xl border border-nutri-rose/10 dark:border-white/10 overflow-hidden flex flex-col animate-scale-up"
+                 (click)="$event.stopPropagation()">
+                <div class="p-4 sm:p-6 border-b border-nutri-rose/10 dark:border-white/5 flex items-center justify-between bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center">
+                            <app-a-icon name="auto_awesome" size="20px"></app-a-icon>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white leading-none">Vista Previa · Menú Interactivo</h3>
+                            <p class="text-[10px] font-bold text-nutri-rose uppercase tracking-widest mt-1">{{ patient()?.nombre }}</p>
+                        </div>
+                    </div>
+                    <button (click)="showAiMenuPreview.set(false)" class="w-9 h-9 rounded-full hover:bg-nutri-rose/10 dark:hover:bg-white/5 flex items-center justify-center text-nutri-rose transition-colors cursor-pointer">
+                        <app-a-icon name="close"></app-a-icon>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+                    <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
+                </div>
+            </div>
+        </div>
+    }
 
     </div> <!-- Root Wrapper (2) -->
 }
