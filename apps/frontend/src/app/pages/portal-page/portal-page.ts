@@ -255,7 +255,12 @@ export class PortalPage implements OnInit, OnDestroy {
     }
   }
 
+  hasOpenedMenuIa = signal<boolean>(false);
+
   setActiveTab(tab: 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose') {
+    if (tab === 'menu-ia') {
+      this.hasOpenedMenuIa.set(true);
+    }
     this.activeTab.set(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

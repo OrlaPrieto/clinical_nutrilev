@@ -930,10 +930,12 @@
                         </div>
                     }
 
-                    <!-- Pestaña: Menú (mantenido en memoria para preservar día, scroll y check-ins) -->
-                    <div [class.hidden]="activeTab() !== 'menu-ia'" class="space-y-6 animate-fade-in">
-                        <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
-                    </div>
+                    <!-- Pestaña: Menú (lazy-mounted al abrir por primera vez y mantenido en memoria) -->
+                    @if (hasOpenedMenuIa()) {
+                        <div [class.hidden]="activeTab() !== 'menu-ia'" class="space-y-6 animate-fade-in">
+                            <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
+                        </div>
+                    }
 
                     <!-- Pestaña: Recursos (Guías y Documentos de Apoyo) -->
                     @if (activeTab() === 'resources') {
