@@ -1504,13 +1504,23 @@
                  (click)="$event.stopPropagation()">
                 
                 <!-- Modal Header -->
-                <div class="flex items-start justify-between">
+                <div class="flex items-start justify-between gap-4">
                     <div class="space-y-1">
                         <h3 class="text-4xl font-bold serif text-nutri-rose tracking-tight">Gestión de Archivos</h3>
                         <p class="text-[10px] font-black uppercase tracking-[0.2em] text-nutri-text/30 dark:text-slate-500">Actualización semanal de expediente</p>
                     </div>
-                    <app-a-button (onClick)="showMenuModal.set(false)" variant="ghost" icon="close" size="md" 
-                                customClass="!rounded-2xl !bg-nutri-bg dark:!bg-white/5 !w-12 !h-12 !text-nutri-rose"></app-a-button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        @if (patient()?.current_menus?.length || patient()?.menu_url) {
+                            <button (click)="showAiMenuPreview.set(true)"
+                                    title="Previsualizar cómo verá el paciente su menú interactivo"
+                                    class="h-10 px-3.5 rounded-xl text-[10px] font-bold uppercase tracking-wider text-nutri-text/60 dark:text-slate-400 hover:text-nutri-rose dark:hover:text-nutri-rose bg-transparent hover:bg-nutri-rose/5 dark:hover:bg-white/5 border border-nutri-rose/10 dark:border-white/10 flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <app-a-icon name="visibility" size="15px"></app-a-icon>
+                                <span class="hidden sm:inline">Vista previa</span>
+                            </button>
+                        }
+                        <app-a-button (onClick)="showMenuModal.set(false)" variant="ghost" icon="close" size="md" 
+                                    customClass="!rounded-2xl !bg-nutri-bg dark:!bg-white/5 !w-12 !h-12 !text-nutri-rose"></app-a-button>
+                    </div>
                 </div>
 
                 <!-- File Slots Grid -->
@@ -1565,19 +1575,11 @@
                     </div>
 
                     @if (patient()?.current_menus?.length || patient()?.menu_url) {
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <app-a-button (onClick)="showAiMenuPreview.set(true)"
-                                        label="Vista previa Menú IA"
-                                        icon="auto_awesome"
-                                        variant="secondary"
-                                        size="md"
-                                        customClass="!rounded-xl"></app-a-button>
-                            <app-a-button (onClick)="copyToClipboard()" 
-                                        [variant]="copied() ? 'secondary' : (highlightCopy() ? 'primary' : 'outline')" 
-                                        [icon]="copied() ? 'check' : 'content_copy'"
-                                        [label]="copied() ? 'Copiado' : 'Copiar Mensaje'" size="md"
-                                        [customClass]="'!rounded-xl transition-all duration-500 ' + (highlightCopy() ? '!border-nutri-rose !ring-4 !ring-nutri-rose/20 animate-pulse' : '!border-nutri-rose/10')"></app-a-button>
-                        </div>
+                        <app-a-button (onClick)="copyToClipboard()" 
+                                    [variant]="copied() ? 'secondary' : (highlightCopy() ? 'primary' : 'outline')" 
+                                    [icon]="copied() ? 'check' : 'content_copy'"
+                                    [label]="copied() ? 'Copiado' : 'Copiar Mensaje'" size="md"
+                                    [customClass]="'!rounded-xl transition-all duration-500 ' + (highlightCopy() ? '!border-nutri-rose !ring-4 !ring-nutri-rose/20 animate-pulse' : '!border-nutri-rose/10')"></app-a-button>
                     } @else {
                         <app-a-button [disabled]="true" label="Copiar Mensaje" icon="content_copy" variant="outline" size="md"
                                     customClass="!rounded-xl opacity-30 cursor-not-allowed"></app-a-button>
@@ -1686,7 +1688,7 @@
                     </button>
                 </div>
                 <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-                    <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
+                    <app-o-portal-plan [patient]="patient()" [isPreview]="true"></app-o-portal-plan>
                 </div>
             </div>
         </div>

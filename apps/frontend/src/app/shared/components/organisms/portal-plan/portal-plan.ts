@@ -19,6 +19,7 @@ import { SMAE_DATABASE, SmaeFood } from '../../../../shared/data/smae-db';
 })
 export class PortalPlanOrganism implements OnInit, OnDestroy {
   patient = input.required<Patient | null>();
+  isPreview = input<boolean>(false);
   
   private progressInterval: any = null;
   
