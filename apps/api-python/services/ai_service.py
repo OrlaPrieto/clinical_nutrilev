@@ -1294,8 +1294,25 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
                 t = (meal.get("tiempo") or "").lower()
                 meal["emoji"] = next((v for k, v in emoji_map.items() if k in t), "🍽️")
 
+    parser_version = "2.1"
+
     tipo_plan = parsed.get("tipo_plan") or ("semanal" if any(d in s.get("nombre", "").lower() for s in structured_sections for d in ["lunes", "martes", "miércoles", "miercoles", "jueves", "viernes", "sábado", "sabado", "domingo"]) else "equivalencias_opciones")
 
+    # Compute expected sections to accurately flag partial extractions
+    import re as _re
+    cleaned_lower = _normalize_text_for_match(cleaned_text)
+    received_count = len(structured_sections)
+    expected_count = received_count
+    if tipo_plan == "semanal":
+        days_in_text = sum(1 for d in ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"] if d in cleaned_lower)
+        if days_in_text >= 3:
+            expected_count = max(received_count, days_in_text)
+    else:
+        menu_markers = set(_re.findall(r"\b(?:menu|opcion)\s*(\d+)\b", cleaned_lower))
+        if menu_markers:
+            expected_count = max(received_count, len(menu_markers))
+
+    has_partial_error = received_count < expected_count
     recs = parsed.get("recomendaciones_generales") or parsed.get("recomendaciones") or []
 
     result = {
@@ -1312,9 +1329,10 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
         "recomendaciones": recs,
         "recomendaciones_generales": recs,
         "suplementos": parsed.get("suplementos") or [],
-        "has_partial_error": False,
-        "expected_sections_count": len(structured_sections),
-        "received_sections_count": len(structured_sections)
+        "has_partial_error": has_partial_error,
+        "expected_sections_count": expected_count,
+        "received_sections_count": received_count,
+        "parser_version": parser_version,
     }
 
     print(f"[MenuParser AI] Successfully structured {len(structured_sections)} days/sections in 1 unified call.")
@@ -1463,27 +1481,35 @@ def fetch_pexels_image(query: str, pexels_key: str) -> Optional[str]:
     return None
 
 
+_DISH_IMAGE_CACHE: Dict[str, str] = {}
+
+
 def fetch_dish_image_url(dish_name: str, search_term: str = "", unsplash_key: str = "", pexels_key: str = "") -> str:
     """
     Motor Híbrido de Imágenes (Unsplash + Pexels + Fallback Mexicano):
-    Obtiene la fotografía culinaria más precisa y estética del platillo.
+    Obtiene la fotografía culinaria más precisa y estética del platillo con caché en memoria.
     """
     final_query = normalize_mexican_query(dish_name, search_term)
+    if final_query in _DISH_IMAGE_CACHE:
+        return _DISH_IMAGE_CACHE[final_query]
     
+    img_url = ""
     # 1. Intentar Unsplash API (máxima calidad en fotografía gastronómica)
     if unsplash_key:
         img_url = fetch_unsplash_image(final_query, unsplash_key)
-        if img_url:
-            return img_url
 
     # 2. Intentar Pexels API (segundo nivel de respaldo)
-    if pexels_key:
+    if not img_url and pexels_key:
         img_url = fetch_pexels_image(final_query, pexels_key)
-        if img_url:
-            return img_url
 
     # 3. Fallback categorizado HD si no hay claves o falla la conexión
-    return get_fallback_image(final_query)
+    if not img_url:
+        img_url = get_fallback_image(final_query)
+
+    if len(_DISH_IMAGE_CACHE) > 500:
+        _DISH_IMAGE_CACHE.clear()
+    _DISH_IMAGE_CACHE[final_query] = img_url
+    return img_url
 
 
 def detect_target_menu_format(menu_format: str = "auto", previous_menu_summary: str = "") -> str:
