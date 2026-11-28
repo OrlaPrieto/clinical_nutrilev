@@ -29,13 +29,16 @@ export class PatientRepository {
       .from('patients')
       .select('*')
       .ilike('email', email)
-      .single();
+      .order('ultima_actualizacion', { ascending: false, nullsFirst: false });
 
     if (error) {
       console.error('[PatientRepository] Error in findByEmail:', error);
       throw error;
     }
-    return data;
+    if (!data || data.length === 0) {
+      throw new NotFoundException(`Patient with email ${email} not found`);
+    }
+    return data[0];
   }
 
   async findById(id: string): Promise<Patient> {
@@ -62,7 +65,7 @@ export class PatientRepository {
     
     let query = client.from('patients').update(updateData);
     if (!isUuid) {
-      query = query.eq('email', id);
+      query = query.ilike('email', id);
     } else {
       query = query.eq('id', id);
     }
