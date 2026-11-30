@@ -17,7 +17,8 @@ import { ProgressAnalyticCardComponent } from '../progress-analytic-card/progres
 import { ProgressHistoryComponent } from '../progress-history/progress-history';
 import { MenuCopilotModalComponent } from '../menu-copilot-modal/menu-copilot-modal';
 import { PortalPlanOrganism } from '../portal-plan/portal-plan';
-import { ClinicalNote, ClinicalNoteCategory } from '@shared/models/interfaces';
+import { ShoppingListModalComponent } from '../../../../pages/portal-page/components/shopping-list-modal/shopping-list-modal';
+import { ClinicalNote, ClinicalNoteCategory, ShoppingCategory } from '@shared/models/interfaces';
 import { getChihuahuaNowISO, normalizeProgressRecord } from '../../../utils/date-utils';
 
 @Component({
@@ -34,7 +35,8 @@ import { getChihuahuaNowISO, normalizeProgressRecord } from '../../../utils/date
     DetailFieldComponent, 
     ProgressHistoryComponent,
     MenuCopilotModalComponent,
-    PortalPlanOrganism
+    PortalPlanOrganism,
+    ShoppingListModalComponent
   ],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.scss'
@@ -48,6 +50,18 @@ export class PatientDetailComponent implements OnInit {
   headerCollapsed = signal<boolean>(false);
   showCopilotModal = signal<boolean>(false);
   showAiMenuPreview = signal<boolean>(false);
+  showShoppingPreview = signal<boolean>(false);
+  loadingShoppingPreview = signal<boolean>(false);
+  previewShoppingList = signal<ShoppingCategory[]>([]);
+  hasGeneratedMenu = signal<boolean>(false);
+  hasGeneratedShoppingList = signal<boolean>(false);
+
+  activeMenuUrl = computed(() => {
+    const p = this.patient();
+    if (!p) return null;
+    const primaryMenu = p.current_menus && p.current_menus.length > 0 ? p.current_menus[0] : null;
+    return primaryMenu?.url || p.menu_url || null;
+  });
 
   hasActiveMenu = computed(() => {
     const p = this.patient();
@@ -96,6 +110,17 @@ export class PatientDetailComponent implements OnInit {
     private authService: AuthService,
     private analytics: AnalyticsService
   ) {
+    effect(() => {
+      const url = this.activeMenuUrl();
+      const active = this.hasActiveMenu();
+      if (active && url) {
+        this.refreshMenuCacheStatus(url);
+      } else {
+        this.hasGeneratedMenu.set(false);
+        this.hasGeneratedShoppingList.set(false);
+      }
+    });
+
     effect(() => {
       const p = this.patient();
       if (p && p.notas) {
@@ -782,6 +807,49 @@ export class PatientDetailComponent implements OnInit {
       this.isUploadingMenu.set(false);
       this.toastService.show('Error al procesar la solicitud', 'error', 5000);
     }
+  }
+
+  async refreshMenuCacheStatus(menuUrl?: string) {
+    const url = menuUrl || this.activeMenuUrl();
+    if (!url || !this.hasActiveMenu()) {
+      this.hasGeneratedMenu.set(false);
+      this.hasGeneratedShoppingList.set(false);
+      return;
+    }
+    try {
+      const status = await this.patientService.getMenuCacheStatus(url);
+      this.hasGeneratedMenu.set(Boolean(status?.hasParsedMenu));
+      this.hasGeneratedShoppingList.set(Boolean(status?.hasShoppingList));
+    } catch {
+      this.hasGeneratedMenu.set(false);
+      this.hasGeneratedShoppingList.set(false);
+    }
+  }
+
+  async openShoppingPreview(forceRefresh = false) {
+    const url = this.activeMenuUrl();
+    if (!url) return;
+    this.showShoppingPreview.set(true);
+    this.loadingShoppingPreview.set(true);
+    try {
+      const list = await this.patientService.getShoppingList(url, forceRefresh);
+      this.previewShoppingList.set(Array.isArray(list) ? list : []);
+    } catch (err) {
+      console.error('Error loading shopping list preview:', err);
+      this.toastService.show('No se pudo cargar la vista previa de la lista de compras.', 'error');
+    } finally {
+      this.loadingShoppingPreview.set(false);
+    }
+  }
+
+  togglePreviewShoppingItem(category: string, item: any) {
+    this.previewShoppingList.update(cats =>
+      cats.map(c =>
+        c.category === category
+          ? { ...c, items: c.items.map(i => (i.name === item.name ? { ...i, checked: !i.checked } : i)) }
+          : c
+      )
+    );
   }
 
   addMenuSlot() {

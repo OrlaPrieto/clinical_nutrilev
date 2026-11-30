@@ -182,6 +182,15 @@ export class PatientService {
     return firstValueFrom(this.http.get<any>(`${this.apiUrl}/analytics/overview`));
   }
 
+  async getMenuCacheStatus(menuUrl: string): Promise<{ hasParsedMenu: boolean; hasShoppingList: boolean }> {
+    return firstValueFrom(
+      this.http.post<{ hasParsedMenu: boolean; hasShoppingList: boolean }>(
+        `${this.apiUrl}/menu-cache-status`,
+        { menu_url: menuUrl }
+      )
+    );
+  }
+
   async getCopilotSuggestion(email: string): Promise<import('@shared/models/interfaces').MenuCopilotResponse | null> {
     try {
       if (this.authService.isDevMode()) {

@@ -20,6 +20,7 @@ export class ShoppingListModalComponent {
   shoppingListLoadingMessage = input<string>('');
   shoppingListProgress = input<number>(0);
   patient = input<Patient | null>(null);
+  isPreview = input<boolean>(false);
 
   private toastService = inject(ToastService);
   // Local state signals
