@@ -315,7 +315,18 @@ def _aggregate_amounts(amounts: list) -> str:
             label = "pieza" if rounded_pcs == 1 else "piezas"
             parts.append(f"{rounded_pcs:g} {label}")
         else:
-            parts.append(f"{round(total, 2):g} {unit}")
+            rounded_val = round(total, 2)
+            singular_map = {
+                "tazas": "taza",
+                "rebanadas": "rebanada",
+                "latas": "lata",
+                "cdas": "cda",
+                "cditas": "cdita",
+                "scoops": "scoop",
+                "mitades": "mitad",
+            }
+            display_unit = singular_map[unit] if rounded_val == 1 and unit in singular_map else unit
+            parts.append(f"{rounded_val:g} {display_unit}")
     if not parts and unparsed:
         return unparsed[0] if len(unparsed) == 1 else f"{len(unparsed)} porciones según plan"
     return " · ".join(parts) if parts else "Según plan"
@@ -327,10 +338,11 @@ _SHOPPING_CATEGORY_RULES = {
         "keywords": [
             "pollo", "pechuga", "res", "bistec", "carne", "deshebrada", "molida",
             "atun", "atún", "medallon", "medallón", "pescado", "filete", "salmon",
-            "salmón", "tilapia", "camaron", "camarón", "huevo", "claras", "jamon",
-            "jamón", "pavo", "queso panela", "queso cottage", "cottage", "queso oaxaca",
-            "requeson", "requesón", "tofu", "suero de leche", "proteina", "proteína",
-            "whey", "frijoles", "lentejas", "queso",
+            "salmón", "tilapia", "camaron", "camarón", "huevo", "huevos", "claras",
+            "jamon", "jamón", "pavo", "chorizo", "salchicha", "lomo", "arrachera",
+            "sardina", "machaca", "queso panela", "queso cottage", "cottage",
+            "queso oaxaca", "requeson", "requesón", "tofu", "suero de leche",
+            "proteina", "proteína", "whey", "frijoles", "lentejas", "queso",
         ],
         "tip": "Elegir cortes magros y pechuga sin piel; jamón de pavo bajo en sodio."
     },
@@ -350,9 +362,10 @@ _SHOPPING_CATEGORY_RULES = {
     "🍎 FRUTAS FRESCAS": {
         "icon": "🍎",
         "keywords": [
-            "manzana", "platano", "plátano", "fresas", "fresa", "moras", "frambuesas",
-            "arandanos", "arándanos", "frutos rojos", "papaya", "melon", "melón",
-            "piña", "naranja", "mandarina", "pera", "durazno", "toronja", "uvas",
+            "manzana", "platano", "plátano", "fresas", "fresa", "berries", "moras",
+            "frambuesas", "zarzamora", "arandanos", "arándanos", "frutos rojos",
+            "papaya", "melon", "melón", "piña", "naranja", "mandarina", "pera",
+            "durazno", "guayaba", "guayabas", "ciruela", "higo", "toronja", "uvas",
             "kiwi", "sandia", "sandía", "mango", "fruta",
         ],
         "tip": "Seleccionar piezas firmes en su punto óptimo de maduración natural."
@@ -400,10 +413,17 @@ _SHOPPING_CATEGORY_RULES = {
 
 
 def _classify_ingredient_rule(name: str) -> tuple:
+    import re
     norm = _normalize_text_for_match(name)
+    # Check specific multi-word exceptions before generic keywords (e.g., queso parmesano -> grasas)
+    if re.search(r"\bqueso parmesano\b|\bparmesano\b", norm):
+        fat_cat = _SHOPPING_CATEGORY_RULES["🥜 GRASAS Y SEMILLAS"]
+        return "🥜 GRASAS Y SEMILLAS", fat_cat["icon"], fat_cat["tip"]
     for cat_name, cat_info in _SHOPPING_CATEGORY_RULES.items():
-        if any(_normalize_text_for_match(kw) in norm for kw in cat_info["keywords"]):
-            return cat_name, cat_info["icon"], cat_info["tip"]
+        for kw in cat_info["keywords"]:
+            kw_norm = _normalize_text_for_match(kw)
+            if re.search(rf"\b{re.escape(kw_norm)}\b", norm):
+                return cat_name, cat_info["icon"], cat_info["tip"]
     return "🧂 DESPENSA Y CONDIMENTOS", "🛒", "Ingrediente recomendado en tu plan nutricional."
 
 
