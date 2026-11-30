@@ -230,6 +230,43 @@ export class PatientService {
   private readonly inFlightMenuParses = new Map<string, Promise<any>>();
   private readonly inFlightShoppingLists = new Map<string, Promise<any>>();
 
+  private isShoppingListCorrupted(list: any): boolean {
+    if (!Array.isArray(list) || list.length === 0) return true;
+    const hasError = list.some((cat: any) => String(cat?.category || '').includes('ERROR'));
+    if (hasError) return true;
+    const meatCat = list.find((cat: any) => String(cat?.category || '').includes('PROTEÍNAS'));
+    if (meatCat && Array.isArray(meatCat.items)) {
+      const produceRegex = /\b(manzana|naranja|fresas?|berries|guayaba|pera|papaya|piña|pl[aá]tano|pepino|lechuga|espinaca|zanahoria|br[oó]coli)\b/i;
+      const hasMisclassifiedProduce = meatCat.items.some((item: any) =>
+        item?.icon === '🍗' && produceRegex.test(String(item?.name || '')),
+      );
+      if (hasMisclassifiedProduce) return true;
+    }
+    return false;
+  }
+
+  async getMenuCacheStatus(menuUrl: string): Promise<{ hasParsedMenu: boolean; hasShoppingList: boolean }> {
+    if (!menuUrl) return { hasParsedMenu: false, hasShoppingList: false };
+    const cleanMenuUrl = menuUrl.split('?')[0];
+    const client: any = this.supabaseService.getClient();
+    const { data: cached } = await client
+      .from('ai_menu_cache')
+      .select('parsed_menu, shopping_list')
+      .eq('menu_url', cleanMenuUrl)
+      .maybeSingle() as any;
+
+    const hasParsedMenu = Boolean(
+      cached?.parsed_menu &&
+      Array.isArray(cached.parsed_menu.secciones) &&
+      cached.parsed_menu.secciones.length > 0,
+    );
+    const hasShoppingList = Boolean(
+      cached?.shopping_list &&
+      !this.isShoppingListCorrupted(cached.shopping_list),
+    );
+    return { hasParsedMenu, hasShoppingList };
+  }
+
   async getShoppingList(
     menuUrl: string,
     clientIp?: string,
@@ -251,9 +288,13 @@ export class PatientService {
           .eq('menu_url', cleanMenuUrl)
           .maybeSingle() as any;
 
-        if (!forceRefresh && cached && cached.shopping_list) {
+        const isCorrupted = cached?.shopping_list ? this.isShoppingListCorrupted(cached.shopping_list) : false;
+        if (!forceRefresh && cached && cached.shopping_list && !isCorrupted) {
           console.log(`[ShoppingList] Cache HIT for menu URL: ${cleanMenuUrl}`);
           return cached.shopping_list;
+        }
+        if (isCorrupted) {
+          console.log(`[ShoppingList] Detected corrupted cached list (misclassified produce). Auto-regenerating for: ${cleanMenuUrl}`);
         }
 
         const cachedParsedMenu = !forceRefresh && cached?.parsed_menu ? cached.parsed_menu : undefined;

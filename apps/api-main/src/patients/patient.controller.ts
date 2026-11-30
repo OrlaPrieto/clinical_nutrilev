@@ -148,6 +148,14 @@ export class PatientController {
     return this.patientService.getParsedMenu(menuUrl, clientIp, forceRefresh);
   }
 
+  @Post('menu-cache-status')
+  @UseGuards(AdminGuard)
+  async getMenuCacheStatus(
+    @Body('menu_url') menuUrl: string,
+  ): Promise<{ hasParsedMenu: boolean; hasShoppingList: boolean }> {
+    return this.patientService.getMenuCacheStatus(menuUrl);
+  }
+
   @Post('upload-menu')
   @UseGuards(AdminGuard)
   @UseInterceptors(FileInterceptor('file'))
