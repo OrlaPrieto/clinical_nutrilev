@@ -332,12 +332,31 @@ export class PortalStateService {
     }
   }
 
+  private isShoppingListCorrupted(list: ShoppingCategory[]): boolean {
+    if (!Array.isArray(list) || list.length === 0) return true;
+    if (list.some(cat => cat.category?.includes('ERROR'))) return true;
+    const meatCat = list.find(cat => cat.category?.includes('PROTEÍNAS'));
+    if (meatCat && Array.isArray(meatCat.items)) {
+      const produceRegex = /\b(manzana|naranja|fresas?|berries|guayaba|pera|papaya|piña|pl[aá]tano|pepino|lechuga|espinaca|zanahoria|br[oó]coli)\b/i;
+      if (meatCat.items.some(item => item?.icon === '🍗' && produceRegex.test(item?.name || ''))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   loadShoppingListFromCache(p: Patient) {
     const menu = this.getActiveMenu();
     if (!menu || !menu.created_at) return;
     const cacheKey = `nutri_shop_list_${p.email}_${menu.created_at}`;
     const cached = this.storageService.getItem<ShoppingCategory[]>(cacheKey);
-    if (cached && !cached.some(cat => cat.category.includes('ERROR'))) {
+    if (cached && this.isShoppingListCorrupted(cached)) {
+      console.log('Corrupted shopping list detected in localStorage, clearing cache for regeneration');
+      this.storageService.removeItem(cacheKey);
+      this.shoppingList.set([]);
+      return;
+    }
+    if (cached) {
       const sorted = this.sortShoppingCategoryItems(cached);
       this.shoppingList.set(sorted);
       console.log('Shopping list loaded from cache');
