@@ -338,6 +338,15 @@ export class PortalPage implements OnInit, OnDestroy {
     return sups.split(',').map(s => s.trim()).filter(Boolean);
   });
 
+  copiedRecipePassword = signal<boolean>(false);
+  readonly recipeBookUrl = 'https://www.nutrilevnutricion.com/recetario-navideno-2026';
+  readonly recipeBookPassword = 'Cuidandomeal100';
+
+  isActivePatient = computed(() => {
+    const p = this.patient();
+    return Boolean(p && !p.dado_de_baja && p.acceso_portal);
+  });
+
   isMenuValid = computed(() => {
     const menu = this.getActiveMenu();
     if (!menu || !menu.url || !menu.created_at) return false;
@@ -954,5 +963,28 @@ export class PortalPage implements OnInit, OnDestroy {
       default:
         return 'Sigue sumando logros en tu plan nutricional para alcanzar tus objetivos.';
     }
+  }
+
+  async copyRecipePassword(showCustomToast = true) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(this.recipeBookPassword);
+      }
+      this.copiedRecipePassword.set(true);
+      if (showCustomToast) {
+        this.toastService.show('Contraseña copiada al portapapeles', 'success', 2500);
+      }
+      setTimeout(() => this.copiedRecipePassword.set(false), 2500);
+    } catch (err) {
+      console.warn('Could not copy recipe password:', err);
+    }
+  }
+
+  onOpenRecipeBook() {
+    this.copyRecipePassword(false);
+    this.toastService.show('Contraseña copiada. Pégala al entrar al recetario.', 'success', 3500);
+    this.analytics.logEvent('open_christmas_recipe_book', {
+      patient_email: this.patient()?.email,
+    });
   }
 }

@@ -712,6 +712,57 @@
                                             </div>
                                         </div>
 
+                                        <!-- Banner Estacional: Recetario Navideño 2026 (Solo Pacientes Activos en Mi Plan) -->
+                                        @if (isActivePatient()) {
+                                            <div class="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 dark:from-[#0f241c] dark:via-[#112d22] dark:to-[#1a2e25] text-white p-6 sm:p-7 shadow-lg border border-amber-300/20 animate-fade-up">
+                                                <!-- Subtle ambient glow -->
+                                                <div class="absolute -right-8 -top-8 w-40 h-40 bg-amber-300/15 rounded-full blur-2xl pointer-events-none"></div>
+                                                <div class="absolute -left-10 -bottom-10 w-36 h-36 bg-rose-400/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                                                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                                                    <div class="space-y-2 max-w-xl">
+                                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/25 text-amber-200 text-[9px] font-black uppercase tracking-[0.2em]">
+                                                            <span>🎄</span>
+                                                            <span>Especial de Temporada</span>
+                                                        </div>
+                                                        <h3 class="text-xl sm:text-2xl font-bold serif text-white leading-tight">
+                                                            Recetario Navideño 2026
+                                                        </h3>
+                                                        <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                                                            Prepara platillos deliciosos y equilibrados estas fiestas. Al abrir la página en tu navegador, ingresa la contraseña de acceso:
+                                                        </p>
+
+                                                        <!-- Password box -->
+                                                        <div class="pt-1 flex flex-wrap items-center gap-2">
+                                                            <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-black/25 border border-white/15 backdrop-blur-sm">
+                                                                <app-a-icon name="lock_open" size="15px" customClass="text-amber-300"></app-a-icon>
+                                                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">Contraseña:</span>
+                                                                <code class="text-xs sm:text-sm font-black tracking-wide text-white select-all">{{ recipeBookPassword }}</code>
+                                                            </div>
+                                                            <button type="button"
+                                                                    (click)="copyRecipePassword()"
+                                                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider border border-white/15 transition-all cursor-pointer">
+                                                                <app-a-icon [name]="copiedRecipePassword() ? 'check' : 'content_copy'" size="14px"></app-a-icon>
+                                                                <span>{{ copiedRecipePassword() ? 'Copiada' : 'Copiar' }}</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
+                                                        <a [href]="recipeBookUrl"
+                                                           target="_blank"
+                                                           rel="noopener noreferrer external"
+                                                           (click)="onOpenRecipeBook()"
+                                                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-emerald-950 font-black text-xs uppercase tracking-widest shadow-lg shadow-black/20 transition-all active:scale-95 cursor-pointer">
+                                                            <span>Abrir Recetario</span>
+                                                            <app-a-icon name="open_in_new" size="16px"></app-a-icon>
+                                                        </a>
+                                                        <span class="text-[10px] text-emerald-200/70 text-center lg:text-right">Se abrirá en tu navegador</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+
                                         <!-- 2. Descargas y Herramientas -->
                                         <div class="space-y-3">
                                             <h3 class="text-xs font-black uppercase tracking-[0.2em] text-nutri-rose/60 px-2">Descargas y Herramientas</h3>
