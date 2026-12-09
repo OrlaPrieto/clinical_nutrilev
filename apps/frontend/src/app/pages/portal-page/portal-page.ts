@@ -980,11 +980,28 @@ export class PortalPage implements OnInit, OnDestroy {
     }
   }
 
-  onOpenRecipeBook() {
+  onOpenRecipeBook(event?: Event) {
     this.copyRecipePassword(false);
     this.toastService.show('Contraseña copiada. Pégala al entrar al recetario.', 'success', 3500);
     this.analytics.logEvent('open_christmas_recipe_book', {
       patient_email: this.patient()?.email,
     });
+
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true;
+
+    if (!isStandalone) return;
+
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      event?.preventDefault();
+      const fallback = encodeURIComponent(this.recipeBookUrl);
+      window.location.href = `intent://www.nutrilevnutricion.com/recetario-navideno-2026#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      event?.preventDefault();
+      window.location.href = 'x-safari-https://www.nutrilevnutricion.com/recetario-navideno-2026';
+    }
   }
 }
