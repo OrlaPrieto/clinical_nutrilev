@@ -38,6 +38,8 @@ export class ClinicalAnalyticsPage implements OnInit {
   overview = signal<any | null>(null);
   statusFilter = signal<GoalStatusFilter>('all');
   goalTypeFilter = signal<'all' | 'bajar_peso' | 'bajar_grasa' | 'subir_musculo'>('all');
+  genderFilter = signal<'all' | 'femenino' | 'masculino' | 'otro'>('all');
+  ageGroupFilter = signal<string>('all');
   searchTerm = signal<string>('');
 
   selectedPatient = signal<Patient | null>(null);
@@ -64,6 +66,40 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   byGoal = computed(() => this.overview()?.byGoal || []);
   monthlyTrend = computed(() => this.overview()?.monthlyTrend || []);
+  demographics = computed(() => this.overview()?.demographics || {
+    totalPatients: 0,
+    avgAge: null,
+    minAge: null,
+    maxAge: null,
+    patientTypes: [],
+    planTypes: { withPackage: 0, singleVisit: 0 },
+    genders: [],
+    ageRanges: [],
+  });
+
+  maxAgeRangeCount = computed(() => {
+    const ranges = this.demographics().ageRanges || [];
+    return Math.max(1, ...ranges.map((r: any) => r.count || 0));
+  });
+
+  genderDonutSegments = computed(() => {
+    const d = this.demographics();
+    const genders = d.genders || [];
+    const total = d.totalPatients || 0;
+    const circumference = 2 * Math.PI * 42; // r = 42 -> ~263.89
+    if (total === 0) return [];
+    let offset = 0;
+    return genders.map((g: any) => {
+      const dashLen = (g.count / total) * circumference;
+      const seg = {
+        ...g,
+        dashArray: `${dashLen} ${circumference}`,
+        dashOffset: -offset,
+      };
+      offset += dashLen;
+      return seg;
+    });
+  });
 
   maxMonthlyKg = computed(() => {
     const items = this.monthlyTrend();
@@ -104,10 +140,14 @@ export class ClinicalAnalyticsPage implements OnInit {
     const rows: any[] = this.overview()?.patients || [];
     const status = this.statusFilter();
     const goal = this.goalTypeFilter();
+    const gender = this.genderFilter();
+    const ageGroup = this.ageGroupFilter();
     const term = this.searchTerm().trim().toLowerCase();
 
     return rows.filter((r) => {
       if (goal !== 'all' && r.goalType !== goal) return false;
+      if (gender !== 'all' && r.gender !== gender) return false;
+      if (ageGroup !== 'all' && r.ageGroup !== ageGroup) return false;
       if (status === 'ending_package' && !r.packageEndingSoon) return false;
       else if (status === 'stale_followup' && !(r.daysSinceLastProgress !== null && r.daysSinceLastProgress > 30)) return false;
       else if (status !== 'all' && status !== 'ending_package' && status !== 'stale_followup' && r.status !== status) return false;
@@ -143,6 +183,22 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   toggleStatusFilter(status: GoalStatusFilter) {
     this.statusFilter.set(this.statusFilter() === status ? 'all' : status);
+  }
+
+  toggleGenderFilter(gender: 'femenino' | 'masculino' | 'otro') {
+    this.genderFilter.set(this.genderFilter() === gender ? 'all' : gender);
+  }
+
+  toggleAgeGroupFilter(ageGroup: string) {
+    this.ageGroupFilter.set(this.ageGroupFilter() === ageGroup ? 'all' : ageGroup);
+  }
+
+  clearAllFilters() {
+    this.statusFilter.set('all');
+    this.goalTypeFilter.set('all');
+    this.genderFilter.set('all');
+    this.ageGroupFilter.set('all');
+    this.searchTerm.set('');
   }
 
   getSparklinePoints(values: number[]): string {

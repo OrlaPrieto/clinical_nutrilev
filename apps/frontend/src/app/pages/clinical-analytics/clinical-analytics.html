@@ -219,6 +219,140 @@
         </div>
       </section>
 
+      <!-- 2.5. Demographics: Patient Types, Gender & Age Ranges -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
+        <!-- Card A: Patient Types -->
+        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-5">
+          <div>
+            <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Tipos de Pacientes</h2>
+            <p class="text-[10px] text-slate-400">Composición total de tu cartera ({{ demographics().totalPatients }} expedientes)</p>
+          </div>
+
+          <!-- Segmented Bar -->
+          <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100 dark:bg-white/5">
+            @for (pt of demographics().patientTypes; track pt.key) {
+              @if (pt.count > 0) {
+                <div class="h-full transition-all duration-500"
+                     [style.width.%]="pt.pct"
+                     [style.background-color]="pt.color"
+                     [title]="pt.label + ': ' + pt.count + ' (' + pt.pct + '%)'"></div>
+              }
+            }
+          </div>
+
+          <div class="space-y-2.5">
+            @for (pt of demographics().patientTypes; track pt.key) {
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="pt.color"></span>
+                  <span class="truncate text-nutri-text/80 dark:text-slate-300">{{ pt.label }}</span>
+                </div>
+                <span class="font-bold text-nutri-text dark:text-white">{{ pt.count }} <span class="text-[10px] text-slate-400 font-normal">({{ pt.pct }}%)</span></span>
+              </div>
+            }
+          </div>
+
+          <div class="pt-3 border-t border-nutri-rose/10 dark:border-white/5 grid grid-cols-2 gap-2 text-center">
+            <div class="p-2.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/15">
+              <div class="text-lg font-bold serif text-emerald-600 dark:text-emerald-400 leading-none">{{ demographics().planTypes.withPackage }}</div>
+              <div class="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">Con Paquete</div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-500/5 border border-slate-500/15">
+              <div class="text-lg font-bold serif text-nutri-text dark:text-slate-200 leading-none">{{ demographics().planTypes.singleVisit }}</div>
+              <div class="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">Cita Única</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card B: Gender Distribution -->
+        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Género</h2>
+              <p class="text-[10px] text-slate-400">Haz clic para filtrar pacientes</p>
+            </div>
+            @if (genderFilter() !== 'all') {
+              <button (click)="genderFilter.set('all')" class="text-[10px] font-bold text-nutri-rose hover:underline cursor-pointer">Todos</button>
+            }
+          </div>
+
+          <div class="flex items-center gap-5 my-auto">
+            <div class="relative w-28 h-28 shrink-0">
+              <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90">
+                <circle cx="55" cy="55" r="42" fill="none" stroke="currentColor" stroke-width="14" class="text-slate-100 dark:text-white/5"></circle>
+                @for (seg of genderDonutSegments(); track seg.key) {
+                  @if (seg.count > 0) {
+                    <circle cx="55" cy="55" r="42" fill="none"
+                            [attr.stroke]="seg.color"
+                            [attr.stroke-width]="genderFilter() === seg.key ? 18 : 14"
+                            [attr.stroke-dasharray]="seg.dashArray"
+                            [attr.stroke-dashoffset]="seg.dashOffset"
+                            (click)="toggleGenderFilter(seg.key)"
+                            class="cursor-pointer transition-all duration-300 hover:opacity-85"></circle>
+                  }
+                }
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <app-a-icon name="wc" size="22px" customClass="text-nutri-rose/70"></app-a-icon>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-2 min-w-0">
+              @for (g of demographics().genders; track g.key) {
+                <button type="button" (click)="toggleGenderFilter(g.key)"
+                        class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer"
+                        [ngClass]="genderFilter() === g.key ? 'bg-nutri-rose/10 dark:bg-white/10 font-bold' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="g.color"></span>
+                    <span class="truncate text-nutri-text/80 dark:text-slate-300">{{ g.label }}</span>
+                  </div>
+                  <span class="font-bold text-nutri-text dark:text-white ml-2">{{ g.count }} <span class="text-[10px] text-slate-400 font-normal">({{ g.pct }}%)</span></span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Card C: Age Ranges -->
+        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Rangos de Edad</h2>
+              <p class="text-[10px] text-slate-400">
+                @if (demographics().avgAge !== null) {
+                  Promedio: <strong class="text-nutri-rose">{{ demographics().avgAge }} años</strong>
+                  @if (demographics().minAge !== null && demographics().maxAge !== null) {
+                    · ({{ demographics().minAge }}–{{ demographics().maxAge }})
+                  }
+                } @else {
+                  Distribución por edad
+                }
+              </p>
+            </div>
+            @if (ageGroupFilter() !== 'all') {
+              <button (click)="ageGroupFilter.set('all')" class="text-[10px] font-bold text-nutri-rose hover:underline cursor-pointer">Todas</button>
+            }
+          </div>
+
+          <div class="space-y-2.5 my-auto">
+            @for (ar of demographics().ageRanges; track ar.key) {
+              <button type="button" (click)="toggleAgeGroupFilter(ar.key)"
+                      class="w-full text-left group cursor-pointer px-2 py-1 rounded-xl transition-all"
+                      [ngClass]="ageGroupFilter() === ar.key ? 'bg-nutri-rose/10 dark:bg-white/10' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-nutri-text/80 dark:text-slate-300">{{ ar.label }}</span>
+                  <span class="font-bold text-nutri-text dark:text-white">{{ ar.count }} <span class="text-[10px] text-slate-400 font-normal">({{ ar.pct }}%)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-nutri-rose to-pink-400 transition-all duration-500"
+                       [style.width.%]="ar.count > 0 ? Math.max(6, (ar.count / maxAgeRangeCount()) * 100) : 0"></div>
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
       <!-- 3. Retention Quick Chips -->
       <section class="flex flex-wrap items-center gap-2">
         <button (click)="toggleStatusFilter('ending_package')"
@@ -233,8 +367,8 @@
           <app-a-icon name="schedule" size="14px"></app-a-icon>
           <span>Sin medición &gt;30 días ({{ summary().staleFollowupCount }})</span>
         </button>
-        @if (statusFilter() !== 'all' || goalTypeFilter() !== 'all' || searchTerm()) {
-          <button (click)="statusFilter.set('all'); goalTypeFilter.set('all'); searchTerm.set('')"
+        @if (statusFilter() !== 'all' || goalTypeFilter() !== 'all' || genderFilter() !== 'all' || ageGroupFilter() !== 'all' || searchTerm()) {
+          <button (click)="clearAllFilters()"
                   class="px-3 py-2 rounded-xl text-[10px] font-bold text-slate-500 hover:text-nutri-rose cursor-pointer">
             Limpiar filtros
           </button>

@@ -522,7 +522,75 @@ export class PatientService {
       }
     }
 
-    const activePatients = Array.from(dedupMap.values()).filter((p: any) => !p.dado_de_baja);
+    const allUniquePatients = Array.from(dedupMap.values());
+    const activePatients = allUniquePatients.filter((p: any) => !p.dado_de_baja);
+
+    const normalizeGender = (raw: any): 'femenino' | 'masculino' | 'otro' => {
+      const s = String(raw || '').trim().toLowerCase();
+      if (!s) return 'otro';
+      if (s.startsWith('f') || s.includes('mujer') || s.includes('femen')) return 'femenino';
+      if (s.startsWith('m') || s.includes('hombre') || s.includes('masc')) return 'masculino';
+      return 'otro';
+    };
+
+    const resolveAge = (p: any): number | null => {
+      const direct = parseNum(p.edad);
+      if (direct !== null && direct > 0 && direct < 120) return Math.round(direct);
+      if (p.fecha_nacimiento) {
+        const dob = new Date(p.fecha_nacimiento);
+        if (!isNaN(dob.getTime())) {
+          const diffMs = Date.now() - dob.getTime();
+          const age = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+          if (age > 0 && age < 120) return age;
+        }
+      }
+      return null;
+    };
+
+    const getAgeGroup = (age: number | null): string => {
+      if (age === null) return 'sin_registro';
+      if (age < 18) return '<18';
+      if (age <= 25) return '18-25';
+      if (age <= 35) return '26-35';
+      if (age <= 45) return '36-45';
+      if (age <= 55) return '46-55';
+      return '56+';
+    };
+
+    // Demographics across all unique patients
+    const genderCounts: Record<string, number> = { femenino: 0, masculino: 0, otro: 0 };
+    const ageRangeOrder = ['<18', '18-25', '26-35', '36-45', '46-55', '56+', 'sin_registro'];
+    const ageCounts: Record<string, number> = {};
+    for (const r of ageRangeOrder) ageCounts[r] = 0;
+    const validAges: number[] = [];
+
+    let activePortalCount = 0;
+    let pendingPortalCount = 0;
+    let bajaPatientsCount = 0;
+    let packagePatientsCount = 0;
+    let singleVisitPatientsCount = 0;
+
+    for (const p of allUniquePatients) {
+      if (p.dado_de_baja) {
+        bajaPatientsCount++;
+      } else if (p.acceso_portal) {
+        activePortalCount++;
+      } else {
+        pendingPortalCount++;
+      }
+
+      if (!p.dado_de_baja) {
+        if (p.plan_citas && Number(p.plan_citas) > 0) packagePatientsCount++;
+        else singleVisitPatientsCount++;
+      }
+
+      const g = normalizeGender(p.genero);
+      genderCounts[g]++;
+
+      const age = resolveAge(p);
+      if (age !== null) validAges.push(age);
+      ageCounts[getAgeGroup(age)]++;
+    }
 
     const progressByPatient = new Map<string, any[]>();
     for (const row of allProgress || []) {
@@ -735,10 +803,17 @@ export class PatientService {
         }
       }
 
+      const patientGender = normalizeGender(p.genero);
+      const patientAge = resolveAge(p);
+      const patientAgeGroup = getAgeGroup(patientAge);
+
       patientRows.push({
         id: p.id,
         nombre: p.nombre,
         email: p.email,
+        gender: patientGender,
+        age: patientAge,
+        ageGroup: patientAgeGroup,
         goalType,
         unit,
         initialVal,
@@ -767,8 +842,24 @@ export class PatientService {
       ? Number((waistDeltas.reduce((a, b) => a + b, 0) / waistDeltas.length).toFixed(1))
       : 0;
 
+    const totalAllPatients = allUniquePatients.length;
+    const avgAge = validAges.length > 0 ? Math.round(validAges.reduce((a, b) => a + b, 0) / validAges.length) : null;
+    const minAge = validAges.length > 0 ? Math.min(...validAges) : null;
+    const maxAge = validAges.length > 0 ? Math.max(...validAges) : null;
+
+    const ageLabels: Record<string, string> = {
+      '<18': '< 18 años',
+      '18-25': '18–25',
+      '26-35': '26–35',
+      '36-45': '36–45',
+      '46-55': '46–55',
+      '56+': '56+',
+      sin_registro: 'Sin edad',
+    };
+
     return {
       summary: {
+        totalPatients: totalAllPatients,
         totalActive: activePatients.length,
         withGoalsCount,
         achievedCount,
@@ -785,6 +876,34 @@ export class PatientService {
         packagesEndingSoonCount,
         staleFollowupCount,
         expiredMenusCount,
+      },
+      demographics: {
+        totalPatients: totalAllPatients,
+        avgAge,
+        minAge,
+        maxAge,
+        patientTypes: [
+          { key: 'active_portal', label: 'Activos en Portal', count: activePortalCount, pct: totalAllPatients ? Math.round((activePortalCount / totalAllPatients) * 100) : 0, color: '#10b981' },
+          { key: 'pending_portal', label: 'Sin Acceso Portal', count: pendingPortalCount, pct: totalAllPatients ? Math.round((pendingPortalCount / totalAllPatients) * 100) : 0, color: '#f59e0b' },
+          { key: 'baja', label: 'En Pausa / Baja', count: bajaPatientsCount, pct: totalAllPatients ? Math.round((bajaPatientsCount / totalAllPatients) * 100) : 0, color: '#94a3b8' },
+        ],
+        planTypes: {
+          withPackage: packagePatientsCount,
+          singleVisit: singleVisitPatientsCount,
+        },
+        genders: [
+          { key: 'femenino', label: 'Femenino', count: genderCounts['femenino'], pct: totalAllPatients ? Math.round((genderCounts['femenino'] / totalAllPatients) * 100) : 0, color: '#e11d48' },
+          { key: 'masculino', label: 'Masculino', count: genderCounts['masculino'], pct: totalAllPatients ? Math.round((genderCounts['masculino'] / totalAllPatients) * 100) : 0, color: '#0284c7' },
+          { key: 'otro', label: 'No especificado', count: genderCounts['otro'], pct: totalAllPatients ? Math.round((genderCounts['otro'] / totalAllPatients) * 100) : 0, color: '#94a3b8' },
+        ],
+        ageRanges: ageRangeOrder
+          .map((key) => ({
+            key,
+            label: ageLabels[key],
+            count: ageCounts[key],
+            pct: totalAllPatients ? Math.round((ageCounts[key] / totalAllPatients) * 100) : 0,
+          }))
+          .filter((r) => r.key !== 'sin_registro' || r.count > 0),
       },
       byGoal: Object.entries(byGoalStats).map(([key, val]) => ({
         goalType: key,
