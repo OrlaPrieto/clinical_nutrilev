@@ -19,7 +19,7 @@ import { AccessibilityService } from '../../services/accessibility.service';
 import { NutriImagePipe } from '../../shared/pipes/nutri-image.pipe';
 import { MilestoneBadgeComponent } from '../../shared/components/molecules/milestone-badge/milestone-badge';
 import { environment } from '../../../environments/environment';
-import { ProgressAnalyticCardComponent } from '../../shared/components/organisms/progress-analytic-card/progress-analytic-card';
+import { PortalBodyAnalysisComponent } from './components/portal-body-analysis/portal-body-analysis';
 import { ProgressHistoryComponent } from '../../shared/components/organisms/progress-history/progress-history';
 import confetti from 'canvas-confetti';
 
@@ -47,7 +47,7 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     MilestoneBadgeComponent, 
     NgOptimizedImage, 
     DatePipe, 
-    ProgressAnalyticCardComponent, 
+    PortalBodyAnalysisComponent, 
     ProgressHistoryComponent,
     AppointmentCardComponent,
     ProgressChartSvgComponent,

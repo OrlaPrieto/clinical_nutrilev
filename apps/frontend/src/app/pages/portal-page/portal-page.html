@@ -834,11 +834,11 @@
 
                                     @if (latestProgress()) {
                                         @defer (on idle) {
-                                            <app-progress-analytic-card
+                                            <app-portal-body-analysis
                                                 class="block"
                                                 [progress]="latestProgress()!"
                                                 [patient]="patient()">
-                                            </app-progress-analytic-card>
+                                            </app-portal-body-analysis>
                                         } @placeholder {
                                             <div class="h-80 rounded-3xl shimmer-skeleton flex items-center justify-center">
                                                 <p class="text-xs text-nutri-muted font-medium">Cargando análisis corporal...</p>
