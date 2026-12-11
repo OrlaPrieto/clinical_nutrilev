@@ -12,7 +12,7 @@ import { ThemeService } from '../../../services/theme.service';
     <div class="p-4 rounded-3xl border shadow-sm flex flex-row sm:flex-col items-center gap-4 sm:gap-3 transition-all duration-300 group relative w-full h-auto sm:h-full justify-between overflow-hidden"
          [ngClass]="{
            'opacity-100 cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:shadow-nutri-rose/5 dark:hover:shadow-none': unlocked(),
-           'opacity-40 cursor-not-allowed select-none bg-slate-50 dark:bg-white/[0.03] border-slate-200/50 dark:border-white/5': !unlocked(),
+           'opacity-85 cursor-not-allowed select-none bg-nutri-surface-elevated/80 border-nutri-border/[0.16]': !unlocked(),
            'text-white': unlocked()
          }"
          [style.background]="unlocked() ? (id() === '25-percent' ? 'linear-gradient(135deg, #f97316, #d97706)' : id() === 'halfway' ? 'linear-gradient(135deg, #facc15, #f97316)' : 'linear-gradient(135deg, #38bdf8, #4f46e5)') : null"
@@ -85,27 +85,27 @@ import { ThemeService } from '../../../services/theme.service';
 
         <!-- Lock Overlay for locked medals -->
         @if (!unlocked()) {
-          <div class="absolute inset-0 bg-slate-500/10 dark:bg-black/40 rounded-full flex items-center justify-center backdrop-blur-[0.5px]">
-            <app-a-icon name="lock" size="14px" class="text-slate-400 dark:text-slate-600"></app-a-icon>
+          <div class="absolute inset-0 bg-nutri-surface-elevated/60 rounded-full flex items-center justify-center backdrop-blur-[0.5px]">
+            <app-a-icon name="lock" size="16px" class="text-nutri-muted"></app-a-icon>
           </div>
         }
       </div>
 
       <!-- Unlocked Checkmark Badge (Top-Right) -->
       @if (unlocked()) {
-        <div class="absolute top-4 right-4 w-5 h-5 bg-white text-emerald-600 rounded-full flex items-center justify-center shadow-md animate-pop-in z-20">
-          <app-a-icon name="check" size="10px"></app-a-icon>
+        <div class="absolute top-3 right-3 w-5 h-5 bg-white text-emerald-600 rounded-full flex items-center justify-center shadow-md animate-pop-in z-20">
+          <app-a-icon name="check" size="11px"></app-a-icon>
         </div>
       }
 
       <!-- Content -->
-      <div class="text-left sm:text-center space-y-1 flex-1 sm:flex-initial relative z-10 min-w-0 w-full">
+      <div class="text-left sm:text-center space-y-1 flex-1 sm:flex-initial relative z-10 min-w-0 w-full pr-2 sm:pr-0">
         <h4 class="text-xs font-extrabold uppercase tracking-wider transition-colors text-left sm:text-center"
-            [ngClass]="unlocked() ? 'text-white' : 'text-slate-400 dark:text-slate-600'">
+            [ngClass]="unlocked() ? 'text-white' : 'text-nutri-text/75'">
           {{ title() }}
         </h4>
         <p class="text-[11px] font-medium leading-snug text-left sm:text-center"
-           [ngClass]="unlocked() ? 'text-white/85' : 'text-slate-400/80 dark:text-slate-500/60'">{{ description() }}</p>
+           [ngClass]="unlocked() ? 'text-white/85' : 'text-nutri-muted'">{{ description() }}</p>
       </div>
 
       <!-- Action Indicator (Pill Button) -->
@@ -115,9 +115,9 @@ import { ThemeService } from '../../../services/theme.service';
         </span>
       }
 
-      <!-- Mobile Chevron (Pushed to the far right on mobile row layout) -->
+      <!-- Mobile Chevron (Spaced comfortably below the top-right checkmark) -->
       @if (unlocked()) {
-        <app-a-icon name="chevron_right" size="16px" class="text-white/70 sm:hidden shrink-0 ml-auto mr-1 z-10"></app-a-icon>
+        <app-a-icon name="chevron_right" size="18px" class="text-white/85 sm:hidden shrink-0 ml-auto mt-5 z-10"></app-a-icon>
       }
     </div>
   `,

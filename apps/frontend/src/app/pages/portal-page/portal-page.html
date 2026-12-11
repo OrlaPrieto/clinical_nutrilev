@@ -707,13 +707,13 @@
                                                    currentGoal() === 'bajar_grasa' ? 'Meta de grasa corporal' :
                                                    currentGoal() === 'subir_musculo' ? 'Meta de masa muscular' : 'Tu objetivo' }}
                                             </span>
-                                            <h2 class="text-4xl font-black tracking-tight text-white tabular-nums flex items-baseline gap-1">
+                                            <h2 class="text-4xl font-black tracking-tight text-white tabular-nums flex items-baseline">
                                                 @if (currentGoal() === 'bajar_peso') {
-                                                    {{ patient()?.peso_meta || '--' }}<span class="text-base font-semibold text-white/80">kg</span>
+                                                    {{ patient()?.peso_meta || '--' }}<span class="text-base font-semibold text-white/80 ml-1">kg</span>
                                                 } @else if (currentGoal() === 'bajar_grasa') {
                                                     {{ patient()?.grasa_meta || '--' }}<span class="text-base font-semibold text-white/80">%</span>
                                                 } @else if (currentGoal() === 'subir_musculo') {
-                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-base font-semibold text-white/80">kg</span>
+                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-base font-semibold text-white/80 ml-1">kg</span>
                                                 } @else {
                                                     <span class="text-xl text-white/85">Sin objetivo</span>
                                                 }
@@ -767,7 +767,7 @@
                                             <!-- Body Fat -->
                                             <div class="p-3 rounded-2xl bg-nutri-surface-elevated/70 border border-nutri-border/[0.06] space-y-1">
                                                 <span class="text-[11px] font-semibold text-nutri-muted block">Grasa</span>
-                                                <div class="flex items-baseline gap-0.5 tabular-nums">
+                                                <div class="flex items-baseline tabular-nums">
                                                     <span class="text-xl font-extrabold text-nutri-text">{{ (progress().length > 0 && progress()[0].body_fat) ? progress()[0].body_fat : '--' }}</span>
                                                     <span class="text-xs font-medium text-nutri-muted">%</span>
                                                 </div>
