@@ -8,6 +8,7 @@ import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@share
 import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
 import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
+import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -16,7 +17,6 @@ import { AnalyticsService } from '../../shared/services/analytics.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { AccessibilityService } from '../../services/accessibility.service';
 
-import { NutriImagePipe } from '../../shared/pipes/nutri-image.pipe';
 import { MilestoneBadgeComponent } from '../../shared/components/molecules/milestone-badge/milestone-badge';
 import { environment } from '../../../environments/environment';
 import { PortalBodyAnalysisComponent } from './components/portal-body-analysis/portal-body-analysis';
@@ -43,7 +43,7 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     ButtonComponent, 
     IconComponent, 
     PortalIconComponent, 
-    NutriImagePipe, 
+    NutriAvatarComponent,
     MilestoneBadgeComponent, 
     NgOptimizedImage, 
     DatePipe, 
@@ -90,6 +90,13 @@ export class PortalPage implements OnInit, OnDestroy {
   hasUnreadPolicies = this.state.hasUnreadPolicies;
   activeCelebration = this.state.activeCelebration;
   activeTab = this.state.activeTab;
+  selectedAvatar = this.state.selectedAvatar;
+  readonly avatarCatalog = NUTRI_AVATAR_CATALOG;
+
+  patientInitial = computed<string>(() => {
+    const name = this.patient()?.nombre?.trim();
+    return name ? name.charAt(0).toUpperCase() : 'P';
+  });
 
   menuSubTab = signal<'interactive' | 'files' | 'profile'>('interactive');
   progressSubTab = signal<'summary' | 'analysis' | 'history'>('summary');
@@ -354,6 +361,13 @@ export class PortalPage implements OnInit, OnDestroy {
   closeProfileSheet() {
     this.showLogoutConfirm.set(false);
     this.showProfileSheet.set(false);
+  }
+
+  selectAvatar(avatarId: NutriAvatarId) {
+    this.state.setAvatar(avatarId);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
   }
 
   toNumber(val: any): number {

@@ -1,0 +1,181 @@
+<div [ngClass]="containerClasses()" [style.background]="backgroundStyle()" aria-hidden="true">
+  @switch (avatar()) {
+
+    <!-- 1. Aguacate (Avocado) -->
+    @case ('avocado') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Outer dark green skin -->
+        <path d="M16 3C11.4 3 8.2 9.4 7.4 15.2C6.6 21.3 9.7 28.5 16 28.5C22.3 28.5 25.4 21.3 24.6 15.2C23.8 9.4 20.6 3 16 3Z"
+              fill="#2E7D32"/>
+        <!-- Creamy lime flesh -->
+        <path d="M16 5.4C12.5 5.4 10 10.6 9.3 15.6C8.6 20.6 11.1 26.2 16 26.2C20.9 26.2 23.4 20.6 22.7 15.6C22 10.6 19.5 5.4 16 5.4Z"
+              fill="#C5E1A5"/>
+        <!-- Inner soft butter highlight -->
+        <path d="M16 8.2C13.6 8.2 11.7 12.1 11.2 16C10.7 19.7 12.5 23.8 16 23.8C19.5 23.8 21.3 19.7 20.8 16C20.3 12.1 18.4 8.2 16 8.2Z"
+              fill="#E6EE9C"/>
+        <!-- Warm brown pit -->
+        <ellipse cx="16" cy="18.6" rx="4.4" ry="4.8" fill="#795548"/>
+        <!-- Pit shading & highlight -->
+        <path d="M16 13.8C18.4 13.8 20.4 15.9 20.4 18.6C20.4 21.2 18.4 23.4 16 23.4C17.4 22.4 18.2 20.6 18.2 18.6C18.2 16.6 17.4 14.8 16 13.8Z"
+              fill="#5D4037" opacity="0.45"/>
+        <ellipse cx="14.3" cy="16.9" rx="1.15" ry="1.5" transform="rotate(-20 14.3 16.9)" fill="#BCAAA4" opacity="0.8"/>
+      </svg>
+    }
+
+    <!-- 2. Fresa (Strawberry) -->
+    @case ('strawberry') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Plump berry body -->
+        <path d="M16 28.2C11.4 28.2 6.8 21.4 6.5 14.8C6.2 10.2 9.6 7.5 16 7.5C22.4 7.5 25.8 10.2 25.5 14.8C25.2 21.4 20.6 28.2 16 28.2Z"
+              fill="#E53935"/>
+        <!-- Soft coral-pink highlight -->
+        <path d="M10.2 12.4C9.5 15.8 10.8 20.6 13.2 24C9.9 21.2 8.2 17.2 8.4 14C8.5 12.4 9.3 11.4 10.2 12.4Z"
+              fill="#FF8A80" opacity="0.5"/>
+        <!-- Golden seeds -->
+        <ellipse cx="11.8" cy="14.2" rx="0.85" ry="1.25" transform="rotate(-10 11.8 14.2)" fill="#FFE082"/>
+        <ellipse cx="16" cy="13.5" rx="0.85" ry="1.25" fill="#FFE082"/>
+        <ellipse cx="20.2" cy="14.2" rx="0.85" ry="1.25" transform="rotate(10 20.2 14.2)" fill="#FFE082"/>
+        <ellipse cx="13.6" cy="18.6" rx="0.85" ry="1.25" transform="rotate(-6 13.6 18.6)" fill="#FFE082"/>
+        <ellipse cx="18.4" cy="18.6" rx="0.85" ry="1.25" transform="rotate(6 18.4 18.6)" fill="#FFE082"/>
+        <ellipse cx="16" cy="23.2" rx="0.8" ry="1.2" fill="#FFE082"/>
+        <!-- Green leafy crown -->
+        <path d="M16 4.2V8.2" stroke="#2E7D32" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 9.8C13.6 7.4 10.2 7.2 8.4 9.2C10.8 10.8 13.4 11.2 16 9.8Z" fill="#43A047"/>
+        <path d="M16 9.8C18.4 7.4 21.8 7.2 23.6 9.2C21.2 10.8 18.6 11.2 16 9.8Z" fill="#43A047"/>
+        <path d="M16 11.4C14.3 9.2 14.2 6.8 16 5.4C17.8 6.8 17.7 9.2 16 11.4Z" fill="#66BB6A"/>
+      </svg>
+    }
+
+    <!-- 3. Manzana (Apple) -->
+    @case ('apple') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Stem -->
+        <path d="M15.8 9.2C15.8 6.8 16.7 5.1 18.2 4" stroke="#6D4C41" stroke-width="2.1" stroke-linecap="round"/>
+        <!-- Vibrant green leaf -->
+        <path d="M16.8 7.4C17.2 4.3 20.2 2.8 23.4 3.4C22.6 6.5 19.9 8.1 16.8 7.4Z" fill="#7CB342"/>
+        <!-- Apple body (Nutrilev coral-red) -->
+        <path d="M16 10.2C13.8 8.4 9.4 8.6 7.4 12.2C5.2 16.1 6.7 23.2 10.8 26.8C12.7 28.4 14.5 28.2 16 27.2C17.5 28.2 19.3 28.4 21.2 26.8C25.3 23.2 26.8 16.1 24.6 12.2C22.6 8.6 18.2 8.4 16 10.2Z"
+              fill="#E53935"/>
+        <!-- Warm orange-coral right cheek -->
+        <path d="M16 10.2C18.2 8.4 22.6 8.6 24.6 12.2C26.8 16.1 25.3 23.2 21.2 26.8C19.3 28.4 17.5 28.2 16 27.2V10.2Z"
+              fill="#FF5252" opacity="0.55"/>
+        <!-- Glossy highlight -->
+        <path d="M10.4 13.4C9.5 15.2 9.4 17.7 10.2 19.6" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+    }
+
+    <!-- 4. Zanahoria (Carrot) -->
+    @case ('carrot') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Lush green leafy tuft -->
+        <path d="M21.2 10.8C20.8 7.3 22.6 4.7 25.2 3.8C25.3 6.9 23.9 9.5 21.2 10.8Z" fill="#43A047"/>
+        <path d="M21.2 10.8C23.5 8.5 26.6 8.1 28.8 9.6C26.6 11.7 23.7 12.1 21.2 10.8Z" fill="#66BB6A"/>
+        <path d="M20.4 10.2C18.4 7.7 18.4 5.2 19.8 3.6C21.5 5.4 21.8 7.9 20.4 10.2Z" fill="#2E7D32"/>
+        <!-- Tapered bright orange carrot -->
+        <path d="M17.2 9.6C19.4 7.9 22.4 9.2 22.8 12C23.1 14 21.7 15.9 20.2 17.6L11.2 26.8C9.7 28.3 7.5 28.3 6.2 27C4.9 25.7 4.9 23.5 6.4 22L15.4 11.6C16 10.8 16.6 10.1 17.2 9.6Z"
+              fill="#FB8C00"/>
+        <!-- Lighter highlight edge -->
+        <path d="M16.2 12.2L8.4 21.4" stroke="#FFCC80" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+        <!-- Carrot texture grooves -->
+        <path d="M17.2 13.8L19.6 16.2" stroke="#E65100" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        <path d="M13.5 17.6L16.2 20.3" stroke="#E65100" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        <path d="M10.4 21.5L12.5 23.6" stroke="#E65100" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+    }
+
+    <!-- 5. Piña (Pineapple) -->
+    @case ('pineapple') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Emerald crown leaves -->
+        <path d="M16 3.2C14.2 6.2 14.2 9.5 16 12C17.8 9.5 17.8 6.2 16 3.2Z" fill="#2E7D32"/>
+        <path d="M10.5 5.4C11.1 8.5 13 10.8 15.6 12C14.7 8.9 12.9 6.6 10.5 5.4Z" fill="#43A047"/>
+        <path d="M21.5 5.4C20.9 8.5 19 10.8 16.4 12C17.3 8.9 19.1 6.6 21.5 5.4Z" fill="#43A047"/>
+        <path d="M8.6 9.6C10.7 10.1 12.8 11 14.6 12.4C12.3 12.4 10.1 11.4 8.6 9.6Z" fill="#66BB6A"/>
+        <path d="M23.4 9.6C21.3 10.1 19.2 11 17.4 12.4C19.7 12.4 21.9 11.4 23.4 9.6Z" fill="#66BB6A"/>
+        <!-- Golden pineapple body -->
+        <rect x="8.8" y="11" width="14.4" height="17.4" rx="7.2" fill="#FBC02D"/>
+        <!-- Warm amber shading -->
+        <path d="M16 11C20 11 23.2 14.2 23.2 18.2V21.2C23.2 25.2 20 28.4 16 28.4C18.4 27.2 20.1 24.4 20.1 21.2V18.2C20.1 15 18.4 12.2 16 11Z"
+              fill="#F57F17" opacity="0.35"/>
+        <!-- Criss-cross diamond texture -->
+        <path d="M11 15.5L19.5 24M14.5 12.5L21.5 19.5M10.5 20.5L16.5 26.5"
+              stroke="#E65100" stroke-width="1.25" stroke-linecap="round" opacity="0.45"/>
+        <path d="M21 15.5L12.5 24M17.5 12.5L10.5 19.5M21.5 20.5L15.5 26.5"
+              stroke="#E65100" stroke-width="1.25" stroke-linecap="round" opacity="0.45"/>
+      </svg>
+    }
+
+    <!-- 6. Naranja (Orange) -->
+    @case ('orange') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Stem & fresh leaf -->
+        <path d="M16 9.4V5.6" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16.6 7.8C17.2 4.7 20.4 3.4 23.5 4.4C22.4 7.4 19.6 8.6 16.6 7.8Z" fill="#66BB6A"/>
+        <!-- Juicy orange sphere -->
+        <circle cx="16" cy="18.6" r="9.8" fill="#FB8C00"/>
+        <!-- Inner warm citrus highlight -->
+        <circle cx="14.5" cy="17.2" r="7.4" fill="#FFA726" opacity="0.6"/>
+        <!-- Glossy crescent -->
+        <path d="M10.6 14.6C9.6 16.2 9.4 18.2 10 19.8" stroke="#FFF3E0" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <!-- Subtle citrus dimples -->
+        <circle cx="20.4" cy="16.2" r="0.85" fill="#E65100" opacity="0.45"/>
+        <circle cx="21.6" cy="19.5" r="0.85" fill="#E65100" opacity="0.45"/>
+        <circle cx="18.8" cy="22.4" r="0.85" fill="#E65100" opacity="0.45"/>
+      </svg>
+    }
+
+    <!-- 7. Sandía (Watermelon) -->
+    @case ('watermelon') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Dark green outer rind -->
+        <path d="M4.5 14.5C4.5 21.6 9.7 26.8 16 26.8C22.3 26.8 27.5 21.6 27.5 14.5L25 13.8C25 19.3 21 23.8 16 23.8C11 23.8 7 19.3 7 13.8L4.5 14.5Z"
+              fill="#2E7D32"/>
+        <!-- Crisp white inner rind -->
+        <path d="M6.4 13.8C6.4 19.8 10.7 24.4 16 24.4C21.3 24.4 25.6 19.8 25.6 13.8L24.2 13.4C24.2 18.6 20.5 22.8 16 22.8C11.5 22.8 7.8 18.6 7.8 13.4L6.4 13.8Z"
+              fill="#FFFFFF"/>
+        <!-- Juicy coral-red flesh -->
+        <path d="M7.6 13.4C7.6 18.6 11.4 22.8 16 22.8C20.6 22.8 24.4 18.6 24.4 13.4L16 6.2L7.6 13.4Z"
+              fill="#EF5350"/>
+        <!-- Lighter highlight triangle -->
+        <path d="M16 6.2L10.4 13.4C11 16.8 13.2 19.4 16 20V6.2Z"
+              fill="#FF8A80" opacity="0.3"/>
+        <!-- Watermelon seeds -->
+        <ellipse cx="13.2" cy="14.6" rx="0.95" ry="1.4" transform="rotate(-15 13.2 14.6)" fill="#3E2723"/>
+        <ellipse cx="16" cy="12.6" rx="0.95" ry="1.4" fill="#3E2723"/>
+        <ellipse cx="18.8" cy="14.6" rx="0.95" ry="1.4" transform="rotate(15 18.8 14.6)" fill="#3E2723"/>
+        <ellipse cx="14.5" cy="18.2" rx="0.9" ry="1.35" transform="rotate(-8 14.5 18.2)" fill="#3E2723"/>
+        <ellipse cx="17.5" cy="18.2" rx="0.9" ry="1.35" transform="rotate(8 17.5 18.2)" fill="#3E2723"/>
+      </svg>
+    }
+
+    <!-- 8. Brócoli (Broccoli) -->
+    @case ('broccoli') {
+      <svg viewBox="0 0 32 32" fill="none" [ngClass]="svgClasses()">
+        <!-- Sturdy pale-green stalk -->
+        <path d="M12.4 17.4L13.5 26.8C13.6 27.6 14.3 28.2 15.1 28.2H16.9C17.7 28.2 18.4 27.6 18.5 26.8L19.6 17.4H12.4Z"
+              fill="#81C784"/>
+        <!-- Stalk branches -->
+        <path d="M14.5 19.6L11.2 16M17.5 19.6L20.8 16" stroke="#81C784" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Stalk highlight -->
+        <path d="M14.7 20.5L15.1 26.2" stroke="#C8E6C9" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        <!-- Fluffy emerald florets -->
+        <circle cx="10.4" cy="14.2" r="4.6" fill="#2E7D32"/>
+        <circle cx="21.6" cy="14.2" r="4.6" fill="#2E7D32"/>
+        <circle cx="16" cy="11.4" r="5.6" fill="#388E3C"/>
+        <circle cx="12.2" cy="10.6" r="4.1" fill="#43A047"/>
+        <circle cx="19.8" cy="10.6" r="4.1" fill="#43A047"/>
+        <circle cx="16" cy="14.8" r="4.2" fill="#43A047"/>
+        <!-- Soft top highlights -->
+        <circle cx="14.6" cy="9.2" r="1.4" fill="#81C784" opacity="0.65"/>
+        <circle cx="10.2" cy="12.4" r="1.1" fill="#81C784" opacity="0.55"/>
+        <circle cx="20.4" cy="10.2" r="1.1" fill="#81C784" opacity="0.55"/>
+      </svg>
+    }
+
+    <!-- 9. Inicial (Optional clean initial, no leaf) -->
+    @default {
+      <span [ngClass]="initialClasses()">{{ initial() || 'P' }}</span>
+    }
+
+  }
+</div>

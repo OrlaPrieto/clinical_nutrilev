@@ -9,7 +9,10 @@ import { StorageService } from '../shared/services/storage.service';
 import { PushNotificationService } from '../shared/services/push-notification.service';
 import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { environment } from '../../environments/environment';
+import { NutriAvatarId, VALID_NUTRI_AVATAR_IDS } from '../shared/components/atoms/nutri-avatar/nutri-avatar';
 import confetti from 'canvas-confetti';
+
+const AVATAR_STORAGE_KEY = 'nutrilev_user_avatar';
 
 export type PortalTab = 'today' | 'menu' | 'progress' | 'guides';
 export type LegacyPortalTab = PortalTab | 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose';
@@ -41,6 +44,32 @@ export class PortalStateService {
   private policiesAckTick = signal<number>(0);
   activeCelebration = signal<any | null>(null);
   activeTab = signal<PortalTab>('today');
+  selectedAvatar = signal<NutriAvatarId>(this.loadSavedAvatar());
+
+  private loadSavedAvatar(): NutriAvatarId {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const saved = window.localStorage.getItem(AVATAR_STORAGE_KEY);
+        if (saved && VALID_NUTRI_AVATAR_IDS.has(saved)) {
+          return saved as NutriAvatarId;
+        }
+      }
+    } catch {
+      // Ignore storage errors (private mode / SSR)
+    }
+    return 'avocado';
+  }
+
+  setAvatar(avatarId: NutriAvatarId) {
+    this.selectedAvatar.set(avatarId);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(AVATAR_STORAGE_KEY, avatarId);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
   
   pullDistance = signal<number>(0);
   isRefreshing = signal<boolean>(false);

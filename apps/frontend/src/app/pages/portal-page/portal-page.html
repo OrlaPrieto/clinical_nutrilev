@@ -28,34 +28,16 @@
                     <img ngSrc="images/logo-compact.png" alt="Nutrilev Logo" width="96" height="32"
                          class="h-8 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
 
-                    <!-- Profile & Settings Trigger (Compact Avatar + Tune Icon) -->
+                    <!-- Profile & Settings Trigger (Compact Nutri Avatar + Tune Icon) -->
                     <button type="button"
                             (click)="openProfileSheet(); $event.stopPropagation()"
                             aria-label="Perfil y ajustes"
                             class="touch-target flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-nutri-surface border border-nutri-border/[0.08] shadow-card-mobile active:scale-95 transition-transform cursor-pointer">
-                        <div class="relative w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold overflow-visible shrink-0 shadow-[0_2px_6px_rgba(216,27,96,0.28)]"
-                             style="background: linear-gradient(135deg, #D81B60 0%, #FF7043 100%);">
-                            @if (patient()?.foto_url) {
-                                <img [src]="patient()?.foto_url! | nutriImage:32:32" alt="Perfil" class="w-full h-full rounded-full object-cover">
-                            } @else {
-                                <span class="leading-none select-none uppercase">{{ patient()?.nombre ? patient()?.nombre!.charAt(0) : 'P' }}</span>
-                            }
-                            <!-- Brand Leaf Accent (Nutrilev fruit motif) -->
-                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"
-                                 class="w-3.5 h-3.5 absolute -top-1 -right-0.5 pointer-events-none drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.18)]">
-                                <defs>
-                                    <linearGradient id="nutriAvatarLeafGrad" x1="2" y1="14" x2="14" y2="2" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#689F38" />
-                                        <stop offset="55%" stop-color="#7CB342" />
-                                        <stop offset="100%" stop-color="#AED581" />
-                                    </linearGradient>
-                                </defs>
-                                <path d="M3.2 12.8C3.2 7.2 7.2 3.2 13.4 2.6C12.8 8.8 8.8 12.8 3.2 12.8Z"
-                                      fill="url(#nutriAvatarLeafGrad)" />
-                                <path d="M3.6 12.4C6.2 9.8 8.7 7.4 11.4 4.8"
-                                      stroke="#F1F8E9" stroke-opacity="0.72" stroke-width="0.9" stroke-linecap="round" />
-                            </svg>
-                        </div>
+                        <app-a-nutri-avatar
+                            [avatar]="selectedAvatar()"
+                            [initial]="patientInitial()"
+                            size="sm">
+                        </app-a-nutri-avatar>
                         <app-a-icon name="tune" size="17px" class="text-nutri-muted"></app-a-icon>
                     </button>
                 </div>
@@ -1114,11 +1096,43 @@
             [open]="showProfileSheet()"
             [title]="patient()?.nombre || 'Mi Perfil'"
             subtitle="Apariencia, accesibilidad y cuenta"
-            icon="person"
             (closed)="closeProfileSheet()">
+            <app-a-nutri-avatar
+                sheet-icon
+                [avatar]="selectedAvatar()"
+                [initial]="patientInitial()"
+                size="md">
+            </app-a-nutri-avatar>
+
             <div class="space-y-6">
-                <!-- Theme Selector -->
+                <!-- Avatar Selector -->
                 <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-nutri-muted">Avatar</h4>
+                    <div class="grid grid-cols-3 gap-2">
+                        @for (item of avatarCatalog; track item.id) {
+                            <button type="button"
+                                    (click)="selectAvatar(item.id)"
+                                    [attr.aria-pressed]="selectedAvatar() === item.id"
+                                    class="touch-target flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl border transition-all active:scale-[0.97] cursor-pointer"
+                                    [ngClass]="selectedAvatar() === item.id
+                                        ? 'border-nutri-rose bg-nutri-rose/10'
+                                        : 'border-nutri-border/[0.08] bg-nutri-surface-elevated'">
+                                <app-a-nutri-avatar
+                                    [avatar]="item.id"
+                                    [initial]="patientInitial()"
+                                    size="md">
+                                </app-a-nutri-avatar>
+                                <span class="text-[11px] font-semibold leading-tight truncate max-w-full"
+                                      [ngClass]="selectedAvatar() === item.id ? 'text-nutri-rose' : 'text-nutri-text'">
+                                    {{ item.label }}
+                                </span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Theme Selector -->
+                <div class="space-y-3 pt-4 border-t border-nutri-border/[0.08]">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-nutri-muted">Tema visual</h4>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button type="button"
