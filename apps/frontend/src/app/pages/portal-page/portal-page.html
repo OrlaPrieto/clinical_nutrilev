@@ -1,6 +1,6 @@
 @if (patient()) {
     <div class="min-h-screen bg-nutri-bg text-nutri-text transition-colors duration-300 selection:bg-nutri-rose/10 flex flex-col">
-        
+
         <!-- Pull to Refresh Spinner -->
         <div class="fixed top-0 left-0 right-0 flex items-center justify-center pointer-events-none transition-all duration-150 z-[120]"
              [style.transform]="'translateY(' + (pullDistance() - 40) + 'px)'"
@@ -19,13 +19,13 @@
 
         <!-- Mobile-First Main Container -->
         <div class="flex-1 flex flex-col min-w-0">
-            
+
             <!-- Minimalist Sticky App Bar -->
             <header class="bg-nutri-bg/85 backdrop-blur-xl border-b border-nutri-border/[0.07] px-4 sticky top-0 z-40 transition-colors duration-300"
                     style="padding-top: calc(0.625rem + env(safe-area-inset-top, 0px)); padding-bottom: 0.625rem;">
                 <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
                     <!-- Brand Logo -->
-                    <img ngSrc="images/logo.png" alt="Nutrilev Logo" width="100" height="38" 
+                    <img ngSrc="images/logo.png" alt="Nutrilev Logo" width="100" height="38"
                          class="h-7 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
 
                     <!-- Profile & Settings Trigger -->
@@ -47,309 +47,56 @@
             </header>
 
             <!-- Main Scrollable Viewport -->
-            <main class="max-w-xl mx-auto px-4 pt-5 pb-28 space-y-6 flex-1 w-full min-w-0">
-                <!-- Bienvenida y Objetivo (Solo Móvil) -->
-                <div class="md:hidden p-5 rounded-[2.25rem] bg-gradient-to-br from-white/70 to-white/30 dark:from-[#111111]/60 dark:to-[#080808]/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl shadow-nutri-rose/[0.02] flex items-center justify-between gap-4 mb-6 animate-fade-in relative overflow-hidden">
-                    <!-- Light effect and subtle ambient watermark background -->
-                    <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-gradient-to-tr from-nutri-rose/10 to-[#ff7043]/10 rounded-full blur-2xl pointer-events-none"></div>
-                    <div class="absolute right-3 top-1/2 -translate-y-1/2 text-nutri-rose/[0.10] dark:text-white/[0.06] pointer-events-none select-none z-0 transform rotate-12">
-                        <app-a-icon [name]="greetingIcon()" size="68px"></app-a-icon>
-                    </div>
-                    
-                    <div class="space-y-1.5 min-w-0 flex-1 relative z-10">
-                        <span class="text-[8px] font-black uppercase tracking-[0.25em] text-slate-400 dark:text-slate-500">
-                            {{ greetingPrefix() }}
-                        </span>
-                        <h1 class="text-xl font-black text-slate-800 dark:text-white leading-none tracking-tight">
-                            ¡Hola, <span [ngClass]="getHeroTextGradientClass()" class="font-black text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>!
-                        </h1>
-                        <div class="flex items-start gap-1.5 pt-1">
-                            <span class="relative flex h-1.5 w-1.5 shrink-0 mt-1">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-nutri-rose"></span>
-                            </span>
-                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-normal">
-                                {{ goalSubtitle() }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                @if (loading()) {
-                    <!-- Shimmering Skeleton Screen Loader -->
-                    <div class="space-y-8 animate-pulse">
-                        <!-- Metas and Last Progress Skeletons -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                            <div class="h-44 bg-slate-100 dark:bg-white/[0.02] p-5 sm:p-8 rounded-[1.75rem] sm:rounded-[2rem] border border-slate-200/40 dark:border-white/5 shadow-sm flex flex-col justify-between overflow-hidden relative">
-                                <div class="absolute -right-10 -top-10 w-40 h-40 bg-slate-200/40 dark:bg-white/[0.02] rounded-full"></div>
-                                <div class="space-y-3">
-                                    <div class="w-24 h-3 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    <div class="w-36 h-8 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                </div>
-                                <div class="w-2/3 h-4 bg-slate-200 dark:bg-white/10 rounded mt-4"></div>
-                            </div>
-                            <div class="h-44 bg-slate-100 dark:bg-white/[0.02] p-5 sm:p-8 rounded-[1.75rem] sm:rounded-[2rem] border border-slate-200/40 dark:border-white/5 shadow-sm flex flex-col justify-between overflow-hidden relative">
-                                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-slate-200/40 dark:bg-white/[0.02] rounded-full"></div>
-                                <div class="space-y-3">
-                                    <div class="w-24 h-3 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    <div class="flex gap-4">
-                                        <div class="w-16 h-8 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                        <div class="w-16 h-8 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                        <div class="w-16 h-8 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-2 mt-4">
-                                    <div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-white/10"></div>
-                                    <div class="w-28 h-4 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Plan Nutritional Skeleton -->
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between px-2">
-                                <div class="w-36 h-4 bg-slate-100 dark:bg-white/[0.02] rounded"></div>
-                                <div class="w-20 h-3 bg-slate-100 dark:bg-white/[0.02] rounded"></div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <div class="h-24 bg-slate-100 dark:bg-white/[0.02] p-5 rounded-[1.75rem] sm:rounded-[2.5rem] border border-slate-200/40 dark:border-white/5 flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-white/10"></div>
-                                    <div class="flex-1 space-y-2">
-                                        <div class="w-16 h-2 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                        <div class="w-32 h-4 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    </div>
-                                </div>
-                                <div class="h-24 bg-slate-100 dark:bg-white/[0.02] p-5 rounded-[1.75rem] sm:rounded-[2.5rem] border border-slate-200/40 dark:border-white/5 flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-white/10"></div>
-                                    <div class="flex-1 space-y-2">
-                                        <div class="w-16 h-2 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                        <div class="w-32 h-4 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            <main class="max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5 flex-1 w-full min-w-0">
 
-                        <!-- Metrics Skeleton -->
-                        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div class="h-24 bg-slate-100 dark:bg-white/[0.02] p-5 rounded-2xl border border-slate-200/40 dark:border-white/5 space-y-3">
-                                <div class="w-10 h-2.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                <div class="w-20 h-6 bg-slate-200 dark:bg-white/10 rounded"></div>
+                @if (loading()) {
+                    <!-- Native Shimmer Skeleton Loader -->
+                    <div class="space-y-4">
+                        <div class="card-mobile p-5 space-y-3">
+                            <div class="w-24 h-3 rounded-full shimmer-skeleton"></div>
+                            <div class="w-48 h-7 rounded-xl shimmer-skeleton"></div>
+                            <div class="w-3/4 h-4 rounded-lg shimmer-skeleton"></div>
+                        </div>
+                        <div class="card-mobile p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="w-32 h-4 rounded-lg shimmer-skeleton"></div>
+                                <div class="w-12 h-5 rounded-full shimmer-skeleton"></div>
                             </div>
-                            <div class="h-24 bg-slate-100 dark:bg-white/[0.02] p-5 rounded-2xl border border-slate-200/40 dark:border-white/5 space-y-3">
-                                <div class="w-12 h-2.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                <div class="w-20 h-6 bg-slate-200 dark:bg-white/10 rounded"></div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="h-14 rounded-2xl shimmer-skeleton"></div>
+                                <div class="h-14 rounded-2xl shimmer-skeleton"></div>
+                                <div class="h-14 rounded-2xl shimmer-skeleton"></div>
+                                <div class="h-14 rounded-2xl shimmer-skeleton"></div>
                             </div>
-                            <div class="col-span-2 lg:col-span-1 h-24 bg-slate-100 dark:bg-white/[0.02] p-5 rounded-2xl border border-slate-200/40 dark:border-white/5 space-y-3">
-                                <div class="flex justify-between">
-                                    <div class="w-10 h-2.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                    <div class="w-8 h-2.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-                                </div>
-                                <div class="w-full h-2 bg-slate-200 dark:bg-white/10 rounded-full"></div>
-                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="h-28 rounded-3xl shimmer-skeleton"></div>
+                            <div class="h-28 rounded-3xl shimmer-skeleton"></div>
                         </div>
                     </div>
                 } @else {
-                    
-                    <!-- Pestaña 1: Progreso Resumen -->
-                    @if (activeTab() === 'progress' && progressSubTab() === 'summary') {
-                        <div [@tabAnimation] class="space-y-8">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                                <!-- Meta de Progreso (Vibrant Gradient Card) -->
-                                <div [ngClass]="getHeroGradientClass()" class="dashboard-card text-white p-6 sm:p-8 rounded-[2rem] flex flex-col justify-between overflow-hidden relative group border-none shadow-md">
-                                    
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-36 h-36 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-10 h-10 bg-white/15 dark:bg-white/10 rounded-full flex items-center justify-center pointer-events-none z-10">
-                                        <app-a-icon name="track_changes" size="20px" class="text-white opacity-90"></app-a-icon>
-                                    </div>
-                                    <div class="relative z-10">
-                                        <span class="text-[9px] font-black uppercase tracking-widest text-white/80 mb-3 block">
-                                            {{ currentGoal() === 'bajar_peso' ? 'Meta de Peso' : 
-                                               currentGoal() === 'bajar_grasa' ? 'Meta de Grasa' : 
-                                               currentGoal() === 'subir_musculo' ? 'Meta de Músculo' : 'Tu Objetivo' }}
-                                        </span>
-                                        <h2 class="text-4xl sm:text-5xl font-black font-sans tracking-tight text-white flex items-baseline">
-                                            @if (currentGoal() === 'bajar_peso') {
-                                                {{ patient()?.peso_meta || '--' }}<span class="text-lg font-medium text-white/60 ml-1">kg</span>
-                                            } @else if (currentGoal() === 'bajar_grasa') {
-                                                {{ patient()?.grasa_meta || '--' }}<span class="text-lg font-medium text-white/60 ml-1">%</span>
-                                            } @else if (currentGoal() === 'subir_musculo') {
-                                                {{ patient()?.musculo_meta || '--' }}<span class="text-lg font-medium text-white/60 ml-1">kg</span>
-                                            } @else {
-                                                <span class="text-lg text-white/70">Sin objetivo</span>
-                                            }
-                                        </h2>
-                                    </div>
-                                    <p class="text-xs text-white/95 mt-6 leading-relaxed italic border-l-2 border-white/30 pl-3">"{{ patient()?.motivos_consulta || 'En camino a tu mejor versión' }}"</p>
+
+                    <!-- =========================================================
+                         TAB 1: HOY (Today Hub — Greeting, Appointment, Habits, Quick Actions)
+                         ========================================================= -->
+                    @if (activeTab() === 'today') {
+                        <div [@tabAnimation] class="space-y-5">
+
+                            <!-- Compact Greeting Header -->
+                            <section class="pt-1 pb-1 flex items-center justify-between gap-3">
+                                <div class="min-w-0 space-y-1">
+                                    <p class="text-xs font-semibold text-nutri-muted">{{ greetingPrefix() }}</p>
+                                    <h1 class="text-2xl font-extrabold text-nutri-text tracking-tight leading-tight">
+                                        Hola, <span [ngClass]="getHeroTextGradientClass()" class="text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>
+                                    </h1>
+                                    <p class="text-xs text-nutri-muted leading-snug">{{ goalSubtitle() }}</p>
                                 </div>
- 
-                                <!-- Último Registro Físico (Samsung Health Style Card) -->
-                                <div class="dashboard-card bg-indigo-600 dark:bg-indigo-600 p-6 sm:p-8 rounded-[2rem] shadow-sm text-white flex flex-col justify-between overflow-hidden relative group border-none">
-                                    
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-36 h-36 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-10 h-10 bg-white/15 dark:bg-white/10 rounded-full flex items-center justify-center pointer-events-none z-10">
-                                        <app-a-icon name="monitor_weight" size="20px" class="text-white opacity-90"></app-a-icon>
-                                    </div>
-
-                                    <div class="relative z-10">
-                                        <span class="text-[9px] font-black uppercase tracking-widest text-white/50 mb-4 block">Último Registro Clínico</span>
-                                        <div class="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-6">
-                                            <!-- Peso -->
-                                            <div class="flex flex-col items-start gap-1 transition-all" [class.opacity-45]="currentGoal() && currentGoal() !== 'bajar_peso'">
-                                                <span class="text-[8px] font-black uppercase tracking-wider text-white/60">Peso</span>
-                                                <div class="flex items-baseline gap-0.5">
-                                                    <h2 class="text-2xl sm:text-3xl font-black font-sans leading-none tracking-tight text-white">{{ progress().length > 0 ? progress()[0].weight : (patient()?.peso_habitual || '--') }}</h2>
-                                                    <span class="text-[10px] font-bold text-white/70 ml-0.5">kg</span>
-                                                </div>
-                                                @if (weightDiff()) {
-                                                    <span class="text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-wider flex items-center gap-0.5 mt-1"
-                                                          [class]="weightDiff()?.isIncrease ? 'bg-rose-500/20 text-rose-200 border border-rose-500/20' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/20'">
-                                                        {{ weightDiff()?.isIncrease ? '↑' : '↓' }} {{ weightDiff()?.value }} kg
-                                                    </span>
-                                                }
-                                            </div>
-                                            
-                                            <!-- Grasa -->
-                                            <div class="flex flex-col items-start gap-1 transition-all" [class.opacity-45]="currentGoal() !== 'bajar_grasa'">
-                                                <span class="text-[8px] font-black uppercase tracking-wider text-white/60">Grasa</span>
-                                                <div class="flex items-baseline gap-0.5">
-                                                    <h2 class="text-2xl sm:text-3xl font-black font-sans leading-none tracking-tight text-white">{{ (progress().length > 0 && progress()[0].body_fat) ? progress()[0].body_fat : '--' }}</h2>
-                                                    <span class="text-[10px] font-bold text-white/70 ml-0.5">%</span>
-                                                </div>
-                                                @if (fatDiff()) {
-                                                    <span class="text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-wider flex items-center gap-0.5 mt-1"
-                                                          [class]="fatDiff()?.isIncrease ? 'bg-amber-500/20 text-amber-200 border border-amber-500/20' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/20'">
-                                                        {{ fatDiff()?.isIncrease ? '↑' : '↓' }} {{ fatDiff()?.value }}%
-                                                    </span>
-                                                }
-                                            </div>
-
-                                            <!-- Músculo -->
-                                            <div class="flex flex-col items-start gap-1 transition-all" [class.opacity-45]="currentGoal() !== 'subir_musculo'">
-                                                <span class="text-[8px] font-black uppercase tracking-wider text-white/60">Músculo</span>
-                                                <div class="flex items-baseline gap-0.5">
-                                                    <h2 class="text-2xl sm:text-3xl font-black font-sans leading-none tracking-tight text-white">{{ (progress().length > 0 && progress()[0].muscle_mass) ? progress()[0].muscle_mass : '--' }}</h2>
-                                                    <span class="text-[10px] font-bold text-white/70 ml-0.5">kg</span>
-                                                </div>
-                                                @if (muscleDiff()) {
-                                                    <span class="text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-wider flex items-center gap-0.5 mt-1"
-                                                          [class]="muscleDiff()?.isIncrease ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/20' : 'bg-rose-500/20 text-rose-200 border border-rose-500/20'">
-                                                        {{ muscleDiff()?.isIncrease ? '↑' : '↓' }} {{ muscleDiff()?.value }} kg
-                                                    </span>
-                                                }
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-2 mt-6 text-white/50 relative z-10">
-                                        <div class="w-6 h-6 rounded-full bg-white/10 dark:bg-white/5 flex items-center justify-center text-xs">
-                                            <app-a-icon name="calendar_today" size="10px"></app-a-icon>
-                                        </div>
-                                        <span class="text-[9px] font-black uppercase tracking-widest">
-                                            {{ progress().length > 0 ? (progress()[0].date | date:'dd MMM, yyyy') : 'Sin registros aún' }}
-                                        </span>
-                                    </div>
+                                <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                    <app-a-icon [name]="greetingIcon()" size="24px"></app-a-icon>
                                 </div>
-                            </div>
+                            </section>
 
-                            <!-- Grid de Métricas Rápidas -->
-                            <div class="grid grid-cols-2 gap-4">
-                                <!-- Fat Card (Samsung Health Style) -->
-                                <div class="dashboard-card col-span-1 bg-amber-500 dark:bg-amber-500 p-4 sm:p-5 rounded-[1.75rem] shadow-sm text-white flex flex-col justify-between overflow-hidden relative group border-none">
-                                    
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-8 h-8 bg-white/15 dark:bg-white/10 rounded-full flex items-center justify-center pointer-events-none z-10">
-                                        <app-a-icon name="percent" size="12px" class="text-white opacity-90"></app-a-icon>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5 text-white/60 relative z-10">
-                                        <app-a-icon name="percent" size="12px" class="text-white"></app-a-icon>
-                                        <span class="text-[9px] font-black uppercase tracking-wider">% Grasa</span>
-                                    </div>
-                                    <div class="flex items-baseline gap-1 mt-2 relative z-10">
-                                        <span class="text-3xl font-black font-sans tracking-tight text-white">{{ (progress().length > 0 && progress()[0].body_fat) ? progress()[0].body_fat : '--' }}</span>
-                                        <span class="text-[9px] font-bold text-white/70 uppercase">% corp.</span>
-                                    </div>
-                                    <span class="text-[9px] font-bold text-white/60 mt-2 block truncate relative z-10">
-                                        @if (patient()?.grasa_meta) {
-                                            Meta clínica: {{ patient()?.grasa_meta }}%
-                                        } @else {
-                                            Progreso porcentual
-                                        }
-                                    </span>
-                                </div>
-
-                                <!-- Porcentaje de Avance General (Samsung Health Style Circular Gauge) -->
-                                <div class="dashboard-card col-span-1 bg-emerald-500 dark:bg-emerald-500 p-4 sm:p-5 rounded-[1.75rem] shadow-sm text-white flex items-center justify-between overflow-hidden relative group border-none">
-                                    
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-
-                                    <div class="space-y-1 min-w-0 flex-1 pr-2 relative z-10">
-                                        <div class="flex items-center gap-1.5 text-white/60">
-                                            <app-a-icon name="flag" size="12px" class="text-white"></app-a-icon>
-                                            <span class="text-[9px] font-black uppercase tracking-wider">Avance</span>
-                                        </div>
-                                        <span class="text-[9px] font-bold text-white/60 mt-1 block leading-tight">
-                                            {{ goalPercentage() >= 100 ? '¡Meta lograda!' : 'En camino al 100%' }}
-                                        </span>
-                                    </div>
-                                    
-                                    <!-- Circular Progress Gauge (SVG) -->
-                                    <div class="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex items-center justify-center relative z-10">
-                                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 64 64">
-                                            <circle cx="32" cy="32" r="26" stroke-width="4" stroke="currentColor" class="text-white/10" fill="transparent"/>
-                                            <circle cx="32" cy="32" r="26" stroke-width="4" stroke="currentColor" 
-                                                     class="text-white transition-all duration-1000" 
-                                                     fill="transparent"
-                                                     [attr.stroke-dasharray]="163.36"
-                                                     [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)"/>
-                                        </svg>
-                                        <div class="absolute text-[9px] sm:text-[10px] font-black text-white">
-                                            {{ goalPercentage() | number:'1.0-0' }}%
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Sección de Logros (Estrellas de Logro) -->
-                            <div class="py-12 border-t border-nutri-rose/5 dark:border-white/5">
-                                <div class="flex flex-col items-center gap-10">
-                                    <div class="text-center space-y-1.5">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <app-a-icon name="military_tech" size="22px" class="text-amber-500"></app-a-icon>
-                                            <h3 class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 serif">
-                                                Estrellas Nutrilev
-                                            </h3>
-                                        </div>
-                                        <p class="text-[9px] font-bold tracking-[0.35em] text-nutri-rose/60 dark:text-nutri-rose-soft/50 uppercase">
-                                            Reconocimientos de tu disciplina
-                                        </p>
-                                    </div>
-
-                                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8 w-full max-w-5xl mx-auto">
-                                        @for (ms of milestones(); track ms.id) {
-                                            <app-m-milestone-badge 
-                                                [id]="ms.id" 
-                                                [title]="ms.title" 
-                                                [description]="ms.description" 
-                                                [unlocked]="ms.unlocked"
-                                                (click)="openMilestoneModal(ms)">
-                                            </app-m-milestone-badge>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-
-                    <!-- Pestaña 2: Hoy / Mi Plan -->
-                    @if (activeTab() === 'today' || (activeTab() === 'menu' && menuSubTab() === 'files')) {
-                        <div [@tabAnimation] class="space-y-6">
-                            
+                            <!-- Next Appointment Widget -->
                             <app-appointment-card
                                 [nextAppointment]="nextAppointment()"
                                 [patient]="patient()"
@@ -364,544 +111,827 @@
                                 (openPolicies)="openPoliciesModal()">
                             </app-appointment-card>
 
-                            @if (isMenuValid()) {
-                                <div class="space-y-6">
-                                        
-                                        <!-- 1. Banner de Bienvenida Glassmorphic (Vibrant Hero Gradient Card) -->
-                                        <div [ngClass]="getHeroGradientClass()" class="relative overflow-hidden rounded-[2.5rem] text-white p-6 sm:p-8 group shadow-md">
-                                            
-                                            <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                            <div class="absolute -right-4 -top-4 w-36 h-36 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-                                            <!-- Standalone icon badge -->
-                                            <div class="absolute right-4 top-4 w-10 h-10 bg-white/15 dark:bg-white/10 rounded-full flex items-center justify-center pointer-events-none z-10">
-                                                <app-a-icon name="restaurant" size="20px" class="text-white opacity-90"></app-a-icon>
-                                            </div>
-                                            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                <div>
-                                                    <span class="text-xs font-black uppercase tracking-widest text-white/80">Tu Plan Nutricional Activo</span>
-                                                    <h2 class="text-2xl sm:text-3xl font-bold serif text-white mt-1">¡Tu guía diaria, {{ firstName() }}!</h2>
-                                                    <p class="text-xs sm:text-sm text-white/80 mt-2 max-w-lg">
-                                                        Aquí tienes acceso a tu plan de alimentación activo, tu lista de súper personalizada generada por IA y tu tracker diario de hábitos para mantenerte en el camino correcto.
-                                                    </p>
-                                                </div>
-                                                <div class="flex items-center gap-2 bg-white/15 dark:bg-black/25 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/20 shrink-0 self-start sm:self-center">
-                                                    <app-a-icon name="schedule" customClass="text-white text-lg"></app-a-icon>
-                                                    <span class="text-xs font-bold text-white/90">{{ expirationMessage() }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Banner Estacional: Recetario Navideño 2026 (Solo Pacientes Activos en Mi Plan) -->
-                                        @if (isActivePatient()) {
-                                            <div class="group/holiday relative overflow-hidden rounded-[2.25rem] bg-[#0e2019] text-white p-6 sm:p-8 shadow-xl border border-amber-300/25 animate-fade-up">
-                                                <!-- Custom Nano Banana Editorial Holiday Banner Image -->
-                                                <img src="/images/christmas-recipe-banner.jpg"
-                                                     alt="Recetario Navideño 2026 Nutrilev"
-                                                     loading="lazy"
-                                                     class="absolute inset-0 w-full h-full object-cover object-right transition-transform duration-700 group-hover/holiday:scale-105 pointer-events-none select-none" />
-                                                <!-- Legibility gradient overlay (stronger on mobile, reveals platter on desktop right) -->
-                                                <div class="absolute inset-0 bg-gradient-to-r from-[#0b1914]/95 via-[#0e2019]/80 sm:via-[#0e2019]/65 to-[#0b1914]/45 sm:to-transparent pointer-events-none"></div>
-
-                                                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                                                    <div class="space-y-2.5 max-w-xl">
-                                                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[9px] font-black uppercase tracking-[0.2em] backdrop-blur-sm">
-                                                            <span>🎄</span>
-                                                            <span>Especial de Temporada</span>
-                                                        </div>
-                                                        <h3 class="text-2xl sm:text-3xl font-bold serif text-white leading-tight drop-shadow-sm">
-                                                            Recetario Navideño 2026
-                                                        </h3>
-                                                        <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-md drop-shadow-sm">
-                                                            Prepara platillos deliciosos y equilibrados estas fiestas. Al abrir la página en tu navegador, ingresa la contraseña de acceso:
-                                                        </p>
-
-                                                        <!-- Password box -->
-                                                        <div class="pt-1.5 flex flex-wrap items-center gap-2">
-                                                            <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-black/45 border border-white/20 backdrop-blur-md shadow-inner">
-                                                                <app-a-icon name="lock_open" size="15px" customClass="text-amber-300"></app-a-icon>
-                                                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-100/80">Contraseña:</span>
-                                                                <code class="text-xs sm:text-sm font-black tracking-wide text-white select-all">{{ recipeBookPassword }}</code>
-                                                            </div>
-                                                            <button type="button"
-                                                                    (click)="copyRecipePassword()"
-                                                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider border border-white/20 backdrop-blur-md transition-all cursor-pointer">
-                                                                <app-a-icon [name]="copiedRecipePassword() ? 'check' : 'content_copy'" size="14px"></app-a-icon>
-                                                                <span>{{ copiedRecipePassword() ? 'Copiada' : 'Copiar' }}</span>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
-                                                        <a [href]="recipeBookUrl"
-                                                           target="_blank"
-                                                           rel="noopener noreferrer external"
-                                                           (click)="onOpenRecipeBook($event)"
-                                                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-emerald-950 font-black text-xs uppercase tracking-widest shadow-xl shadow-black/40 transition-all active:scale-95 cursor-pointer">
-                                                            <span>Abrir Recetario</span>
-                                                            <app-a-icon name="open_in_new" size="16px"></app-a-icon>
-                                                        </a>
-                                                        <span class="text-[10px] font-medium text-white/85 drop-shadow text-center lg:text-right">Se abrirá en tu navegador</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        }
-
-                                        <!-- 2. Descargas y Herramientas -->
-                                        <div class="space-y-3">
-                                            <h3 class="text-xs font-black uppercase tracking-[0.2em] text-nutri-rose/60 px-2">Descargas y Herramientas</h3>
-                                                <!-- Múltiples Menús PDFs (Samsung Health Solid Button Style) -->
-                                                @if (patient()?.current_menus && patient()?.current_menus!.length > 0) {
-                                                    @for (m of patient()?.current_menus; track m.url) {
-                                                        <a [href]="m.url" target="_blank" rel="noopener noreferrer" 
-                                                           class="group bg-gradient-to-br from-rose-500 to-rose-400 dark:from-rose-600 dark:to-rose-500 p-5 rounded-[2.25rem] shadow-sm hover:shadow-xl hover:shadow-rose-500/35 transition-all cursor-pointer flex items-center gap-4 relative overflow-hidden active:scale-[0.99] border-none text-white mb-4">
-                                                            
-                                                            <!-- Ambient light glow (Option 1) -->
-                                                            <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-lg pointer-events-none transition-transform duration-500 group-hover:scale-110 z-0"></div>
-
-                                                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0 z-10">
-                                                                <app-a-icon name="description"></app-a-icon>
-                                                            </div>
-                                                            <div class="flex-1 min-w-0 z-10">
-                                                                <span class="inline-block text-[8px] font-black uppercase tracking-wider text-rose-200 bg-white/10 px-2 py-0.5 rounded-md mb-1.5">Archivo PDF</span>
-                                                                <p class="text-sm font-extrabold text-white truncate leading-snug">{{ m.name }}</p>
-                                                            </div>
-                                                            <!-- Clickable indicator circle -->
-                                                            <div class="w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center shadow-md scale-100 group-hover:scale-110 active:scale-95 transition-all duration-300 shrink-0 z-10">
-                                                                <app-a-icon name="download" size="18px"></app-a-icon>
-                                                            </div>
-                                                        </a>
-                                                    }
-                                                } @else if (patient()?.menu_url) {
-                                                    <a [href]="patient()?.menu_url" target="_blank" rel="noopener noreferrer" 
-                                                       class="group bg-gradient-to-br from-rose-500 to-rose-400 dark:from-rose-600 dark:to-rose-500 p-5 rounded-[2.25rem] shadow-sm hover:shadow-xl hover:shadow-rose-500/35 transition-all cursor-pointer flex items-center gap-4 relative overflow-hidden active:scale-[0.99] border-none text-white mb-4">
-                                                        
-                                                        <!-- Ambient light glow (Option 1) -->
-                                                        <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-lg pointer-events-none transition-transform duration-500 group-hover:scale-110 z-0"></div>
-
-                                                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0 z-10">
-                                                            <app-a-icon name="description"></app-a-icon>
-                                                        </div>
-                                                        <div class="flex-1 min-w-0 z-10">
-                                                            <span class="inline-block text-[8px] font-black uppercase tracking-wider text-rose-200 bg-white/10 px-2 py-0.5 rounded-md mb-1.5">Plan Principal</span>
-                                                            <p class="text-sm font-extrabold text-white truncate leading-snug">Ver Menú Digital</p>
-                                                        </div>
-                                                        <!-- Clickable indicator circle -->
-                                                        <div class="w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center shadow-md scale-100 group-hover:scale-110 active:scale-95 transition-all duration-300 shrink-0 z-10">
-                                                            <app-a-icon name="launch" size="16px"></app-a-icon>
-                                                        </div>
-                                                    </a>
-                                                }
-                                 
-                                                <!-- Lista de Súper Card (Samsung Health Solid Button Style) -->
-                                                <div (click)="openShoppingList()" 
-                                                     class="group bg-gradient-to-br from-emerald-500 to-emerald-400 dark:from-emerald-600 dark:to-emerald-500 p-5 rounded-[2.25rem] shadow-sm hover:shadow-xl hover:shadow-emerald-500/35 transition-all cursor-pointer flex items-center gap-4 relative overflow-hidden active:scale-[0.99] border-none text-white mb-4">
-                                                    
-                                                    <!-- Ambient light glow (Option 1) -->
-                                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-lg pointer-events-none transition-transform duration-500 group-hover:scale-110 z-0"></div>
-
-                                                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0 z-10">
-                                                        <app-a-icon name="shopping_cart"></app-a-icon>
-                                                    </div>
-                                                    <div class="flex-1 min-w-0 z-10">
-                                                        <span class="inline-block text-[8px] font-black uppercase tracking-wider text-emerald-200 bg-white/10 px-2 py-0.5 rounded-md mb-1.5">Asistente IA</span>
-                                                        <p class="text-sm font-extrabold text-white truncate leading-snug">Lista de Súper</p>
-                                                    </div>
-                                                    @if (loadingShoppingList()) {
-                                                        <div class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0 z-10"></div>
-                                                    } @else {
-                                                        <!-- Clickable indicator circle -->
-                                                        <div class="w-8 h-8 rounded-full bg-white text-emerald-600 flex items-center justify-center shadow-md scale-100 group-hover:scale-110 active:scale-95 transition-all duration-300 shrink-0 z-10">
-                                                            <app-a-icon name="chevron_right" size="18px"></app-a-icon>
-                                                        </div>
-                                                    }
-                                                </div>
-                                        </div>
+                            <!-- Integrated Daily Habits Card (Replaces Floating FAB) -->
+                            <section id="daily-habits-section" class="card-mobile p-5 space-y-4">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div>
+                                        <h2 class="text-base font-bold text-nutri-text leading-tight">Hábitos de hoy</h2>
+                                        <p class="text-xs text-nutri-muted mt-0.5">Toca cada hábito al completarlo</p>
                                     </div>
-                                } @else {
-                                    <!-- Estado de plan inactivo -->
-                                    <div class="bg-white/50 dark:bg-[#111111]/50 p-8 rounded-[3rem] border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col items-center justify-center text-center gap-4 py-16 animate-fade-up">
-                                        <div class="w-16 h-16 rounded-2xl bg-white dark:bg-white/5 shadow-inner flex items-center justify-center text-nutri-rose/30 text-2xl">
-                                            <app-a-icon name="folder_off" customClass="text-2xl"></app-a-icon>
-                                        </div>
-                                        <div>
-                                            <h3 class="text-xl font-bold serif text-nutri-text/60 dark:text-slate-500">No hay plan activo</h3>
-                                            @if (menuDurationDays() >= 9999) {
-                                                <p class="text-xs text-nutri-text/60 dark:text-slate-600 mt-1 max-w-sm mx-auto">Tu menú nutricional aparecerá aquí cuando sea asignado, y estará disponible de manera permanente para su descarga.</p>
-                                            } @else {
-                                                <p class="text-xs text-nutri-text/60 dark:text-slate-600 mt-1 max-w-sm mx-auto">Tu menú nutricional aparecerá aquí cuando sea asignado, y estará disponible por {{ menuDurationDays() }} días para su descarga.</p>
-                                            }
-                                        </div>
-                                    </div>
-                                }
-
-                                <!-- Perfil de Alimentación Personalizado (Aparece siempre si hay gustos/restricciones) -->
-                                 @if (preferredFoods().length > 0 || dislikedFoods().length > 0 || allergies().length > 0 || supplements().length > 0) {
-                                     <div class="space-y-3 animate-fade-in">
-                                         <h3 class="text-xs font-black uppercase tracking-[0.2em] text-nutri-rose/60 px-2">Mi Perfil de Alimentación</h3>
-                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                             <!-- Alimentos y Preferencias -->
-                                             @if (preferredFoods().length > 0 || dislikedFoods().length > 0 || allergies().length > 0) {
-                                                 <div class="bg-white dark:bg-[#111111] p-6 rounded-[2.5rem] border border-nutri-rose/10 dark:border-white/5 shadow-sm space-y-4 transition-colors">
-                                                     <div class="flex items-center gap-2 text-nutri-rose/60">
-                                                         <app-a-icon name="favorite" size="18px"></app-a-icon>
-                                                         <h4 class="font-bold text-xs uppercase tracking-wider">Gustos y Restricciones</h4>
-                                                     </div>
-                                                     
-                                                     <!-- Alimentos Preferidos -->
-                                                     @if (preferredFoods().length > 0) {
-                                                         <div class="space-y-1.5">
-                                                             <p class="text-[9px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Alimentos favoritos</p>
-                                                             <div class="flex flex-wrap gap-1.5">
-                                                                 @for (food of preferredFoods(); track food) {
-                                                                     <span class="px-2.5 py-1 text-[10px] rounded-full bg-emerald-500/5 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium border border-emerald-500/10"># {{ food }}</span>
-                                                                 }
-                                                             </div>
-                                                         </div>
-                                                     }
-
-                                                     <!-- Alimentos que no Agradan / Alergias -->
-                                                     @if (dislikedFoods().length > 0 || allergies().length > 0) {
-                                                         <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/5">
-                                                             @if (allergies().length > 0) {
-                                                                 <div class="space-y-1">
-                                                                     <p class="text-[9px] font-black uppercase tracking-widest text-red-500 dark:text-red-400">Alergias Alimentarias</p>
-                                                                     <div class="flex flex-wrap gap-1.5">
-                                                                         @for (allergy of allergies(); track allergy) {
-                                                                             <span class="px-2.5 py-1 text-[10px] rounded-full bg-red-500/5 dark:bg-red-500/10 text-red-600 dark:text-red-400 font-bold border border-red-500/20">⚠️ {{ allergy }}</span>
-                                                                         }
-                                                                     </div>
-                                                                 </div>
-                                                             }
-                                                             @if (dislikedFoods().length > 0) {
-                                                                 <div class="space-y-1">
-                                                                     <p class="text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Alimentos que no me agradan</p>
-                                                                     <div class="flex flex-wrap gap-1.5">
-                                                                         @for (food of dislikedFoods(); track food) {
-                                                                             <span class="px-2.5 py-1 text-[10px] rounded-full bg-slate-500/5 dark:bg-white/5 text-slate-500 dark:text-slate-400 font-medium border border-slate-200 dark:border-white/10">❌ {{ food }}</span>
-                                                                         }
-                                                                     </div>
-                                                                 </div>
-                                                             }
-                                                         </div>
-                                                     }
-
-                                                     <!-- Nota informativa de modificación -->
-                                                     <div class="pt-3 border-t border-slate-100 dark:border-white/5 text-left">
-                                                         <p class="text-xs text-nutri-text/70 dark:text-slate-300 leading-relaxed">
-                                                             <span class="font-bold text-nutri-rose/70">Nota:</span> Esta selección de preferencias y exclusiones constituye la base para la estructuración personalizada de tu menú. Si deseas realizar alguna modificación en este listado, por favor comunícate directamente con tu nutrióloga Velvet De la Cruz.
-                                                         </p>
-                                                     </div>
-                                                 </div>
-                                             }
-
-                                             <!-- Suplementación Recomendada -->
-                                             @if (supplements().length > 0) {
-                                                 <div class="bg-violet-500/5 dark:bg-violet-500/10 p-6 rounded-[2.5rem] border border-violet-500/10 dark:border-violet-500/25 shadow-sm space-y-4 flex flex-col justify-between transition-colors">
-                                                     <div class="space-y-4">
-                                                         <div class="flex items-center gap-2 text-violet-600 dark:text-violet-400">
-                                                             <app-a-icon name="medication" size="18px"></app-a-icon>
-                                                             <h4 class="font-bold text-xs uppercase tracking-wider">Mi Suplementación</h4>
-                                                         </div>
-                                                         <p class="text-xs text-nutri-text/70 dark:text-slate-300 leading-relaxed">
-                                                             Tu nutriólogo ha personalizado tu ingesta diaria con los siguientes suplementos:
-                                                         </p>
-                                                         <div class="flex flex-wrap gap-1.5">
-                                                             @for (sup of supplements(); track sup) {
-                                                                 <span class="px-2.5 py-1 text-[10px] rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300 font-bold border border-violet-500/20">💊 {{ sup }}</span>
-                                                             }
-                                                         </div>
-                                                     </div>
-                                                     <p class="text-[9px] font-bold text-violet-500/60 dark:text-violet-400/50 uppercase tracking-widest italic pt-2 border-t border-violet-500/10">
-                                                         * Recuerda tomarlos según las indicaciones.
-                                                     </p>
-                                                 </div>
-                                             }
-                                         </div>
-                                     </div>
-                                 }
-
-                                <!-- 3. Recomendaciones Clínicas -->
-                                <div class="space-y-3">
-                                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-nutri-rose/60 px-2">Recomendaciones Clínicas</h3>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                        <!-- Hidratación -->
-                                        <div class="bg-sky-500/5 dark:bg-sky-500/10 p-5 rounded-[2rem] border border-sky-500/10 dark:border-sky-500/20 space-y-3">
-                                            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
-                                                <app-a-icon name="water_drop" size="20px"></app-a-icon>
-                                            </div>
-                                            <h4 class="font-bold text-sm text-sky-700 dark:text-sky-400">Hidratación</h4>
-                                            <p class="text-xs text-nutri-text/70 dark:text-slate-300 leading-relaxed">
-                                                Tomar suficiente agua ayuda a metabolizar mejor las grasas y mantener la saciedad. Evita bebidas azucaradas.
-                                            </p>
-                                        </div>
-
-                                        <!-- Porciones -->
-                                        <div class="bg-amber-500/5 dark:bg-amber-500/10 p-5 rounded-[2rem] border border-amber-500/10 dark:border-amber-500/20 space-y-3">
-                                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                                                <app-a-icon name="restaurant" size="20px"></app-a-icon>
-                                            </div>
-                                            <h4 class="font-bold text-sm text-amber-700 dark:text-amber-400">Porciones</h4>
-                                            <p class="text-xs text-nutri-text/70 dark:text-slate-300 leading-relaxed">
-                                                Mide tus porciones utilizando tazas medidoras o báscula de alimentos. El control de porciones es clave.
-                                            </p>
-                                        </div>
-
-                                        <!-- Compras Inteligentes -->
-                                        <div class="bg-rose-500/5 dark:bg-rose-500/10 p-5 rounded-[2rem] border border-rose-500/10 dark:border-rose-500/20 space-y-3">
-                                            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
-                                                <app-a-icon name="shopping_basket" size="20px"></app-a-icon>
-                                            </div>
-                                            <h4 class="font-bold text-sm text-rose-700 dark:text-rose-400">Compras</h4>
-                                            <p class="text-xs text-nutri-text/70 dark:text-slate-300 leading-relaxed">
-                                                Utiliza el Asistente IA de Lista de Súper para adquirir únicamente lo necesario y evitar tentaciones.
-                                            </p>
-                                        </div>
-                                    </div>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums"
+                                          [ngClass]="habitsPercentage() === 100
+                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                            : 'bg-nutri-rose/10 text-nutri-rose'">
+                                        {{ habitsPercentage() }}%
+                                    </span>
                                 </div>
 
-                                <!-- Push Notification Banner / Settings (Exclusive to Mi Plan tab) -->
-                                <app-push-notification-banner [userEmail]="patient()?.email || ''" class="block mt-6 sm:mt-8"></app-push-notification-banner>
+                                <!-- Linear Progress Bar -->
+                                <div class="h-2 w-full bg-nutri-surface-elevated rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500 ease-out"
+                                         [ngClass]="habitsPercentage() === 100 ? 'bg-emerald-500' : 'bg-nutri-rose'"
+                                         [style.width.%]="habitsPercentage()"></div>
+                                </div>
+
+                                <!-- 2x2 Tactile Habit Pills -->
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <!-- Water -->
+                                    <button type="button"
+                                            (click)="toggleHabit('water')"
+                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [ngClass]="dailyHabits().water
+                                                ? 'bg-sky-500/10 border-sky-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                             [ngClass]="dailyHabits().water ? 'bg-sky-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
+                                            <app-a-icon [name]="dailyHabits().water ? 'check' : 'water_drop'" size="18px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-nutri-text truncate">Agua</p>
+                                            <p class="text-[11px] text-nutri-muted truncate">2 litros</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- Activity -->
+                                    <button type="button"
+                                            (click)="toggleHabit('activity')"
+                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [ngClass]="dailyHabits().activity
+                                                ? 'bg-indigo-500/10 border-indigo-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                             [ngClass]="dailyHabits().activity ? 'bg-indigo-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
+                                            <app-a-icon [name]="dailyHabits().activity ? 'check' : 'fitness_center'" size="18px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-nutri-text truncate">Actividad</p>
+                                            <p class="text-[11px] text-nutri-muted truncate">30 min</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- Diet -->
+                                    <button type="button"
+                                            (click)="toggleHabit('diet')"
+                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [ngClass]="dailyHabits().diet
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                             [ngClass]="dailyHabits().diet ? 'bg-nutri-rose text-white' : 'bg-nutri-surface text-nutri-muted'">
+                                            <app-a-icon [name]="dailyHabits().diet ? 'check' : 'restaurant'" size="18px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-nutri-text truncate">Mi menú</p>
+                                            <p class="text-[11px] text-nutri-muted truncate">Plan diario</p>
+                                        </div>
+                                    </button>
+
+                                    <!-- Sleep -->
+                                    <button type="button"
+                                            (click)="toggleHabit('sleep')"
+                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [ngClass]="dailyHabits().sleep
+                                                ? 'bg-violet-500/10 border-violet-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                             [ngClass]="dailyHabits().sleep ? 'bg-violet-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
+                                            <app-a-icon [name]="dailyHabits().sleep ? 'check' : 'bedtime'" size="18px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-nutri-text truncate">Descanso</p>
+                                            <p class="text-[11px] text-nutri-muted truncate">7–8 horas</p>
+                                        </div>
+                                    </button>
+                                </div>
+                            </section>
+
+                            <!-- Quick Actions (Menu & Shopping List) -->
+                            @if (isMenuValid()) {
+                                <section class="grid grid-cols-2 gap-3">
+                                    <button type="button"
+                                            (click)="setActiveTab('menu')"
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer">
+                                        <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center">
+                                            <app-a-icon name="auto_awesome" size="20px"></app-a-icon>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
+                                            <p class="text-xs text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
+                                        </div>
+                                    </button>
+
+                                    <button type="button"
+                                            (click)="openShoppingList()"
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer">
+                                        <div class="flex items-center justify-between w-full">
+                                            <div class="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                                <app-a-icon name="shopping_cart" size="20px"></app-a-icon>
+                                            </div>
+                                            @if (loadingShoppingList()) {
+                                                <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
+                                            <p class="text-xs text-nutri-muted mt-0.5">Asistente IA</p>
+                                        </div>
+                                    </button>
+                                </section>
+                            }
+
+                            <!-- Compact Progress Snapshot Card -->
+                            <button type="button"
+                                    (click)="setActiveTab('progress')"
+                                    class="card-mobile w-full p-5 flex items-center justify-between gap-4 text-left active:scale-[0.98] transition-transform cursor-pointer">
+                                <div class="space-y-1 min-w-0">
+                                    <p class="text-xs font-semibold text-nutri-muted">
+                                        {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
+                                           currentGoal() === 'bajar_grasa' ? 'Meta de grasa' :
+                                           currentGoal() === 'subir_musculo' ? 'Meta de músculo' : 'Tu progreso' }}
+                                    </p>
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-2xl font-extrabold text-nutri-text tabular-nums">
+                                            @if (currentGoal() === 'bajar_peso') {
+                                                {{ patient()?.peso_meta || '--' }} <span class="text-sm font-semibold text-nutri-muted">kg</span>
+                                            } @else if (currentGoal() === 'bajar_grasa') {
+                                                {{ patient()?.grasa_meta || '--' }} <span class="text-sm font-semibold text-nutri-muted">%</span>
+                                            } @else if (currentGoal() === 'subir_musculo') {
+                                                {{ patient()?.musculo_meta || '--' }} <span class="text-sm font-semibold text-nutri-muted">kg</span>
+                                            } @else {
+                                                Ver detalle
+                                            }
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-nutri-rose font-semibold flex items-center gap-1">
+                                        <span>Ver avance completo</span>
+                                        <app-a-icon name="chevron_right" size="16px"></app-a-icon>
+                                    </p>
+                                </div>
+
+                                <!-- Circular Goal Ring -->
+                                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                                    <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                                        <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor"
+                                                class="text-nutri-surface-elevated" fill="transparent" />
+                                        <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
+                                                class="text-nutri-rose transition-all duration-700"
+                                                fill="transparent"
+                                                [attr.stroke-dasharray]="163.36"
+                                                [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
+                                    </svg>
+                                    <span class="absolute text-xs font-extrabold text-nutri-text tabular-nums">
+                                        {{ goalPercentage() | number:'1.0-0' }}%
+                                    </span>
+                                </div>
+                            </button>
+
+                            <!-- Seasonal Recipe Book Banner -->
+                            @if (isActivePatient() && isMenuValid()) {
+                                <section class="relative overflow-hidden rounded-[1.75rem] bg-[#0e2019] text-white p-5 shadow-md border border-amber-300/25">
+                                    <img src="/images/christmas-recipe-banner.jpg"
+                                         alt="Recetario Navideño 2026 Nutrilev"
+                                         loading="lazy"
+                                         class="absolute inset-0 w-full h-full object-cover object-right opacity-65 pointer-events-none select-none" />
+                                    <div class="absolute inset-0 bg-gradient-to-r from-[#0b1914]/95 via-[#0e2019]/85 to-[#0b1914]/50 pointer-events-none"></div>
+
+                                    <div class="relative z-10 space-y-3">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[11px] font-bold">
+                                            <span>🎄</span> Especial de Temporada
+                                        </span>
+                                        <h3 class="text-xl font-bold text-white leading-tight">Recetario Navideño 2026</h3>
+                                        <p class="text-xs text-emerald-50/90 leading-relaxed">
+                                            Platillos deliciosos y equilibrados. Usa esta contraseña al abrir la página:
+                                        </p>
+
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/45 border border-white/20">
+                                                <app-a-icon name="lock_open" size="15px" customClass="text-amber-300"></app-a-icon>
+                                                <code class="text-xs font-bold tracking-wide text-white select-all">{{ recipeBookPassword }}</code>
+                                            </div>
+                                            <button type="button"
+                                                    (click)="copyRecipePassword()"
+                                                    class="touch-target inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white/15 active:scale-95 text-white text-xs font-semibold border border-white/20 transition-transform cursor-pointer">
+                                                <app-a-icon [name]="copiedRecipePassword() ? 'check' : 'content_copy'" size="15px"></app-a-icon>
+                                                <span>{{ copiedRecipePassword() ? 'Copiada' : 'Copiar' }}</span>
+                                            </button>
+                                        </div>
+
+                                        <a [href]="recipeBookUrl"
+                                           target="_blank"
+                                           rel="noopener noreferrer external"
+                                           (click)="onOpenRecipeBook($event)"
+                                           class="touch-target w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 text-emerald-950 font-bold text-sm shadow-lg active:scale-[0.98] transition-transform cursor-pointer">
+                                            <span>Abrir Recetario</span>
+                                            <app-a-icon name="open_in_new" size="18px"></app-a-icon>
+                                        </a>
+                                    </div>
+                                </section>
+                            }
+
+                            <!-- Push Notification Opt-in Banner -->
+                            <app-push-notification-banner [userEmail]="patient()?.email || ''" class="block"></app-push-notification-banner>
                         </div>
                     }
 
-                    <!-- Pestaña: Menú Interactivo (lazy-mounted al abrir por primera vez y mantenido en memoria) -->
+                    <!-- =========================================================
+                         TAB 2: MI MENÚ (Interactive AI Menu + PDFs/Super + Food Profile)
+                         ========================================================= -->
+                    @if (activeTab() === 'menu') {
+                        <div [@tabAnimation] class="space-y-5">
+                            <!-- Native Segmented Control -->
+                            <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.06] grid grid-cols-3 gap-1">
+                                <button type="button"
+                                        (click)="selectMenuSubTab('interactive')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="menuSubTab() === 'interactive'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="auto_awesome" size="16px"></app-a-icon>
+                                    <span>Menú IA</span>
+                                </button>
+                                <button type="button"
+                                        (click)="selectMenuSubTab('files')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="menuSubTab() === 'files'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="description" size="16px"></app-a-icon>
+                                    <span>PDF y Súper</span>
+                                </button>
+                                <button type="button"
+                                        (click)="selectMenuSubTab('profile')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="menuSubTab() === 'profile'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="favorite" size="16px"></app-a-icon>
+                                    <span>Mi Perfil</span>
+                                </button>
+                            </div>
+
+                            <!-- Sub-Tab 2.2: PDFs, Shopping List & Tips -->
+                            @if (menuSubTab() === 'files') {
+                                <div [@tabAnimation] class="space-y-5">
+                                    @if (isMenuValid()) {
+                                        <!-- Plan Validity Pill -->
+                                        <div class="card-mobile p-4 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                                    <app-a-icon name="schedule" size="20px"></app-a-icon>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-semibold text-nutri-muted">Plan nutricional activo</p>
+                                                    <p class="text-sm font-bold text-nutri-text truncate">{{ expirationMessage() }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Downloads & Tools -->
+                                        <div class="space-y-3">
+                                            <h3 class="text-xs font-bold uppercase tracking-wider text-nutri-muted px-1">Descargas y herramientas</h3>
+
+                                            @if (patient()?.current_menus && patient()?.current_menus!.length > 0) {
+                                                @for (m of patient()?.current_menus; track m.url) {
+                                                    <a [href]="m.url" target="_blank" rel="noopener noreferrer"
+                                                       class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
+                                                        <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                                            <app-a-icon name="description" size="22px"></app-a-icon>
+                                                        </div>
+                                                        <div class="flex-1 min-w-0">
+                                                            <span class="text-[11px] font-semibold text-nutri-rose">Archivo PDF</span>
+                                                            <p class="text-sm font-bold text-nutri-text truncate">{{ m.name }}</p>
+                                                        </div>
+                                                        <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
+                                                            <app-a-icon name="download" size="18px"></app-a-icon>
+                                                        </div>
+                                                    </a>
+                                                }
+                                            } @else if (patient()?.menu_url) {
+                                                <a [href]="patient()?.menu_url" target="_blank" rel="noopener noreferrer"
+                                                   class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
+                                                    <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                                        <app-a-icon name="description" size="22px"></app-a-icon>
+                                                    </div>
+                                                    <div class="flex-1 min-w-0">
+                                                        <span class="text-[11px] font-semibold text-nutri-rose">Plan Principal</span>
+                                                        <p class="text-sm font-bold text-nutri-text truncate">Ver Menú Digital PDF</p>
+                                                    </div>
+                                                    <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
+                                                        <app-a-icon name="open_in_new" size="18px"></app-a-icon>
+                                                    </div>
+                                                </a>
+                                            }
+
+                                            <!-- Shopping List Trigger -->
+                                            <button type="button"
+                                                    (click)="openShoppingList()"
+                                                    class="card-mobile w-full p-4 flex items-center gap-3.5 text-left active:scale-[0.98] transition-transform cursor-pointer">
+                                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                    <app-a-icon name="shopping_cart" size="22px"></app-a-icon>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Asistente IA</span>
+                                                    <p class="text-sm font-bold text-nutri-text truncate">Lista de Súper Inteligente</p>
+                                                </div>
+                                                @if (loadingShoppingList()) {
+                                                    <div class="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                                                } @else {
+                                                    <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                        <app-a-icon name="chevron_right" size="20px"></app-a-icon>
+                                                    </div>
+                                                }
+                                            </button>
+                                        </div>
+                                    } @else {
+                                        <div class="card-mobile p-8 flex flex-col items-center text-center gap-3">
+                                            <div class="w-14 h-14 rounded-2xl bg-nutri-surface-elevated flex items-center justify-center text-nutri-muted">
+                                                <app-a-icon name="folder_off" size="26px"></app-a-icon>
+                                            </div>
+                                            <h3 class="text-lg font-bold text-nutri-text">No hay plan activo</h3>
+                                            <p class="text-xs text-nutri-muted leading-relaxed max-w-xs">
+                                                @if (menuDurationDays() >= 9999) {
+                                                    Tu menú nutricional aparecerá aquí cuando sea asignado y estará disponible de manera permanente.
+                                                } @else {
+                                                    Tu menú nutricional aparecerá aquí cuando sea asignado y estará disponible por {{ menuDurationDays() }} días.
+                                                }
+                                            </p>
+                                        </div>
+                                    }
+
+                                    <!-- Clinical Recommendations -->
+                                    <div class="space-y-3">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-nutri-muted px-1">Recomendaciones clínicas</h3>
+                                        <div class="space-y-2.5">
+                                            <div class="card-mobile p-4 flex items-start gap-3.5">
+                                                <div class="w-10 h-10 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                                    <app-a-icon name="water_drop" size="20px"></app-a-icon>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-bold text-nutri-text">Hidratación</h4>
+                                                    <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
+                                                        Tomar suficiente agua ayuda a metabolizar mejor las grasas y mantener la saciedad. Evita bebidas azucaradas.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div class="card-mobile p-4 flex items-start gap-3.5">
+                                                <div class="w-10 h-10 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                                    <app-a-icon name="restaurant" size="20px"></app-a-icon>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-bold text-nutri-text">Control de porciones</h4>
+                                                    <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
+                                                        Usa tazas medidoras o báscula de alimentos para respetar tus porciones y acelerar resultados.
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div class="card-mobile p-4 flex items-start gap-3.5">
+                                                <div class="w-10 h-10 rounded-xl bg-nutri-rose/12 text-nutri-rose flex items-center justify-center shrink-0">
+                                                    <app-a-icon name="shopping_basket" size="20px"></app-a-icon>
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-bold text-nutri-text">Compras inteligentes</h4>
+                                                    <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
+                                                        Apóyate en tu Lista de Súper IA para comprar exactamente lo necesario para tu semana.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Sub-Tab 2.3: Food Profile & Supplements -->
+                            @if (menuSubTab() === 'profile') {
+                                <div [@tabAnimation] class="space-y-4">
+                                    @if (preferredFoods().length > 0 || dislikedFoods().length > 0 || allergies().length > 0 || supplements().length > 0) {
+                                        @if (preferredFoods().length > 0 || dislikedFoods().length > 0 || allergies().length > 0) {
+                                            <div class="card-mobile p-5 space-y-4">
+                                                <div class="flex items-center gap-2.5 text-nutri-rose">
+                                                    <app-a-icon name="favorite" size="20px"></app-a-icon>
+                                                    <h3 class="text-base font-bold text-nutri-text">Gustos y restricciones</h3>
+                                                </div>
+
+                                                @if (preferredFoods().length > 0) {
+                                                    <div class="space-y-2">
+                                                        <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Alimentos favoritos</p>
+                                                        <div class="flex flex-wrap gap-2">
+                                                            @for (food of preferredFoods(); track food) {
+                                                                <span class="px-3 py-1.5 text-xs rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium border border-emerald-500/20">{{ food }}</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+
+                                                @if (allergies().length > 0) {
+                                                    <div class="space-y-2 pt-3 border-t border-nutri-border/[0.08]">
+                                                        <p class="text-xs font-semibold text-rose-600 dark:text-rose-400">Alergias alimentarias</p>
+                                                        <div class="flex flex-wrap gap-2">
+                                                            @for (allergy of allergies(); track allergy) {
+                                                                <span class="px-3 py-1.5 text-xs rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold border border-rose-500/25">⚠️ {{ allergy }}</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+
+                                                @if (dislikedFoods().length > 0) {
+                                                    <div class="space-y-2 pt-3 border-t border-nutri-border/[0.08]">
+                                                        <p class="text-xs font-semibold text-nutri-muted">Alimentos que no me agradan</p>
+                                                        <div class="flex flex-wrap gap-2">
+                                                            @for (food of dislikedFoods(); track food) {
+                                                                <span class="px-3 py-1.5 text-xs rounded-full bg-nutri-surface-elevated text-nutri-muted font-medium border border-nutri-border/[0.08]">{{ food }}</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+
+                                                <p class="text-xs text-nutri-muted leading-relaxed pt-3 border-t border-nutri-border/[0.08]">
+                                                    <strong class="text-nutri-text">Nota:</strong> Si deseas actualizar tus preferencias o alergias, comunícate con tu nutrióloga Velvet De la Cruz.
+                                                </p>
+                                            </div>
+                                        }
+
+                                        @if (supplements().length > 0) {
+                                            <div class="card-mobile p-5 space-y-3">
+                                                <div class="flex items-center gap-2.5 text-violet-600 dark:text-violet-400">
+                                                    <app-a-icon name="medication" size="20px"></app-a-icon>
+                                                    <h3 class="text-base font-bold text-nutri-text">Mi suplementación</h3>
+                                                </div>
+                                                <p class="text-xs text-nutri-muted leading-relaxed">
+                                                    Suplementos personalizados asignados a tu plan diario:
+                                                </p>
+                                                <div class="flex flex-wrap gap-2">
+                                                    @for (sup of supplements(); track sup) {
+                                                        <span class="px-3 py-1.5 text-xs rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300 font-semibold border border-violet-500/20">💊 {{ sup }}</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    } @else {
+                                        <div class="card-mobile p-8 text-center space-y-2">
+                                            <app-a-icon name="restaurant_menu" size="28px" class="text-nutri-muted"></app-a-icon>
+                                            <p class="text-sm font-bold text-nutri-text">Sin preferencias registradas</p>
+                                            <p class="text-xs text-nutri-muted">Tus alimentos favoritos, alergias y suplementos aparecerán aquí.</p>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- Sub-Tab 2.1: Interactive AI Menu (Lazy-mounted once and kept alive in memory) -->
                     @if (hasOpenedMenuIa()) {
-                        <div [class.hidden]="!(activeTab() === 'menu' && menuSubTab() === 'interactive')" class="space-y-6 animate-fade-in">
+                        <div [class.hidden]="!(activeTab() === 'menu' && menuSubTab() === 'interactive')" class="space-y-5 animate-fade-in">
                             <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
                         </div>
                     }
 
-                    <!-- Pestaña: Guías (Recursos y Documentos de Apoyo) -->
-                    @if (activeTab() === 'guides') {
-                        <div [@tabAnimation] class="space-y-8 animate-fade-in">
-                            <!-- Hero Section del Recurso (Vibrant Hero Gradient Card) -->
-                            <div [ngClass]="getHeroGradientClass()" class="relative overflow-hidden rounded-[2.5rem] text-white p-8 group shadow-md">
-                                
-                                <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                <div class="absolute -right-4 -top-4 w-36 h-36 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-transform duration-500 group-hover:scale-105 z-0"></div>
-                                <!-- Standalone icon badge -->
-                                <div class="absolute right-4 top-4 w-10 h-10 bg-white/15 dark:bg-white/10 rounded-full flex items-center justify-center pointer-events-none z-10">
-                                    <app-a-icon name="local_library" size="20px" class="text-white opacity-90"></app-a-icon>
-                                </div>
-                                <div class="max-w-2xl relative z-10 space-y-3">
-                                    <span class="text-[8px] font-black tracking-[0.3em] uppercase text-white/90 bg-white/15 px-3 py-1.5 rounded-full">Biblioteca Nutrilev</span>
-                                    <h2 class="text-3xl sm:text-4xl font-medium serif text-white leading-tight">Documentos de Apoyo</h2>
-                                    <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
-                                        Accede a las guías generales, manuales de equivalentes y recomendaciones de marcas aprobadas para acompañar tu plan alimentario.
-                                    </p>
-                                </div>
+                    <!-- =========================================================
+                         TAB 3: PROGRESO (Summary, 3D Analysis & Charts, History & Glucose)
+                         ========================================================= -->
+                    @if (activeTab() === 'progress') {
+                        <div [@tabAnimation] class="space-y-5">
+                            <!-- Native Segmented Control -->
+                            <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.06] grid grid-cols-3 gap-1">
+                                <button type="button"
+                                        (click)="selectProgressSubTab('summary')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="progressSubTab() === 'summary'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="dashboard" size="16px"></app-a-icon>
+                                    <span>Resumen</span>
+                                </button>
+                                <button type="button"
+                                        (click)="selectProgressSubTab('analysis')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="progressSubTab() === 'analysis'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="insights" size="16px"></app-a-icon>
+                                    <span>Análisis</span>
+                                </button>
+                                <button type="button"
+                                        (click)="selectProgressSubTab('history')"
+                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        [ngClass]="progressSubTab() === 'history'
+                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
+                                            : 'text-nutri-muted'">
+                                    <app-a-icon name="history" size="16px"></app-a-icon>
+                                    <span>Registros</span>
+                                </button>
                             </div>
 
-                            <!-- Grid de Documentos -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <!-- Tarjeta 1: Guía de Equivalentes -->
-                                <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-rose-100 dark:border-rose-950/20 hover:border-transparent hover:bg-rose-500 hover:text-white dark:hover:bg-rose-500">
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-all duration-500 group-hover/card:scale-105 opacity-0 group-hover/card:opacity-100 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/30 group-hover/card:bg-white/15 flex items-center justify-center pointer-events-none z-10 transition-all duration-300">
-                                        <app-a-icon name="menu_book" size="16px" class="text-rose-500 dark:text-rose-400 group-hover/card:text-white opacity-90 transition-colors duration-300"></app-a-icon>
-                                    </div>
-
-                                    <div class="flex flex-col h-full justify-between gap-6 relative z-10">
-                                        <div class="space-y-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/30 group-hover/card:bg-white/15 flex items-center justify-center text-rose-500 dark:text-rose-400 transition-all duration-300">
-                                                <app-a-icon name="menu_book" size="24px"></app-a-icon>
-                                            </div>
-                                            <div class="space-y-1.5">
-                                                <h3 class="text-lg font-bold serif text-slate-800 dark:text-slate-100 group-hover/card:text-white transition-colors duration-300">Lista de Equivalentes</h3>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 group-hover/card:text-white/80 leading-relaxed transition-colors duration-300">
-                                                    Manual oficial para conocer las porciones correctas e intercambiar alimentos de forma segura sin alterar tu plan.
-                                                </p>
-                                            </div>
+                            <!-- Sub-Tab 3.1: Summary & Milestones -->
+                            @if (progressSubTab() === 'summary') {
+                                <div [@tabAnimation] class="space-y-5">
+                                    <!-- Primary Hero Goal Card (Single Vibrant Focal Point) -->
+                                    <div [ngClass]="getHeroGradientClass()" class="text-white p-6 rounded-[1.75rem] flex items-center justify-between gap-4 overflow-hidden relative shadow-md">
+                                        <div class="relative z-10 space-y-2 min-w-0">
+                                            <span class="text-xs font-semibold text-white/85 block">
+                                                {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
+                                                   currentGoal() === 'bajar_grasa' ? 'Meta de grasa corporal' :
+                                                   currentGoal() === 'subir_musculo' ? 'Meta de masa muscular' : 'Tu objetivo' }}
+                                            </span>
+                                            <h2 class="text-4xl font-black tracking-tight text-white tabular-nums flex items-baseline gap-1">
+                                                @if (currentGoal() === 'bajar_peso') {
+                                                    {{ patient()?.peso_meta || '--' }}<span class="text-base font-semibold text-white/80">kg</span>
+                                                } @else if (currentGoal() === 'bajar_grasa') {
+                                                    {{ patient()?.grasa_meta || '--' }}<span class="text-base font-semibold text-white/80">%</span>
+                                                } @else if (currentGoal() === 'subir_musculo') {
+                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-base font-semibold text-white/80">kg</span>
+                                                } @else {
+                                                    <span class="text-xl text-white/85">Sin objetivo</span>
+                                                }
+                                            </h2>
+                                            <p class="text-xs text-white/90 leading-relaxed line-clamp-2">
+                                                "{{ patient()?.motivos_consulta || 'En camino a tu mejor versión' }}"
+                                            </p>
                                         </div>
-                                        <div class="flex gap-3">
-                                            <button (click)="showEquivalentsModal.set(true)"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-rose-600 bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 group-hover/card:bg-white group-hover/card:text-rose-600 group-hover/card:border-transparent group-hover/card:shadow-md py-3 transition-all cursor-pointer select-none active:scale-95 outline-none font-bold">
-                                                <app-a-icon name="visibility" size="14px"></app-a-icon>
-                                                Ver
-                                            </button>
-                                            <a href="/documents/lista-equivalentes.pdf" download="Lista_Equivalentes_Nutrilev.pdf"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 group-hover/card:text-rose-200 group-hover/card:bg-white/10 group-hover/card:hover:bg-white/20 group-hover/card:border-white/10 py-3 transition-all cursor-pointer select-none active:scale-95">
-                                                <app-a-icon name="download" size="14px"></app-a-icon>
-                                                Descargar
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <!-- Tarjeta 2: Guía de Marcas -->
-                                <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-amber-100 dark:border-amber-950/20 hover:border-transparent hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500">
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-all duration-500 group-hover/card:scale-105 opacity-0 group-hover/card:opacity-100 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-950/30 group-hover/card:bg-white/15 flex items-center justify-center pointer-events-none z-10 transition-all duration-300">
-                                        <app-a-icon name="local_mall" size="16px" class="text-amber-500 dark:text-amber-400 group-hover/card:text-white opacity-90 transition-colors duration-300"></app-a-icon>
-                                    </div>
-
-                                    <div class="flex flex-col h-full justify-between gap-6 relative z-10">
-                                        <div class="space-y-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/30 group-hover/card:bg-white/15 flex items-center justify-center text-amber-500 dark:text-amber-400 transition-all duration-300">
-                                                <app-a-icon name="local_mall" size="24px"></app-a-icon>
-                                            </div>
-                                            <div class="space-y-1.5">
-                                                <h3 class="text-lg font-bold serif text-slate-800 dark:text-slate-100 group-hover/card:text-white transition-colors duration-300">Marcas Recomendadas</h3>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 group-hover/card:text-white/80 leading-relaxed transition-colors duration-300">
-                                                    Catálogo visual con los productos comerciales aprobados en el consultorio, marcas saludables y opciones del supermercado.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="flex gap-3">
-                                            <a href="/documents/guia-marcas-recomendadas.pdf" target="_blank"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-amber-600 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 group-hover/card:bg-white group-hover/card:text-amber-600 group-hover/card:border-transparent group-hover/card:shadow-md py-3 transition-all cursor-pointer select-none active:scale-95">
-                                                <app-a-icon name="visibility" size="14px"></app-a-icon>
-                                                Ver
-                                            </a>
-                                            <a href="/documents/guia-marcas-recomendadas.pdf" download="Guia_Marcas_Recomendadas.pdf"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 group-hover/card:text-amber-200 group-hover/card:bg-white/10 group-hover/card:hover:bg-white/20 group-hover/card:border-white/10 py-3 transition-all cursor-pointer select-none active:scale-95">
-                                                <app-a-icon name="download" size="14px"></app-a-icon>
-                                                Descargar
-                                            </a>
+                                        <!-- Circular Goal Gauge -->
+                                        <div class="relative w-20 h-20 shrink-0 flex items-center justify-center z-10">
+                                            <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" class="text-white/20" fill="transparent" />
+                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
+                                                        class="text-white transition-all duration-1000"
+                                                        fill="transparent"
+                                                        [attr.stroke-dasharray]="163.36"
+                                                        [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
+                                            </svg>
+                                            <span class="absolute text-sm font-black text-white tabular-nums">
+                                                {{ goalPercentage() | number:'1.0-0' }}%
+                                            </span>
                                         </div>
                                     </div>
-                                </div>
 
-                                <!-- Tarjeta 3: Condimentos -->
-                                <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-emerald-100 dark:border-emerald-950/20 hover:border-transparent hover:bg-emerald-500 hover:text-white dark:hover:bg-emerald-500">
-                                    <!-- Ambient light glow (Samsung Health Style blurred) -->
-                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-all duration-500 group-hover/card:scale-105 opacity-0 group-hover/card:opacity-100 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/30 group-hover/card:bg-white/15 flex items-center justify-center pointer-events-none z-10 transition-all duration-300">
-                                        <app-a-icon name="dining" size="16px" class="text-emerald-500 dark:text-emerald-400 group-hover/card:text-white opacity-90 transition-colors duration-300"></app-a-icon>
-                                    </div>
+                                    <!-- Calm Elevated Clinical Metrics Card -->
+                                    <div class="card-mobile p-5 space-y-4">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <h3 class="text-base font-bold text-nutri-text">Último registro clínico</h3>
+                                            <span class="text-xs font-medium text-nutri-muted">
+                                                {{ progress().length > 0 ? (progress()[0].date | date:'dd MMM, yyyy') : 'Sin registros' }}
+                                            </span>
+                                        </div>
 
-                                    <div class="flex flex-col h-full justify-between gap-6 relative z-10">
-                                        <div class="space-y-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 group-hover/card:bg-white/15 flex items-center justify-center text-emerald-500 dark:text-emerald-400 transition-all duration-300">
-                                                <app-a-icon name="dining" size="24px"></app-a-icon>
+                                        <div class="grid grid-cols-3 gap-2.5">
+                                            <!-- Weight -->
+                                            <div class="p-3 rounded-2xl bg-nutri-surface-elevated/70 border border-nutri-border/[0.06] space-y-1">
+                                                <span class="text-[11px] font-semibold text-nutri-muted block">Peso</span>
+                                                <div class="flex items-baseline gap-0.5 tabular-nums">
+                                                    <span class="text-xl font-extrabold text-nutri-text">{{ progress().length > 0 ? progress()[0].weight : (patient()?.peso_habitual || '--') }}</span>
+                                                    <span class="text-xs font-medium text-nutri-muted">kg</span>
+                                                </div>
+                                                @if (weightDiff()) {
+                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
+                                                          [ngClass]="weightDiff()?.isIncrease ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'">
+                                                        {{ weightDiff()?.isIncrease ? '↑' : '↓' }}{{ weightDiff()?.value }}
+                                                    </span>
+                                                }
                                             </div>
-                                            <div class="space-y-1.5">
-                                                <h3 class="text-lg font-bold serif text-slate-800 dark:text-slate-100 group-hover/card:text-white transition-colors duration-300">Condimentos Libres</h3>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 group-hover/card:text-white/80 leading-relaxed transition-colors duration-300">
-                                                    Guía de especias y condimentos sin calorías, ideales para realzar el sabor de tus platillos de manera saludable.                                                </p>
+
+                                            <!-- Body Fat -->
+                                            <div class="p-3 rounded-2xl bg-nutri-surface-elevated/70 border border-nutri-border/[0.06] space-y-1">
+                                                <span class="text-[11px] font-semibold text-nutri-muted block">Grasa</span>
+                                                <div class="flex items-baseline gap-0.5 tabular-nums">
+                                                    <span class="text-xl font-extrabold text-nutri-text">{{ (progress().length > 0 && progress()[0].body_fat) ? progress()[0].body_fat : '--' }}</span>
+                                                    <span class="text-xs font-medium text-nutri-muted">%</span>
+                                                </div>
+                                                @if (fatDiff()) {
+                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
+                                                          [ngClass]="fatDiff()?.isIncrease ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'">
+                                                        {{ fatDiff()?.isIncrease ? '↑' : '↓' }}{{ fatDiff()?.value }}%
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <!-- Muscle -->
+                                            <div class="p-3 rounded-2xl bg-nutri-surface-elevated/70 border border-nutri-border/[0.06] space-y-1">
+                                                <span class="text-[11px] font-semibold text-nutri-muted block">Músculo</span>
+                                                <div class="flex items-baseline gap-0.5 tabular-nums">
+                                                    <span class="text-xl font-extrabold text-nutri-text">{{ (progress().length > 0 && progress()[0].muscle_mass) ? progress()[0].muscle_mass : '--' }}</span>
+                                                    <span class="text-xs font-medium text-nutri-muted">kg</span>
+                                                </div>
+                                                @if (muscleDiff()) {
+                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
+                                                          [ngClass]="muscleDiff()?.isIncrease ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'">
+                                                        {{ muscleDiff()?.isIncrease ? '↑' : '↓' }}{{ muscleDiff()?.value }}
+                                                    </span>
+                                                }
                                             </div>
                                         </div>
-                                        <div class="flex gap-3">
-                                            <button (click)="showCondimentsModal.set(true)"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 group-hover/card:bg-white group-hover/card:text-emerald-600 group-hover/card:border-transparent group-hover/card:shadow-md py-3 transition-all cursor-pointer select-none active:scale-95 outline-none font-bold">
-                                                <app-a-icon name="visibility" size="14px"></app-a-icon>
-                                                Ver
-                                            </button>
-                                            <a href="/documents/condimentos.pdf" download="Condimentos_Libres_Nutrilev.pdf"
-                                               class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 group-hover/card:text-emerald-200 group-hover/card:bg-white/10 group-hover/card:hover:bg-white/20 group-hover/card:border-white/10 py-3 transition-all cursor-pointer select-none active:scale-95">
-                                                <app-a-icon name="download" size="14px"></app-a-icon>
-                                                Descargar
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Tarjeta 4: Políticas de Citas y Paquetes -->
-                                <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-cyan-100 dark:border-cyan-950/20 hover:border-transparent hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-600">
-                                    <!-- Ambient light glow -->
-                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-all duration-500 group-hover/card:scale-105 opacity-0 group-hover/card:opacity-100 z-0"></div>
-                                    <!-- Standalone icon badge -->
-                                    <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-cyan-50 dark:bg-cyan-950/30 group-hover/card:bg-white/15 flex items-center justify-center pointer-events-none z-10 transition-all duration-300">
-                                        <app-a-icon name="policy" size="16px" class="text-cyan-600 dark:text-cyan-400 group-hover/card:text-white opacity-90 transition-colors duration-300"></app-a-icon>
                                     </div>
 
-                                    <div class="flex flex-col h-full justify-between gap-6 relative z-10">
-                                        <div class="space-y-4">
-                                            <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/30 group-hover/card:bg-white/15 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition-all duration-300">
-                                                <app-a-icon name="policy" size="24px"></app-a-icon>
+                                    <!-- Milestones (Estrellas Nutrilev) -->
+                                    <div class="card-mobile p-5 space-y-5">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-9 h-9 rounded-xl bg-amber-500/12 text-amber-500 flex items-center justify-center shrink-0">
+                                                <app-a-icon name="military_tech" size="20px"></app-a-icon>
                                             </div>
-                                            <div class="space-y-1.5">
-                                                <h3 class="text-lg font-bold serif text-slate-800 dark:text-slate-100 group-hover/card:text-white transition-colors duration-300">Políticas de Citas</h3>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400 group-hover/card:text-white/85 leading-relaxed transition-colors duration-300">
-                                                    Consulta las condiciones de tu paquete semanal o quincenal: confirmación 24 h antes, cancelaciones y cambio a modalidad virtual.
-                                                </p>
+                                            <div>
+                                                <h3 class="text-base font-bold text-nutri-text leading-tight">Estrellas Nutrilev</h3>
+                                                <p class="text-xs text-nutri-muted">Reconocimientos de tu disciplina</p>
                                             </div>
                                         </div>
-                                        <div class="flex gap-3">
-                                            <button type="button"
-                                                    (click)="openPoliciesModal()"
-                                                    class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-cyan-700 bg-cyan-50 dark:bg-cyan-950/20 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-900/30 group-hover/card:bg-white group-hover/card:text-cyan-700 group-hover/card:border-transparent group-hover/card:shadow-md py-3 transition-all cursor-pointer select-none active:scale-95 outline-none">
-                                                <app-a-icon name="visibility" size="14px"></app-a-icon>
-                                                Ver Políticas
-                                            </button>
+
+                                        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 w-full">
+                                            @for (ms of milestones(); track ms.id) {
+                                                <app-m-milestone-badge
+                                                    [id]="ms.id"
+                                                    [title]="ms.title"
+                                                    [description]="ms.description"
+                                                    [unlocked]="ms.unlocked"
+                                                    (click)="openMilestoneModal(ms)">
+                                                </app-m-milestone-badge>
+                                            }
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    }
+                            }
 
-                    <!-- Pestaña 3: Análisis Físico -->
-                    @if (activeTab() === 'progress' && progressSubTab() === 'analysis') {
-                        <div [@tabAnimation] class="space-y-8">
-                            <!-- Composición Física Analítica (Silueta Corporal 3D) -->
-                            @if (latestProgress()) {
-                                @defer (on idle) {
-                                    <app-progress-analytic-card 
-                                        [progress]="latestProgress()!" 
+                            <!-- Sub-Tab 3.2: 3D Analysis & Trend Chart -->
+                            @if (progressSubTab() === 'analysis') {
+                                <div [@tabAnimation] class="space-y-6">
+                                    @if (latestProgress()) {
+                                        @defer (on idle) {
+                                            <app-progress-analytic-card
+                                                [progress]="latestProgress()!"
+                                                [patient]="patient()">
+                                            </app-progress-analytic-card>
+                                        } @placeholder {
+                                            <div class="h-80 rounded-3xl shimmer-skeleton flex items-center justify-center">
+                                                <p class="text-xs text-nutri-muted font-medium">Cargando análisis corporal...</p>
+                                            </div>
+                                        }
+                                    }
+
+                                    <app-progress-chart-svg
+                                        [progress]="progress()"
                                         [patient]="patient()">
-                                    </app-progress-analytic-card>
-                                } @placeholder {
-                                    <div class="h-96 animate-pulse bg-slate-100 dark:bg-white/5 rounded-3xl border border-nutri-rose/10 flex items-center justify-center">
-                                        <p class="text-xs text-nutri-text/40 dark:text-slate-500 font-medium">Cargando análisis tridimensional...</p>
-                                    </div>
-                                }
+                                    </app-progress-chart-svg>
+                                </div>
                             }
 
-                            <div class="mt-8 sm:mt-12">
-                                <app-progress-chart-svg
-                                    [progress]="progress()"
-                                    [patient]="patient()">
-                                </app-progress-chart-svg>
-                            </div>
+                            <!-- Sub-Tab 3.3: History & Glucose -->
+                            @if (progressSubTab() === 'history') {
+                                <div [@tabAnimation] class="space-y-5">
+                                    <div class="flex items-center gap-2">
+                                        <button type="button"
+                                                (click)="historySubTab.set('history')"
+                                                class="touch-target flex-1 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border cursor-pointer"
+                                                [ngClass]="historySubTab() === 'history'
+                                                    ? 'bg-nutri-rose/10 text-nutri-rose border-nutri-rose/30'
+                                                    : 'bg-nutri-surface text-nutri-muted border-nutri-border/[0.08]'">
+                                            <app-a-icon name="straighten" size="16px"></app-a-icon>
+                                            <span>Mediciones</span>
+                                        </button>
+
+                                        <button type="button"
+                                                (click)="historySubTab.set('glucose')"
+                                                class="touch-target flex-1 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border cursor-pointer"
+                                                [ngClass]="historySubTab() === 'glucose'
+                                                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                                                    : 'bg-nutri-surface text-nutri-muted border-nutri-border/[0.08]'">
+                                            <span>🩸</span>
+                                            <span>Glucosa</span>
+                                        </button>
+                                    </div>
+
+                                    @if (historySubTab() === 'history') {
+                                        <div [@tabAnimation]>
+                                            <app-progress-history [history]="progress()" [patient]="patient()"></app-progress-history>
+                                        </div>
+                                    }
+
+                                    @if (historySubTab() === 'glucose') {
+                                        <div [@tabAnimation]>
+                                            <app-glucose-tracker [patientEmail]="patient()?.email || ''" [patientId]="patient()?.id || null"></app-glucose-tracker>
+                                        </div>
+                                    }
+                                </div>
+                            }
                         </div>
                     }
 
-                    <!-- Pestaña 4: Historial Clínico & Registros -->
-                    @if (activeTab() === 'progress' && progressSubTab() === 'history') {
-                        <div [@tabAnimation] class="space-y-6">
-                            
-                            <!-- Sub-Nav Segmented Controls for Registros -->
-                            <div class="flex items-center justify-center sm:justify-start">
-                                <div class="p-1 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-1 shadow-2xs">
-                                    <button (click)="historySubTab.set('history')"
-                                            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer outline-none"
-                                            [ngClass]="historySubTab() === 'history' 
-                                                       ? 'bg-white dark:bg-[#1a1a1a] text-nutri-rose dark:text-rose-400 shadow-sm border border-slate-200/50 dark:border-white/10' 
-                                                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'">
-                                        <app-a-icon name="history" size="16px"></app-a-icon>
-                                        <span>Mediciones Físicas</span>
-                                    </button>
+                    <!-- =========================================================
+                         TAB 4: GUÍAS (Clean Mobile Cards — Zero Sticky Hover)
+                         ========================================================= -->
+                    @if (activeTab() === 'guides') {
+                        <div [@tabAnimation] class="space-y-5">
+                            <!-- Section Header -->
+                            <section class="pt-1 space-y-1">
+                                <h1 class="text-2xl font-extrabold text-nutri-text tracking-tight">Guías de apoyo</h1>
+                                <p class="text-xs text-nutri-muted leading-relaxed">
+                                    Equivalentes SMAE, marcas recomendadas, condimentos libres y políticas de tus citas.
+                                </p>
+                            </section>
 
-                                    <button (click)="historySubTab.set('glucose')"
-                                            class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer outline-none"
-                                            [ngClass]="historySubTab() === 'glucose' 
-                                                       ? 'bg-white dark:bg-[#1a1a1a] text-rose-500 dark:text-rose-400 shadow-sm border border-slate-200/50 dark:border-white/10' 
-                                                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'">
-                                        <span class="text-sm">🩸</span>
-                                        <span>Glucosa en Sangre</span>
+                            <div class="space-y-3.5">
+                                <!-- Guide 1: SMAE Equivalents -->
+                                <article class="card-mobile p-5 space-y-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                            <app-a-icon name="menu_book" size="24px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h2 class="text-base font-bold text-nutri-text">Lista de Equivalentes</h2>
+                                            <p class="text-xs text-nutri-muted leading-relaxed mt-1">
+                                                Intercambia alimentos de forma segura respetando las porciones oficiales del SMAE.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <button type="button"
+                                                (click)="showEquivalentsModal.set(true)"
+                                                class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-rose text-white active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="search" size="16px"></app-a-icon>
+                                            <span>Explorar</span>
+                                        </button>
+                                        <a href="/documents/lista-equivalentes.pdf" download="Lista_Equivalentes_Nutrilev.pdf"
+                                           class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-surface-elevated text-nutri-text border border-nutri-border/[0.08] active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="download" size="16px"></app-a-icon>
+                                            <span>PDF</span>
+                                        </a>
+                                    </div>
+                                </article>
+
+                                <!-- Guide 2: Recommended Brands -->
+                                <article class="card-mobile p-5 space-y-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                            <app-a-icon name="local_mall" size="24px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h2 class="text-base font-bold text-nutri-text">Marcas Recomendadas</h2>
+                                            <p class="text-xs text-nutri-muted leading-relaxed mt-1">
+                                                Catálogo visual de productos aprobados en consultorio y opciones saludables del súper.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <a href="/documents/guia-marcas-recomendadas.pdf" target="_blank"
+                                           class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="visibility" size="16px"></app-a-icon>
+                                            <span>Ver guía</span>
+                                        </a>
+                                        <a href="/documents/guia-marcas-recomendadas.pdf" download="Guia_Marcas_Recomendadas.pdf"
+                                           class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-surface-elevated text-nutri-text border border-nutri-border/[0.08] active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="download" size="16px"></app-a-icon>
+                                            <span>PDF</span>
+                                        </a>
+                                    </div>
+                                </article>
+
+                                <!-- Guide 3: Free Condiments -->
+                                <article class="card-mobile p-5 space-y-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                            <app-a-icon name="dining" size="24px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h2 class="text-base font-bold text-nutri-text">Condimentos Libres</h2>
+                                            <p class="text-xs text-nutri-muted leading-relaxed mt-1">
+                                                Especias y condimentos sin calorías para realzar el sabor de tus comidas diarias.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <button type="button"
+                                                (click)="showCondimentsModal.set(true)"
+                                                class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="visibility" size="16px"></app-a-icon>
+                                            <span>Explorar</span>
+                                        </button>
+                                        <a href="/documents/condimentos.pdf" download="Condimentos_Libres_Nutrilev.pdf"
+                                           class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-surface-elevated text-nutri-text border border-nutri-border/[0.08] active:scale-[0.98] transition-transform cursor-pointer">
+                                            <app-a-icon name="download" size="16px"></app-a-icon>
+                                            <span>PDF</span>
+                                        </a>
+                                    </div>
+                                </article>
+
+                                <!-- Guide 4: Appointment Policies -->
+                                <article class="card-mobile p-5 space-y-4">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                                            <app-a-icon name="policy" size="24px"></app-a-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h2 class="text-base font-bold text-nutri-text">Políticas de Citas</h2>
+                                            <p class="text-xs text-nutri-muted leading-relaxed mt-1">
+                                                Condiciones de confirmación 24 h antes, cancelaciones y cambio a modalidad virtual.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button type="button"
+                                            (click)="openPoliciesModal()"
+                                            class="touch-target w-full flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25 active:scale-[0.98] transition-transform cursor-pointer">
+                                        <app-a-icon name="visibility" size="16px"></app-a-icon>
+                                        <span>Ver políticas</span>
                                     </button>
-                                </div>
+                                </article>
                             </div>
-
-                            <!-- Sub-Sección 1: Historial de Mediciones Físicas -->
-                            @if (historySubTab() === 'history') {
-                                <div [@tabAnimation]>
-                                    <app-progress-history [history]="progress()" [patient]="patient()"></app-progress-history>
-                                </div>
-                            }
-
-                            <!-- Sub-Sección 2: Control de Glucosa -->
-                            @if (historySubTab() === 'glucose') {
-                                <div [@tabAnimation]>
-                                    <app-glucose-tracker [patientEmail]="patient()?.email || ''" [patientId]="patient()?.id || null"></app-glucose-tracker>
-                                </div>
-                            }
                         </div>
                     }
                 }
@@ -1096,30 +1126,21 @@
                 </div>
             </div>
         </app-m-bottom-sheet>
-
-        <!-- Botón de Acción Flotante (FAB) de Hábitos -->
-        <app-habits-tracker
-            [dailyHabits]="dailyHabits()"
-            [habitsPercentage]="habitsPercentage()"
-            (toggle)="toggleHabit($event)">
-        </app-habits-tracker>
     </div>
 } @else if (loading()) {
-    <div class="min-h-screen bg-nutri-bg dark:bg-[#080808] flex flex-col items-center justify-center gap-4 text-nutri-rose transition-colors">
+    <div class="min-h-screen bg-nutri-bg flex flex-col items-center justify-center gap-4 text-nutri-rose transition-colors">
         <div class="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-[10px] font-black uppercase tracking-widest">Sincronizando portal...</p>
+        <p class="text-xs font-bold tracking-wider uppercase">Sincronizando portal...</p>
     </div>
 } @else {
-    <!-- Estado de Error de Expediente No Localizado -->
-    <div class="min-h-screen bg-nutri-bg dark:bg-[#080808] flex flex-col items-center justify-center p-10 text-center space-y-6 transition-colors">
-        <app-a-icon name="person_off" customClass="text-5xl text-nutri-rose/20 dark:text-white/10"></app-a-icon>
+    <!-- Patient Not Found Fallback -->
+    <div class="min-h-screen bg-nutri-bg flex flex-col items-center justify-center p-8 text-center space-y-5 transition-colors">
+        <app-a-icon name="person_off" customClass="text-5xl text-nutri-rose/30"></app-a-icon>
         <div class="space-y-2">
-            <h2 class="text-2xl font-bold serif dark:text-white">Expediente no encontrado</h2>
-            <p class="text-xs font-bold text-nutri-text/60 dark:text-slate-500 uppercase tracking-widest max-w-xs mx-auto">No hemos podido localizar un expediente asociado a tu correo electrónico.</p>
+            <h2 class="text-2xl font-bold text-nutri-text">Expediente no encontrado</h2>
+            <p class="text-xs text-nutri-muted max-w-xs mx-auto leading-relaxed">No hemos podido localizar un expediente asociado a tu correo electrónico.</p>
         </div>
-        <app-a-button (onClick)="logout()" label="Regresar al Login" variant="primary" size="lg"
-                    customClass="!px-8 !py-3 !rounded-2xl !font-bold !text-[10px] !uppercase !tracking-widest !shadow-xl !shadow-nutri-rose/20 dark:!shadow-rose-900/10">
-        </app-a-button>
+        <app-a-button (onClick)="logout()" label="Regresar al Login" variant="primary" size="lg"></app-a-button>
     </div>
 }
 
@@ -1152,18 +1173,17 @@
     (acknowledge)="acknowledgePolicies()">
 </app-appointment-policies-modal>
 
-<!-- Modal de Confirmación de Cancelación de Cita (Custom Premium) -->
+<!-- Cancel Appointment Confirmation Modal -->
 @if (showCancelConfirmModal()) {
     <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-[#151515] w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-fade-up border border-nutri-rose/10 dark:border-white/5">
-            <!-- Header/Icon -->
+        <div class="bg-nutri-surface w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden flex flex-col animate-fade-up border border-nutri-border/[0.08]">
             <div class="p-6 pb-4 flex flex-col items-center text-center space-y-4">
-                <div class="w-16 h-16 rounded-full bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center shadow-inner mt-2">
+                <div class="w-16 h-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mt-2">
                     <app-a-icon name="warning" size="large"></app-a-icon>
                 </div>
                 <div class="space-y-2">
-                    <h3 class="text-xl font-bold serif text-nutri-text dark:text-white leading-tight">¿Cancelar tu consulta?</h3>
-                    <p class="text-xs text-nutri-text/60 dark:text-slate-400 max-w-sm px-2 leading-relaxed">
+                    <h3 class="text-xl font-bold text-nutri-text leading-tight">¿Cancelar tu consulta?</h3>
+                    <p class="text-xs text-nutri-muted max-w-sm px-2 leading-relaxed">
                         Esta acción cambiará el estado de la cita en el sistema y notificará a tu especialista de nutrición.
                     </p>
                 </div>
@@ -1172,7 +1192,7 @@
                 <div class="w-full text-left rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.08] border border-amber-200/70 dark:border-amber-500/20 p-3.5 space-y-2.5">
                     <div class="flex items-start gap-2.5">
                         <app-a-icon name="info" size="16px" customClass="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></app-a-icon>
-                        <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                             Recuerda que las <strong class="font-bold text-slate-900 dark:text-white">cancelaciones el mismo día</strong> se contabilizan como sesión realizada. Si enfermas o viajas, puedes cambiar tu consulta a <strong class="font-bold text-emerald-700 dark:text-emerald-400">modalidad virtual</strong> para no perder tu sesión.
                         </p>
                     </div>
@@ -1180,73 +1200,56 @@
                         <a [href]="virtualAppointmentWhatsappUrl()"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 transition-colors">
-                            <app-a-icon name="videocam" size="14px"></app-a-icon>
+                           class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            <app-a-icon name="videocam" size="16px"></app-a-icon>
                             <span>Cambiar a virtual</span>
                         </a>
                         <button type="button"
                                 (click)="openPoliciesModal()"
-                                class="text-[10px] font-bold underline underline-offset-2 text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-300 cursor-pointer">
+                                class="touch-target px-2 text-xs font-bold underline underline-offset-2 text-amber-700 dark:text-amber-400 cursor-pointer">
                             Ver políticas
                         </button>
                     </div>
                 </div>
             </div>
-            
-            <!-- Actions -->
-            <div class="p-6 pt-4 border-t border-nutri-rose/10 dark:border-white/5 bg-nutri-bg/50 dark:bg-white/5 flex flex-col sm:flex-row gap-3">
-                <button (click)="showCancelConfirmModal.set(false)" 
-                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5 active:scale-[0.98] transition-all duration-200 h-11 cursor-pointer">
-                    No, mantener cita
-                </button>
-                <button (click)="confirmCancelAppointment()" 
-                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/15 hover:shadow-xl hover:shadow-rose-500/25 active:scale-[0.98] transition-all duration-200 h-11 cursor-pointer">
+
+            <div class="p-5 pt-4 border-t border-nutri-border/[0.08] bg-nutri-bg/50 flex flex-col gap-2.5">
+                <button type="button"
+                        (click)="confirmCancelAppointment()"
+                        class="touch-target w-full rounded-2xl text-sm font-bold bg-rose-600 text-white active:scale-[0.98] transition-transform cursor-pointer">
                     Sí, cancelar cita
+                </button>
+                <button type="button"
+                        (click)="showCancelConfirmModal.set(false)"
+                        class="touch-target w-full rounded-2xl text-sm font-semibold bg-nutri-surface-elevated text-nutri-text active:scale-[0.98] transition-transform cursor-pointer">
+                    No, mantener cita
                 </button>
             </div>
         </div>
     </div>
 }
 
-<!-- Modal de Celebración de Logros (Premium One-Time Overlay) -->
+<!-- Milestone Celebration Overlay -->
 @if (activeCelebration()) {
     <div class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#080808]/85 dark:bg-black/90 backdrop-blur-md animate-fade-in"
          (click)="activeCelebration.set(null)">
         <div [style.background]="activeCelebration().id === '25-percent' ? 'linear-gradient(135deg, #f97316, #d97706)' : activeCelebration().id === 'halfway' ? 'linear-gradient(135deg, #facc15, #f97316)' : 'linear-gradient(135deg, #38bdf8, #4f46e5)'"
              [style.borderColor]="activeCelebration().id === '25-percent' ? 'rgba(249, 115, 22, 0.25)' : activeCelebration().id === 'halfway' ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.25)'"
-             class="w-full max-w-md rounded-[3rem] border p-8 text-center shadow-2xl relative flex flex-col items-center space-y-6 overflow-hidden animate-scale-up pointer-events-auto"
+             class="w-full max-w-md rounded-[2.5rem] border p-7 text-center shadow-2xl relative flex flex-col items-center space-y-5 overflow-hidden animate-scale-up pointer-events-auto"
              (click)="$event.stopPropagation()">
-            
-            <!-- Botón de compartir sutil (Esquina superior derecha) -->
-            <button (click)="shareMilestone()"
-                    class="absolute right-6 top-6 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all duration-200 outline-none active:scale-95 z-20"
+
+            <button type="button"
+                    (click)="shareMilestone()"
+                    class="touch-target absolute right-5 top-5 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center active:scale-95 transition-transform z-20 cursor-pointer"
                     title="Compartir logro"
                     aria-label="Compartir logro">
-                <app-a-icon name="share" size="18px"></app-a-icon>
+                <app-a-icon name="share" size="20px"></app-a-icon>
             </button>
 
-            <!-- Ambient Glow Background -->
-            <div class="absolute -top-20 w-48 h-48 rounded-full blur-[80px] opacity-20 -z-10"
-                 [ngClass]="{
-                   'bg-orange-300': activeCelebration().id === '25-percent',
-                   'bg-yellow-300': activeCelebration().id === 'halfway',
-                   'bg-sky-300': activeCelebration().id === 'goal-reached'
-                 }"></div>
-
-            <!-- Header Badge Graphic -->
-            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center border border-white/20 shadow-2xl bg-white/20 backdrop-blur-md shadow-inner relative shrink-0">
-                <!-- Outer decorative orbit glow -->
-                <div class="absolute -inset-1 rounded-full blur-md opacity-30 animate-glow-pulse"
-                     [ngClass]="{
-                       'bg-gradient-to-tr from-orange-400 to-amber-200': activeCelebration().id === '25-percent',
-                       'bg-gradient-to-tr from-yellow-500 to-amber-300': activeCelebration().id === 'halfway',
-                       'bg-gradient-to-tr from-sky-400 to-indigo-300': activeCelebration().id === 'goal-reached'
-                     }"></div>
-                
-                <div class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+            <div class="w-28 h-28 rounded-full flex items-center justify-center border border-white/20 shadow-2xl bg-white/20 backdrop-blur-md relative shrink-0">
+                <div class="relative z-10 w-24 h-24 flex items-center justify-center">
                     @if (activeCelebration().id === '25-percent') {
-                        <!-- Bronze Star (Option B Shield) -->
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(198,130,84,0.15)]">
+                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
                             <defs>
                                 <linearGradient id="shieldGrad25Cel" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#FFFFFF" />
@@ -1261,8 +1264,7 @@
                             <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad25Cel)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
                         </svg>
                     } @else if (activeCelebration().id === 'halfway') {
-                        <!-- Gold Medal (Option B Shield) -->
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(245,158,11,0.15)]">
+                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
                             <defs>
                                 <linearGradient id="shieldGrad50Cel" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#FFFFFF" />
@@ -1277,8 +1279,7 @@
                             <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad50Cel)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
                         </svg>
                     } @else if (activeCelebration().id === 'goal-reached') {
-                        <!-- Diamond Shield (Option B Shield) -->
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(59,130,246,0.15)]">
+                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
                             <defs>
                                 <linearGradient id="shieldGrad100Cel" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#FFFFFF" />
@@ -1296,47 +1297,36 @@
                 </div>
             </div>
 
-            <!-- Content text block -->
             <div class="space-y-2">
-                <span class="text-[9px] font-black tracking-[0.35em] text-white/70 uppercase block">
-                    🏆 Logro Alcanzado
-                </span>
-                <h3 class="text-2xl font-bold serif text-white leading-tight">
-                    {{ activeCelebration().title }}
-                </h3>
-                <p class="text-[11px] text-white/90 max-w-xs mx-auto leading-relaxed">
-                    {{ getCelebrationMessage(activeCelebration().id) }}
-                </p>
+                <span class="text-xs font-bold tracking-widest text-white/85 uppercase block">🏆 Logro Alcanzado</span>
+                <h3 class="text-2xl font-bold text-white leading-tight">{{ activeCelebration().title }}</h3>
+                <p class="text-xs text-white/90 max-w-xs mx-auto leading-relaxed">{{ getCelebrationMessage(activeCelebration().id) }}</p>
             </div>
 
-            <!-- Close and continue button -->
-            <div class="w-full pt-2">
-                <button (click)="activeCelebration.set(null)" 
-                        class="w-full py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-white hover:bg-white/90 text-slate-800 shadow-lg shadow-black/10 active:scale-[0.98] transition-all duration-200 outline-none">
-                    Cerrar y continuar
-                </button>
-            </div>
+            <button type="button"
+                    (click)="activeCelebration.set(null)"
+                    class="touch-target w-full py-3.5 rounded-2xl text-sm font-bold bg-white text-slate-800 shadow-lg active:scale-[0.98] transition-transform cursor-pointer">
+                Cerrar y continuar
+            </button>
 
-            <!-- Brand Logo Watermark -->
-            <div class="pt-4 border-t border-white/10 w-full flex items-center justify-center">
-                <div class="px-8 py-3 rounded-full bg-white shadow-md border border-slate-100 flex items-center justify-center">
-                    <img src="images/logo.png" alt="Nutrilev Logo" class="h-12 w-auto object-contain" />
+            <div class="pt-3 border-t border-white/15 w-full flex items-center justify-center">
+                <div class="px-6 py-2 rounded-full bg-white shadow-md flex items-center justify-center">
+                    <img src="images/logo.png" alt="Nutrilev Logo" class="h-9 w-auto object-contain" />
                 </div>
             </div>
         </div>
     </div>
 }
 
-<!-- Pantalla de Bloqueo de Rotación Horizontal en Móviles -->
+<!-- Portrait Orientation Lock Overlay -->
 <div class="orientation-lock-overlay">
     <div class="lock-content flex flex-col items-center justify-center p-6 space-y-4">
-        <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-500 flex items-center justify-center animate-phone-rotate">
+        <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center animate-phone-rotate">
             <app-a-icon name="screen_rotation" size="large"></app-a-icon>
         </div>
-        <h3 class="text-xl font-bold serif text-nutri-text dark:text-white leading-tight">Gira tu dispositivo</h3>
-        <p class="text-xs text-nutri-text/60 dark:text-slate-400 max-w-xs leading-relaxed">
+        <h3 class="text-xl font-bold text-nutri-text leading-tight">Gira tu dispositivo</h3>
+        <p class="text-xs text-nutri-muted max-w-xs leading-relaxed">
             Esta aplicación está optimizada para usarse en modo vertical (retrato). Por favor, rota tu pantalla.
         </p>
     </div>
 </div>
-

@@ -24,7 +24,6 @@ import confetti from 'canvas-confetti';
 
 import { AppointmentCardComponent } from './components/appointment-card/appointment-card';
 import { ProgressChartSvgComponent } from './components/progress-chart-svg/progress-chart-svg';
-import { HabitsTrackerComponent } from './components/habits-tracker/habits-tracker';
 import { ShoppingListModalComponent } from './components/shopping-list-modal/shopping-list-modal';
 import { PortalPlanOrganism } from '../../shared/components/organisms/portal-plan/portal-plan';
 import { EquivalentsModalComponent } from './components/equivalents-modal/equivalents-modal';
@@ -50,7 +49,6 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     ProgressHistoryComponent,
     AppointmentCardComponent,
     ProgressChartSvgComponent,
-    HabitsTrackerComponent,
     ShoppingListModalComponent,
     PortalPlanOrganism,
     EquivalentsModalComponent,
@@ -73,8 +71,6 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
   ]
 })
 export class PortalPage implements OnInit, OnDestroy {
-  @ViewChild(HabitsTrackerComponent) habitsTracker?: HabitsTrackerComponent;
-  
   public state = inject(PortalStateService);
   
   patient = this.state.patient;
