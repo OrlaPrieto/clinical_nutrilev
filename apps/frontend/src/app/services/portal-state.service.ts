@@ -33,6 +33,8 @@ export class PortalStateService {
   showCancelConfirmModal = signal<boolean>(false);
   showEquivalentsModal = signal<boolean>(false);
   showCondimentsModal = signal<boolean>(false);
+  showPoliciesModal = signal<boolean>(false);
+  private policiesAckTick = signal<number>(0);
   activeCelebration = signal<any | null>(null);
   activeTab = signal<'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose'>('plan');
   
@@ -65,6 +67,34 @@ export class PortalStateService {
   shoppingListInterval: any = null;
 
   hasShoppingError = computed(() => this.shoppingList().some(cat => cat.category.includes('ERROR')));
+
+  /**
+   * Computes a storage key tied to the patient's email, modality, and package size
+   * so the subtle unread dot reappears only when their package modality changes.
+   */
+  private policiesAckKey = computed<string | null>(() => {
+    const p = this.patient();
+    if (!p?.email) return null;
+    const days = p.plan_duration_days != null ? Number(p.plan_duration_days) : null;
+    const modality = (days === 14 || days === 15) ? 'biweekly' : 'weekly';
+    const total = Number(p.plan_citas || 0);
+    return `nutri_policies_ack_${p.email.toLowerCase()}_${modality}_${total}`;
+  });
+
+  hasUnreadPolicies = computed<boolean>(() => {
+    this.policiesAckTick();
+    const key = this.policiesAckKey();
+    if (!key) return false;
+    return !this.storageService.getItem<boolean>(key);
+  });
+
+  acknowledgePolicies() {
+    const key = this.policiesAckKey();
+    if (key) {
+      this.storageService.setItem(key, true);
+      this.policiesAckTick.update(v => v + 1);
+    }
+  }
 
   getActiveMenu = computed(() => {
     const p = this.patient();

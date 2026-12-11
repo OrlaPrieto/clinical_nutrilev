@@ -681,8 +681,10 @@
                                 [loadingAppointmentAction]="loadingAppointmentAction()"
                                 [appointmentDateStr]="appointmentDateStr()"
                                 [rescheduleWhatsappUrl]="rescheduleWhatsappUrl()"
+                                [hasUnreadPolicies]="hasUnreadPolicies()"
                                 (confirm)="confirmAppointment()"
-                                (cancel)="cancelAppointment()">
+                                (cancel)="cancelAppointment()"
+                                (openPolicies)="openPoliciesModal()">
                             </app-appointment-card>
 
                             @if (isMenuValid()) {
@@ -1014,7 +1016,7 @@
                             </div>
 
                             <!-- Grid de Documentos -->
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <!-- Tarjeta 1: Guía de Equivalentes -->
                                 <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-rose-100 dark:border-rose-950/20 hover:border-transparent hover:bg-rose-500 hover:text-white dark:hover:bg-rose-500">
                                     <!-- Ambient light glow (Samsung Health Style blurred) -->
@@ -1118,6 +1120,38 @@
                                                 <app-a-icon name="download" size="14px"></app-a-icon>
                                                 Descargar
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tarjeta 4: Políticas de Citas y Paquetes -->
+                                <div class="group/card relative overflow-hidden rounded-[2.5rem] bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 p-6 shadow-xl shadow-slate-200/5 dark:shadow-none transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl border border-cyan-100 dark:border-cyan-950/20 hover:border-transparent hover:bg-cyan-600 hover:text-white dark:hover:bg-cyan-600">
+                                    <!-- Ambient light glow -->
+                                    <div class="absolute -right-4 -top-4 w-28 h-28 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-xl pointer-events-none transition-all duration-500 group-hover/card:scale-105 opacity-0 group-hover/card:opacity-100 z-0"></div>
+                                    <!-- Standalone icon badge -->
+                                    <div class="absolute right-4 top-4 w-8 h-8 rounded-full bg-cyan-50 dark:bg-cyan-950/30 group-hover/card:bg-white/15 flex items-center justify-center pointer-events-none z-10 transition-all duration-300">
+                                        <app-a-icon name="policy" size="16px" class="text-cyan-600 dark:text-cyan-400 group-hover/card:text-white opacity-90 transition-colors duration-300"></app-a-icon>
+                                    </div>
+
+                                    <div class="flex flex-col h-full justify-between gap-6 relative z-10">
+                                        <div class="space-y-4">
+                                            <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/30 group-hover/card:bg-white/15 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition-all duration-300">
+                                                <app-a-icon name="policy" size="24px"></app-a-icon>
+                                            </div>
+                                            <div class="space-y-1.5">
+                                                <h3 class="text-lg font-bold serif text-slate-800 dark:text-slate-100 group-hover/card:text-white transition-colors duration-300">Políticas de Citas</h3>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400 group-hover/card:text-white/85 leading-relaxed transition-colors duration-300">
+                                                    Consulta las condiciones de tu paquete semanal o quincenal: confirmación 24 h antes, cancelaciones y cambio a modalidad virtual.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-3">
+                                            <button type="button"
+                                                    (click)="openPoliciesModal()"
+                                                    class="flex-1 flex items-center justify-center gap-2 rounded-xl text-[10px] font-black uppercase tracking-wider text-cyan-700 bg-cyan-50 dark:bg-cyan-950/20 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-900/30 group-hover/card:bg-white group-hover/card:text-cyan-700 group-hover/card:border-transparent group-hover/card:shadow-md py-3 transition-all cursor-pointer select-none active:scale-95 outline-none">
+                                                <app-a-icon name="visibility" size="14px"></app-a-icon>
+                                                Ver Políticas
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -1309,13 +1343,20 @@
     (close)="showCondimentsModal.set(false)">
 </app-free-condiments-modal>
 
+<app-appointment-policies-modal
+    [showModal]="showPoliciesModal()"
+    [patient]="patient()"
+    (close)="showPoliciesModal.set(false)"
+    (acknowledge)="acknowledgePolicies()">
+</app-appointment-policies-modal>
+
 <!-- Modal de Confirmación de Cancelación de Cita (Custom Premium) -->
 @if (showCancelConfirmModal()) {
     <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-[#151515] w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-fade-up border border-nutri-rose/10 dark:border-white/5">
             <!-- Header/Icon -->
-            <div class="p-6 pb-2 flex flex-col items-center text-center space-y-4">
-                <div class="w-16 h-16 rounded-full bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center shadow-inner mt-4">
+            <div class="p-6 pb-4 flex flex-col items-center text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center shadow-inner mt-2">
                     <app-a-icon name="warning" size="large"></app-a-icon>
                 </div>
                 <div class="space-y-2">
@@ -1324,16 +1365,40 @@
                         Esta acción cambiará el estado de la cita en el sistema y notificará a tu especialista de nutrición.
                     </p>
                 </div>
+
+                <!-- Contextual Policy Reminder -->
+                <div class="w-full text-left rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.08] border border-amber-200/70 dark:border-amber-500/20 p-3.5 space-y-2.5">
+                    <div class="flex items-start gap-2.5">
+                        <app-a-icon name="info" size="16px" customClass="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></app-a-icon>
+                        <p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                            Recuerda que las <strong class="font-bold text-slate-900 dark:text-white">cancelaciones el mismo día</strong> se contabilizan como sesión realizada. Si enfermas o viajas, puedes cambiar tu consulta a <strong class="font-bold text-emerald-700 dark:text-emerald-400">modalidad virtual</strong> para no perder tu sesión.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <a [href]="virtualAppointmentWhatsappUrl()"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 transition-colors">
+                            <app-a-icon name="videocam" size="14px"></app-a-icon>
+                            <span>Cambiar a virtual</span>
+                        </a>
+                        <button type="button"
+                                (click)="openPoliciesModal()"
+                                class="text-[10px] font-bold underline underline-offset-2 text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-300 cursor-pointer">
+                            Ver políticas
+                        </button>
+                    </div>
+                </div>
             </div>
             
             <!-- Actions -->
             <div class="p-6 pt-4 border-t border-nutri-rose/10 dark:border-white/5 bg-nutri-bg/50 dark:bg-white/5 flex flex-col sm:flex-row gap-3">
                 <button (click)="showCancelConfirmModal.set(false)" 
-                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5 active:scale-[0.98] transition-all duration-200 h-11">
+                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5 active:scale-[0.98] transition-all duration-200 h-11 cursor-pointer">
                     No, mantener cita
                 </button>
                 <button (click)="confirmCancelAppointment()" 
-                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/15 hover:shadow-xl hover:shadow-rose-500/25 active:scale-[0.98] transition-all duration-200 h-11">
+                        class="flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/15 hover:shadow-xl hover:shadow-rose-500/25 active:scale-[0.98] transition-all duration-200 h-11 cursor-pointer">
                     Sí, cancelar cita
                 </button>
             </div>

@@ -70,9 +70,11 @@ export class AppointmentCardComponent {
   loadingAppointmentAction = input<boolean>(false);
   appointmentDateStr = input<string>('');
   rescheduleWhatsappUrl = input<string>('');
+  hasUnreadPolicies = input<boolean>(false);
 
   confirm = output<void>();
   cancel = output<void>();
+  openPolicies = output<void>();
 
   showDetailsModal = signal<boolean>(false);
   showDetailedTimeline = signal<boolean>(false);
@@ -99,6 +101,16 @@ export class AppointmentCardComponent {
     const raw = this.patient()?.plan_duration_days;
     const val = raw != null ? Number(raw) : environment.menuDurationDays;
     return (val > 0 && val < 9999) ? val : 7;
+  });
+
+  packageModality = computed<'weekly' | 'biweekly' | null>(() => {
+    const p = this.patient();
+    if (!p) return null;
+    const days = p.plan_duration_days != null ? Number(p.plan_duration_days) : null;
+    if (days === 14 || days === 15) return 'biweekly';
+    if (days != null && days > 0 && days <= 7) return 'weekly';
+    if (this.totalPlanCitas() > 0 && days == null) return 'weekly';
+    return null;
   });
 
   sessionsTimeline = computed<PackageSessionItem[]>(() => {
@@ -297,6 +309,11 @@ export class AppointmentCardComponent {
 
   cancelAppointment() {
     this.cancel.emit();
+  }
+
+  triggerOpenPolicies() {
+    this.showDetailsModal.set(false);
+    this.openPolicies.emit();
   }
 
   toNumber(val: any): number {

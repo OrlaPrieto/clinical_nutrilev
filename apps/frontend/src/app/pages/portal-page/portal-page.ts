@@ -32,6 +32,7 @@ import { FreeCondimentsModalComponent } from './components/free-condiments-modal
 import { PushNotificationBannerComponent } from '../../shared/components/molecules/push-notification-banner/push-notification-banner';
 import { PortalStateService } from '../../services/portal-state.service';
 import { GlucoseTrackerComponent } from './components/glucose-tracker/glucose-tracker';
+import { AppointmentPoliciesModalComponent } from './components/appointment-policies-modal/appointment-policies-modal';
 
 @Component({
   selector: 'app-portal-page',
@@ -54,7 +55,8 @@ import { GlucoseTrackerComponent } from './components/glucose-tracker/glucose-tr
     EquivalentsModalComponent,
     FreeCondimentsModalComponent,
     PushNotificationBannerComponent,
-    GlucoseTrackerComponent
+    GlucoseTrackerComponent,
+    AppointmentPoliciesModalComponent
   ],
   templateUrl: './portal-page.html',
   styleUrl: './portal-page.css',
@@ -82,6 +84,8 @@ export class PortalPage implements OnInit, OnDestroy {
   showCancelConfirmModal = this.state.showCancelConfirmModal;
   showEquivalentsModal = this.state.showEquivalentsModal;
   showCondimentsModal = this.state.showCondimentsModal;
+  showPoliciesModal = this.state.showPoliciesModal;
+  hasUnreadPolicies = this.state.hasUnreadPolicies;
   activeCelebration = this.state.activeCelebration;
   activeTab = this.state.activeTab;
   
@@ -152,6 +156,7 @@ export class PortalPage implements OnInit, OnDestroy {
       this.isHistoryPushed = false;
       this.showEquivalentsModal.set(false);
       this.showCondimentsModal.set(false);
+      this.showPoliciesModal.set(false);
       this.showShoppingModal.set(false);
       this.showCancelConfirmModal.set(false);
       this.activeCelebration.set(null);
@@ -172,6 +177,7 @@ export class PortalPage implements OnInit, OnDestroy {
   isAnyModalOpen(): boolean {
     return this.showEquivalentsModal() || 
            this.showCondimentsModal() || 
+           this.showPoliciesModal() ||
            this.showShoppingModal() || 
            this.showCancelConfirmModal();
   }
@@ -453,6 +459,25 @@ export class PortalPage implements OnInit, OnDestroy {
     return `https://wa.me/526143958598?text=${message}`;
   });
 
+  virtualAppointmentWhatsappUrl = computed(() => {
+    const apt = this.nextAppointment();
+    const dateStr = apt?.start
+      ? new Date(apt.start).toLocaleDateString('es-MX', {
+          day: '2-digit',
+          month: 'long',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'America/Chihuahua'
+        })
+      : '';
+    const message = encodeURIComponent(
+      dateStr
+        ? `Hola, no podré asistir presencialmente a mi cita del ${dateStr} y me gustaría cambiarla a modalidad virtual para no perder mi sesión.`
+        : `Hola, me gustaría cambiar mi próxima cita presencial a modalidad virtual para no perder mi sesión.`
+    );
+    return `https://wa.me/526143958598?text=${message}`;
+  });
+
   appointmentDateStr = computed(() => {
     const apt = this.nextAppointment();
     if (!apt || !apt.start) return '';
@@ -607,6 +632,15 @@ export class PortalPage implements OnInit, OnDestroy {
 
   async confirmCancelAppointment() {
     await this.state.confirmCancelAppointment();
+  }
+
+  openPoliciesModal() {
+    this.showCancelConfirmModal.set(false);
+    this.showPoliciesModal.set(true);
+  }
+
+  acknowledgePolicies() {
+    this.state.acknowledgePolicies();
   }
 
   logout() {

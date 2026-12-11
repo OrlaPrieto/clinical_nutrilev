@@ -25,6 +25,20 @@
                         <h3 class="text-sm sm:text-base font-extrabold text-nutri-text dark:text-white leading-tight font-sans">
                             {{ appointmentDateStr() }}
                         </h3>
+                        @if (totalPlanCitas() === 0) {
+                            <button type="button"
+                                    (click)="triggerOpenPolicies()"
+                                    class="inline-flex items-center gap-1.5 pt-1 text-[10px] font-bold text-indigo-600/80 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer">
+                                <app-a-icon name="policy" size="12px"></app-a-icon>
+                                <span>Políticas de citas</span>
+                                @if (hasUnreadPolicies()) {
+                                    <span class="relative flex h-1.5 w-1.5">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-500"></span>
+                                    </span>
+                                }
+                            </button>
+                        }
                     </div>
                 </div>
 
@@ -121,16 +135,29 @@
                     </div>
                 </div>
 
-                <div class="flex gap-2">
-                    <a [href]="rescheduleWhatsappUrl()" target="_blank" rel="noopener"
-                       class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 transition-colors">
-                        <app-a-icon name="chat" size="14px"></app-a-icon>
-                        Reagendar por WhatsApp
-                    </a>
-                    <button (click)="showDetailsModal.set(false)"
-                            class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-nutri-rose text-white hover:bg-nutri-rose/90 shadow-md shadow-nutri-rose/20 transition-all">
-                        Cerrar
+                <div class="flex flex-col gap-2">
+                    <button type="button"
+                            (click)="triggerOpenPolicies()"
+                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11px] font-bold bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.07] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/5 transition-colors cursor-pointer">
+                        <span class="flex items-center gap-2">
+                            <app-a-icon name="policy" size="15px"
+                                        [customClass]="packageModality() === 'biweekly' ? 'text-cyan-500' : 'text-nutri-rose'"></app-a-icon>
+                            <span>Consultar políticas de citas y modalidad virtual</span>
+                        </span>
+                        <app-a-icon name="chevron_right" size="15px" customClass="text-slate-400"></app-a-icon>
                     </button>
+
+                    <div class="flex gap-2">
+                        <a [href]="rescheduleWhatsappUrl()" target="_blank" rel="noopener"
+                           class="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 transition-colors">
+                            <app-a-icon name="chat" size="14px"></app-a-icon>
+                            Reagendar por WhatsApp
+                        </a>
+                        <button (click)="showDetailsModal.set(false)"
+                                class="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-nutri-rose text-white hover:bg-nutri-rose/90 shadow-md shadow-nutri-rose/20 transition-all">
+                            Cerrar
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -147,10 +174,20 @@
                         <app-a-icon name="payments" size="20px"></app-a-icon>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <span class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white">
                                 Paquete de Citas
                             </span>
+                            <!-- Badge de Modalidad (Semanal Rosa / Quincenal Azul) -->
+                            @if (packageModality() === 'biweekly') {
+                                <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300 border border-cyan-200/70 dark:border-cyan-500/25">
+                                    Cada 15 días
+                                </span>
+                            } @else if (packageModality() === 'weekly') {
+                                <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-pink-50 text-nutri-rose dark:bg-pink-500/15 dark:text-pink-300 border border-pink-200/70 dark:border-pink-500/25">
+                                    Semanal
+                                </span>
+                            }
                             <!-- Badge de Status: En Curso o Finalizado -->
                             <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider"
                                   [ngClass]="isPackageCompleted()
@@ -317,6 +354,38 @@
                     </div>
                 </div>
             }
+            <!-- Pie sutil: Acceso directo a Políticas del Paquete -->
+            <div class="pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                          [ngClass]="packageModality() === 'biweekly'
+                              ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
+                              : 'bg-nutri-rose/10 text-nutri-rose dark:text-rose-400'">
+                        <app-a-icon name="policy" size="14px"></app-a-icon>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                        Confirmación 24h, cancelaciones y cita virtual
+                    </span>
+                </div>
+
+                <button type="button"
+                        (click)="triggerOpenPolicies()"
+                        class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0 active:scale-95 transition-all cursor-pointer border"
+                        [ngClass]="packageModality() === 'biweekly'
+                            ? 'bg-cyan-50 hover:bg-cyan-100/80 text-cyan-700 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 dark:text-cyan-300 border-cyan-200/70 dark:border-cyan-500/25'
+                            : 'bg-rose-50 hover:bg-rose-100/80 text-nutri-rose dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-300 border-rose-200/70 dark:border-rose-500/25'">
+                    @if (hasUnreadPolicies()) {
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                                  [ngClass]="packageModality() === 'biweekly' ? 'bg-cyan-500' : 'bg-nutri-rose'"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2"
+                                  [ngClass]="packageModality() === 'biweekly' ? 'bg-cyan-500' : 'bg-nutri-rose'"></span>
+                        </span>
+                    }
+                    <span>Políticas</span>
+                    <app-a-icon name="chevron_right" size="13px"></app-a-icon>
+                </button>
+            </div>
         </div>
     }
 </div>
