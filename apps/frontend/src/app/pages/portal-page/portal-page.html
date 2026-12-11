@@ -337,8 +337,9 @@
                          TAB 2: MI MENÚ (Interactive AI Menu + PDFs/Super + Food Profile)
                          ========================================================= -->
                     @if (activeTab() === 'menu') {
-                        <div [@tabAnimation] class="space-y-5">
-                            <!-- Native Segmented Control -->
+                        <!-- Sticky Native Segmented Control -->
+                        <div class="sticky z-30 -mx-4 px-4 py-2.5 bg-nutri-bg/90 backdrop-blur-xl border-b border-nutri-border/[0.06] transition-colors"
+                             [style.top]="'calc(4.0625rem + env(safe-area-inset-top, 0px))'">
                             <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.06] grid grid-cols-3 gap-1">
                                 <button type="button"
                                         (click)="selectMenuSubTab('interactive')"
@@ -368,6 +369,9 @@
                                     <span>Mi Perfil</span>
                                 </button>
                             </div>
+                        </div>
+
+                        <div [@tabAnimation] class="space-y-5">
 
                             <!-- Sub-Tab 2.2: PDFs, Shopping List & Tips -->
                             @if (menuSubTab() === 'files') {
@@ -591,8 +595,9 @@
                          TAB 3: PROGRESO (Summary, 3D Analysis & Charts, History & Glucose)
                          ========================================================= -->
                     @if (activeTab() === 'progress') {
-                        <div [@tabAnimation] class="space-y-5">
-                            <!-- Native Segmented Control -->
+                        <!-- Sticky Native Segmented Control -->
+                        <div class="sticky z-30 -mx-4 px-4 py-2.5 bg-nutri-bg/90 backdrop-blur-xl border-b border-nutri-border/[0.06] transition-colors"
+                             [style.top]="'calc(4.0625rem + env(safe-area-inset-top, 0px))'">
                             <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.06] grid grid-cols-3 gap-1">
                                 <button type="button"
                                         (click)="selectProgressSubTab('summary')"
@@ -622,6 +627,9 @@
                                     <span>Registros</span>
                                 </button>
                             </div>
+                        </div>
+
+                        <div [@tabAnimation] class="space-y-5">
 
                             <!-- Sub-Tab 3.1: Summary & Milestones -->
                             @if (progressSubTab() === 'summary') {
