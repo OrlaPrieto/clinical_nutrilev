@@ -55,33 +55,33 @@
       </svg>
     }
 
-    <!-- 3. PAQUETE DE CITAS: Clinical session pass / calendar with milestone ribbon -->
+    <!-- 3. PAQUETE DE CITAS: Clinical session pass / calendar in brand coral & neutral -->
     @case ('appointment-package') {
       <svg [class]="svgClasses" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="piPkgHeader" x1="5" y1="7" x2="27" y2="14" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#6366F1" />
-            <stop offset="1" stop-color="#8B5CF6" />
+            <stop stop-color="#E11D62" />
+            <stop offset="1" stop-color="#FB7185" />
           </linearGradient>
           <linearGradient id="piPkgBody" x1="5" y1="12" x2="27" y2="27" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#EEF2FF" />
-            <stop offset="1" stop-color="#E0E7FF" />
+            <stop stop-color="#FFF1F2" />
+            <stop offset="1" stop-color="#FFE4E6" />
           </linearGradient>
         </defs>
         <!-- Calendar body -->
-        <rect x="5" y="7.5" width="22" height="19.5" rx="4.5" fill="url(#piPkgBody)" stroke="#6366F1" stroke-width="1.4" />
+        <rect x="5" y="7.5" width="22" height="19.5" rx="4.5" fill="url(#piPkgBody)" stroke="#E11D62" stroke-width="1.4" />
         <!-- Top bar -->
         <path d="M5 12C5 9.51 7.01 7.5 9.5 7.5H22.5C24.99 7.5 27 9.51 27 12V13.5H5V12Z" fill="url(#piPkgHeader)" />
         <!-- Calendar rings -->
-        <path d="M11 5.5V9.5M21 5.5V9.5" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" />
-        <!-- Session progress dots -->
+        <path d="M11 5.5V9.5M21 5.5V9.5" stroke="#BE123C" stroke-width="2.2" stroke-linecap="round" />
+        <!-- Session progress dots (green = completed, soft coral = upcoming) -->
         <circle cx="10.5" cy="18" r="1.8" fill="#10B981" />
         <circle cx="16" cy="18" r="1.8" fill="#10B981" />
-        <circle cx="21.5" cy="18" r="1.8" fill="#A5B4FC" />
-        <path d="M10.5 22.5H17.5" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" />
-        <!-- Star badge -->
+        <circle cx="21.5" cy="18" r="1.8" fill="#FDA4AF" />
+        <path d="M10.5 22.5H17.5" stroke="#FB7185" stroke-width="1.8" stroke-linecap="round" />
+        <!-- Coral star badge -->
         <circle cx="24" cy="23.5" r="4.5" fill="#FFFFFF" />
-        <circle cx="24" cy="23.5" r="3.6" fill="#EC4899" />
+        <circle cx="24" cy="23.5" r="3.6" fill="#E11D62" />
         <path d="M24 21.3L24.65 22.7L26.2 22.9L25.05 23.95L25.35 25.5L24 24.75L22.65 25.5L22.95 23.95L21.8 22.9L23.35 22.7L24 21.3Z" fill="#FFFFFF" />
       </svg>
     }
@@ -152,19 +152,19 @@
       </svg>
     }
 
-    <!-- 7. GUÍA: POLÍTICAS DE CITAS (Clinical care shield with clock/check) -->
+    <!-- 7. GUÍA: POLÍTICAS DE CITAS (Clinical care shield in brand coral & warm neutral) -->
     @case ('guide-policies') {
       <svg [class]="svgClasses" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="piPolShield" x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#06B6D4" />
-            <stop offset="1" stop-color="#0284C7" />
+            <stop stop-color="#FB7185" />
+            <stop offset="1" stop-color="#E11D62" />
           </linearGradient>
         </defs>
         <!-- Shield body -->
         <path d="M16 4.5L25.5 8.5V15.5C25.5 21.3 21.45 25.85 16 27.5C10.55 25.85 6.5 21.3 6.5 15.5V8.5L16 4.5Z" fill="url(#piPolShield)" />
         <!-- Inner highlight -->
-        <path d="M16 7L23 10V15.5C23 19.9 19.95 23.45 16 24.85" stroke="#E0F2FE" stroke-width="1.2" stroke-linecap="round" opacity="0.4" />
+        <path d="M16 7L23 10V15.5C23 19.9 19.95 23.45 16 24.85" stroke="#FFF1F2" stroke-width="1.2" stroke-linecap="round" opacity="0.45" />
         <!-- Checkmark emblem -->
         <path d="M11.8 16.2L14.7 19.1L20.5 13.3" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
