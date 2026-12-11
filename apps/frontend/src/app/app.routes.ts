@@ -26,6 +26,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/clinical-analytics/clinical-analytics').then(c => c.ClinicalAnalyticsPage), 
     canActivate: [roleGuard(['admin'])] 
   },
+  { 
+    path: 'notifications', 
+    loadComponent: () => import('./pages/push-notifications/push-notifications').then(c => c.PushNotificationsPage), 
+    canActivate: [roleGuard(['admin'])] 
+  },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

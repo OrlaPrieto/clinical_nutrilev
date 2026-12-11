@@ -554,7 +554,7 @@ export class PortalPage implements OnInit, OnDestroy {
       const id = params.get('id');
       const tab = params.get('tab');
 
-      if (tab && ['dashboard', 'plan', 'analysis', 'history'].includes(tab)) {
+      if (tab && ['dashboard', 'plan', 'menu-ia', 'analysis', 'history', 'resources', 'glucose'].includes(tab)) {
         this.setActiveTab(tab as any);
       }
 

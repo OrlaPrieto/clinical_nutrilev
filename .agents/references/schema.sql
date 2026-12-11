@@ -128,3 +128,20 @@ CREATE TABLE push_subscriptions (
     subscription JSONB NOT NULL, -- Web Push subscription object
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 5. PUSH_BROADCAST_LOGS TABLE (Optional admin broadcast audit history)
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE push_broadcast_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(120) NOT NULL,
+    body TEXT NOT NULL,
+    target_url VARCHAR(200) NOT NULL DEFAULT '/portal',
+    audience VARCHAR(32) NOT NULL, -- 'active' | 'with_valid_menu' | 'all' | 'selected'
+    total_patients INTEGER NOT NULL DEFAULT 0,
+    total_devices INTEGER NOT NULL DEFAULT 0,
+    delivered INTEGER NOT NULL DEFAULT 0,
+    failed INTEGER NOT NULL DEFAULT 0,
+    cleaned_up INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

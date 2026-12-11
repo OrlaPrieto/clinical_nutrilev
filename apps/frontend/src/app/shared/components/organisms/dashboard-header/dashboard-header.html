@@ -37,6 +37,15 @@
                     <span class="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider">Progreso</span>
                 </button>
 
+                <!-- Push Notifications Broadcast Button -->
+                <button (click)="openNotifications.emit()" 
+                        aria-label="Notificaciones Push"
+                        title="Enviar Notificaciones Push"
+                        class="h-8 sm:h-9 md:h-10 px-2 sm:px-2.5 md:px-3 rounded-lg sm:rounded-xl flex items-center gap-1.5 transition-all duration-300 hover:bg-amber-500/10 text-amber-600 dark:text-amber-400 active:scale-95 cursor-pointer">
+                    <app-a-icon name="campaign" size="16px"></app-a-icon>
+                    <span class="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider">Avisos</span>
+                </button>
+
                 <!-- AI Button -->
                 <button (click)="openAi.emit()" 
                         aria-label="Automatización IA"

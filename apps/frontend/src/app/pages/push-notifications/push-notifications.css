@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.phone-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+:host-context(.theme-dark) .phone-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 30, 34, 0.92) 0%,
+    rgba(20, 20, 24, 0.85) 100%
+  );
+}
