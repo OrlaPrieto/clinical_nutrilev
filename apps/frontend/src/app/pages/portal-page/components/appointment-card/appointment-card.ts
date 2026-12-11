@@ -90,6 +90,10 @@ export class AppointmentCardComponent {
     return Math.min(100, Math.round((this.completedPlanCitas() / total) * 100));
   });
 
+  nextPendingSession = computed<PackageSessionItem | null>(() => {
+    return this.sessionsTimeline().find(s => s.status !== 'completed') || null;
+  });
+
   progressLineWidth = computed(() => {
     const total = this.totalPlanCitas();
     const completed = this.completedPlanCitas();
