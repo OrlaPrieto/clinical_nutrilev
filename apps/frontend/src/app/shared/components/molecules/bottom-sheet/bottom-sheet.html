@@ -32,6 +32,7 @@
           (touchmove)="onHandleTouchMove($event)"
           (touchend)="onHandleTouchEnd()">
           <div class="flex items-center gap-3 min-w-0">
+            <ng-content select="[sheet-icon]"></ng-content>
             @if (icon()) {
               <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
                 <app-a-icon [name]="icon()!" size="20px"></app-a-icon>
@@ -59,6 +60,9 @@
           </div>
         </div>
       }
+
+      <!-- Optional Sticky Subheader (e.g. Global Progress Bar / Confirmation Strip) -->
+      <ng-content select="[sheet-subheader]"></ng-content>
 
       <!-- Scrollable Body -->
       <div
