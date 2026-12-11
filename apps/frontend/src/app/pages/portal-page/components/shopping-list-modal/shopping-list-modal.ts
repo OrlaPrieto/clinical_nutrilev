@@ -2,6 +2,7 @@ import { Component, input, output, signal, computed, effect, inject, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
+import { PortalIconComponent } from '../../../../shared/components/atoms/portal-icon/portal-icon';
 import { BottomSheetComponent } from '../../../../shared/components/molecules/bottom-sheet/bottom-sheet';
 import { Patient, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -9,7 +10,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 @Component({
   selector: 'app-shopping-list-modal',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, IconComponent, BottomSheetComponent],
+  imports: [CommonModule, ButtonComponent, IconComponent, PortalIconComponent, BottomSheetComponent],
   templateUrl: './shopping-list-modal.html',
   styleUrl: './shopping-list-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -27,6 +28,35 @@ export class ShoppingListModalComponent {
   // Local state signals
   isGeneratingPdf = signal<boolean>(false);
   collapsedCategories = signal<Record<string, boolean>>({});
+  showRefreshConfirm = signal<boolean>(false);
+
+  totalItemsCount = computed(() => {
+    if (this.hasShoppingError()) return 0;
+    return this.shoppingList().reduce((acc, cat) => acc + (cat.items?.length || 0), 0);
+  });
+
+  checkedItemsCount = computed(() => {
+    if (this.hasShoppingError()) return 0;
+    return this.shoppingList().reduce(
+      (acc, cat) => acc + (cat.items ? cat.items.filter(i => i.checked).length : 0),
+      0
+    );
+  });
+
+  overallProgressPct = computed(() => {
+    const total = this.totalItemsCount();
+    if (total === 0) return 0;
+    return Math.round((this.checkedItemsCount() / total) * 100);
+  });
+
+  headerSubtitle = computed(() => {
+    if (this.loadingShoppingList()) return 'Generando lista con IA...';
+    const total = this.totalItemsCount();
+    if (total === 0) return 'Asistente IA Nutrilev';
+    const checked = this.checkedItemsCount();
+    if (checked === total) return `¡Lista completa! (${checked}/${total})`;
+    return `${checked}/${total} en el carrito`;
+  });
 
   isAllCategoriesCollapsed = computed(() => {
     const list = this.shoppingList();
@@ -64,11 +94,25 @@ export class ShoppingListModalComponent {
   }
 
   closeShoppingModal() {
+    this.showRefreshConfirm.set(false);
     this.close.emit();
   }
 
-  retryShoppingList() {
+  requestRetryShoppingList() {
+    if (this.checkedItemsCount() > 0) {
+      this.showRefreshConfirm.set(!this.showRefreshConfirm());
+      return;
+    }
+    this.confirmRetryShoppingList();
+  }
+
+  confirmRetryShoppingList() {
+    this.showRefreshConfirm.set(false);
     this.retry.emit();
+  }
+
+  retryShoppingList() {
+    this.confirmRetryShoppingList();
   }
 
   toggleAllCategoriesAction() {
