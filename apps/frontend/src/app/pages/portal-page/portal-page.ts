@@ -7,7 +7,7 @@ import { Title } from '@angular/platform-browser';
 import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
-import { PortalIconComponent } from '../../shared/components/atoms/portal-icon/portal-icon';
+import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -112,6 +112,20 @@ export class PortalPage implements OnInit, OnDestroy {
   firstName = this.state.firstName;
   greetingPrefix = this.state.greetingPrefix;
   greetingIcon = this.state.greetingIcon;
+  greetingPortalIcon = computed<PortalIconName>(() => {
+    const hours = new Date().getHours();
+    if (hours < 12) return 'greeting-morning';
+    if (hours < 19) return 'greeting-afternoon';
+    return 'greeting-evening';
+  });
+  todayDateLabel = computed(() => {
+    const formatted = new Intl.DateTimeFormat('es-MX', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }).format(new Date());
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1).replace(/\./g, '');
+  });
   welcomeMessage = this.state.welcomeMessage;
   currentGoal = this.state.currentGoal;
   goalPercentage = this.state.goalPercentage;
