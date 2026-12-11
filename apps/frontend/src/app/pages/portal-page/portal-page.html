@@ -33,12 +33,28 @@
                             (click)="openProfileSheet(); $event.stopPropagation()"
                             aria-label="Perfil y ajustes"
                             class="touch-target flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-nutri-surface border border-nutri-border/[0.08] shadow-card-mobile active:scale-95 transition-transform cursor-pointer">
-                        <div class="w-8 h-8 rounded-full bg-nutri-rose text-white flex items-center justify-center text-xs font-bold overflow-hidden shrink-0">
+                        <div class="relative w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-bold overflow-visible shrink-0 shadow-[0_2px_6px_rgba(216,27,96,0.28)]"
+                             style="background: linear-gradient(135deg, #D81B60 0%, #FF7043 100%);">
                             @if (patient()?.foto_url) {
-                                <img [src]="patient()?.foto_url! | nutriImage:32:32" alt="Perfil" class="w-full h-full object-cover">
+                                <img [src]="patient()?.foto_url! | nutriImage:32:32" alt="Perfil" class="w-full h-full rounded-full object-cover">
                             } @else {
-                                {{ patient()?.nombre ? patient()?.nombre!.charAt(0) : 'P' }}
+                                <span class="leading-none select-none uppercase">{{ patient()?.nombre ? patient()?.nombre!.charAt(0) : 'P' }}</span>
                             }
+                            <!-- Brand Leaf Accent (Nutrilev fruit motif) -->
+                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"
+                                 class="w-3.5 h-3.5 absolute -top-1 -right-0.5 pointer-events-none drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.18)]">
+                                <defs>
+                                    <linearGradient id="nutriAvatarLeafGrad" x1="2" y1="14" x2="14" y2="2" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#689F38" />
+                                        <stop offset="55%" stop-color="#7CB342" />
+                                        <stop offset="100%" stop-color="#AED581" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M3.2 12.8C3.2 7.2 7.2 3.2 13.4 2.6C12.8 8.8 8.8 12.8 3.2 12.8Z"
+                                      fill="url(#nutriAvatarLeafGrad)" />
+                                <path d="M3.6 12.4C6.2 9.8 8.7 7.4 11.4 4.8"
+                                      stroke="#F1F8E9" stroke-opacity="0.72" stroke-width="0.9" stroke-linecap="round" />
+                            </svg>
                         </div>
                         <app-a-icon name="tune" size="17px" class="text-nutri-muted"></app-a-icon>
                     </button>
