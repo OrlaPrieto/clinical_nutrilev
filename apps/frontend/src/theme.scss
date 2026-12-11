@@ -8,7 +8,11 @@
   --nutri-rose-soft-rgb: 255 209 220;
   --nutri-rose-extra-rgb: 255 240 245;
   --nutri-bg-rgb: 250 249 246; // Warm White
-  --nutri-text-rgb: 30 30 30; // Soft Charcoal
+  --nutri-text-rgb: 24 24 27; // Crisp Charcoal
+  --nutri-muted-rgb: 100 116 139; // Slate 500
+  --nutri-surface-rgb: 255 255 255; // Primary Card Surface
+  --nutri-surface-elevated-rgb: 244 243 239; // Subtle Inset / Pill Surface
+  --nutri-border-rgb: 15 23 42; // Neutral Border Base (used with low alpha)
 
   // Resolved colors for standard usage
   --nutri-rose: rgb(var(--nutri-rose-rgb));
@@ -17,6 +21,10 @@
   --nutri-rose-extra: rgb(var(--nutri-rose-extra-rgb));
   --nutri-bg: rgb(var(--nutri-bg-rgb));
   --nutri-text: rgb(var(--nutri-text-rgb));
+  --nutri-muted: rgb(var(--nutri-muted-rgb));
+  --nutri-surface: rgb(var(--nutri-surface-rgb));
+  --nutri-surface-elevated: rgb(var(--nutri-surface-elevated-rgb));
+  --nutri-border: rgb(var(--nutri-border-rgb) / 0.08);
   
   // Material 3 Color System Overrides
   --mat-sys-primary: var(--nutri-rose);
@@ -30,6 +38,10 @@
 .dark {
   --nutri-bg-rgb: 15 15 17; // Softer carbon background (preventing OLED glare/halation)
   --nutri-text-rgb: 241 245 249; // High readability slate-100 text
+  --nutri-muted-rgb: 148 163 184; // Slate 400
+  --nutri-surface-rgb: 26 26 30; // Elevated Carbon Card Surface
+  --nutri-surface-elevated-rgb: 36 36 42; // Interactive / Pill Surface
+  --nutri-border-rgb: 255 255 255; // Subtle Light Border Base
   --nutri-rose-extra-rgb: 30 30 36;
   
   // Accessible brand pink accent colors for dark mode (WCAG AA 4.5:1+ contrast)
@@ -38,7 +50,7 @@
   --nutri-rose-soft-rgb: 252 228 236;
   
   // Material 3 Palette Overrides for Dark Mode
-  --mat-sys-surface: #1C1C1E; // Softer elevated cards background
+  --mat-sys-surface: #1A1A1E; // Softer elevated cards background
   --mat-sys-on-surface: #f1f5f9;
 }
 
@@ -50,6 +62,10 @@
   --nutri-rose-extra-rgb: 233 242 238;
   --nutri-bg-rgb: 248 250 248;
   --nutri-text-rgb: 32 51 43;
+  --nutri-muted-rgb: 92 115 104;
+  --nutri-surface-rgb: 255 255 255;
+  --nutri-surface-elevated-rgb: 238 244 240;
+  --nutri-border-rgb: 32 51 43;
 
   --mat-sys-primary: var(--nutri-rose);
   --mat-sys-on-primary: #ffffff;
@@ -63,7 +79,11 @@
   --nutri-rose-soft-rgb: 197 202 233;
   --nutri-rose-extra-rgb: 232 234 246;
   --nutri-bg-rgb: 250 249 252;
-  --nutri-text-rgb: 40 53 147;
+  --nutri-text-rgb: 30 37 77;
+  --nutri-muted-rgb: 99 107 148;
+  --nutri-surface-rgb: 255 255 255;
+  --nutri-surface-elevated-rgb: 240 241 249;
+  --nutri-border-rgb: 40 53 147;
 
   --mat-sys-primary: var(--nutri-rose);
   --mat-sys-on-primary: #ffffff;

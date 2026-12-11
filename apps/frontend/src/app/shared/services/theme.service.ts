@@ -45,6 +45,18 @@ export class ThemeService {
     if (newTheme !== 'light') {
       root.classList.add(newTheme === 'dark' ? 'dark' : `theme-${newTheme}`);
     }
+
+    // Sync mobile PWA status bar theme-color meta tag
+    const themeColorMap: Record<ThemeType, string> = {
+      light: '#faf9f6',
+      dark: '#0f0f11',
+      vibrant: '#f8faf8',
+      purple: '#faf9fc'
+    };
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', themeColorMap[newTheme]);
+    }
     
     // Force browser reflow to apply classes instantly
     const _ = window.getComputedStyle(root).opacity;
