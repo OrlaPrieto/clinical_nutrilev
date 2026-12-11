@@ -35,27 +35,27 @@
   ],
   "shortcuts": [
     {
-      "name": "Mi Plan Alimenticio",
-      "short_name": "Plan",
-      "url": "./portal?tab=plan",
+      "name": "Mi Menú",
+      "short_name": "Menú",
+      "url": "./portal?tab=menu",
       "icons": [{ "src": "images/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Siguiente Cita",
       "short_name": "Cita",
-      "url": "./portal?tab=dashboard",
+      "url": "./portal?tab=today",
       "icons": [{ "src": "images/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Registrar Hábitos",
       "short_name": "Hábitos",
-      "url": "./portal?tab=dashboard&action=habits",
+      "url": "./portal?tab=today&action=habits",
       "icons": [{ "src": "images/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Historial de Progreso",
-      "short_name": "Historial",
-      "url": "./portal?tab=history",
+      "name": "Mi Progreso",
+      "short_name": "Progreso",
+      "url": "./portal?tab=progress",
       "icons": [{ "src": "images/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

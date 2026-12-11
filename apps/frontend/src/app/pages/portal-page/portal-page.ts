@@ -30,9 +30,10 @@ import { PortalPlanOrganism } from '../../shared/components/organisms/portal-pla
 import { EquivalentsModalComponent } from './components/equivalents-modal/equivalents-modal';
 import { FreeCondimentsModalComponent } from './components/free-condiments-modal/free-condiments-modal';
 import { PushNotificationBannerComponent } from '../../shared/components/molecules/push-notification-banner/push-notification-banner';
-import { PortalStateService } from '../../services/portal-state.service';
+import { PortalStateService, PortalTab, LegacyPortalTab } from '../../services/portal-state.service';
 import { GlucoseTrackerComponent } from './components/glucose-tracker/glucose-tracker';
 import { AppointmentPoliciesModalComponent } from './components/appointment-policies-modal/appointment-policies-modal';
+import { BottomSheetComponent } from '../../shared/components/molecules/bottom-sheet/bottom-sheet';
 
 @Component({
   selector: 'app-portal-page',
@@ -56,7 +57,8 @@ import { AppointmentPoliciesModalComponent } from './components/appointment-poli
     FreeCondimentsModalComponent,
     PushNotificationBannerComponent,
     GlucoseTrackerComponent,
-    AppointmentPoliciesModalComponent
+    AppointmentPoliciesModalComponent,
+    BottomSheetComponent
   ],
   templateUrl: './portal-page.html',
   styleUrl: './portal-page.css',
@@ -81,6 +83,8 @@ export class PortalPage implements OnInit, OnDestroy {
   loading = this.state.loading;
   showThemeMenu = this.state.showThemeMenu;
   showAccessibilityMenu = this.state.showAccessibilityMenu;
+  showProfileSheet = this.state.showProfileSheet;
+  showLogoutConfirm = signal<boolean>(false);
   showCancelConfirmModal = this.state.showCancelConfirmModal;
   showEquivalentsModal = this.state.showEquivalentsModal;
   showCondimentsModal = this.state.showCondimentsModal;
@@ -88,7 +92,9 @@ export class PortalPage implements OnInit, OnDestroy {
   hasUnreadPolicies = this.state.hasUnreadPolicies;
   activeCelebration = this.state.activeCelebration;
   activeTab = this.state.activeTab;
-  
+
+  menuSubTab = signal<'interactive' | 'files' | 'profile'>('interactive');
+  progressSubTab = signal<'summary' | 'analysis' | 'history'>('summary');
   historySubTab = signal<'history' | 'glucose'>('history');
   
   pullDistance = this.state.pullDistance;
@@ -154,6 +160,8 @@ export class PortalPage implements OnInit, OnDestroy {
   onPopState(event: PopStateEvent) {
     if (this.isHistoryPushed) {
       this.isHistoryPushed = false;
+      this.showProfileSheet.set(false);
+      this.showLogoutConfirm.set(false);
       this.showEquivalentsModal.set(false);
       this.showCondimentsModal.set(false);
       this.showPoliciesModal.set(false);
@@ -175,7 +183,9 @@ export class PortalPage implements OnInit, OnDestroy {
   private isPulling = false;
 
   isAnyModalOpen(): boolean {
-    return this.showEquivalentsModal() || 
+    return this.showProfileSheet() ||
+           this.showLogoutConfirm() ||
+           this.showEquivalentsModal() || 
            this.showCondimentsModal() || 
            this.showPoliciesModal() ||
            this.showShoppingModal() || 
@@ -222,19 +232,13 @@ export class PortalPage implements OnInit, OnDestroy {
     const diffY = event.changedTouches[0].clientY - this.swipeStartY;
 
     if (Math.abs(diffX) > 100 && Math.abs(diffY) < 60) {
-      const tabs: ('dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose')[] = ['plan', 'menu-ia', 'glucose', 'dashboard', 'resources', 'analysis', 'history'];
+      const tabs: PortalTab[] = ['today', 'menu', 'progress', 'guides'];
       const currentIdx = tabs.indexOf(this.activeTab());
       
       if (diffX > 0 && currentIdx > 0) {
         this.setActiveTab(tabs[currentIdx - 1]);
-        if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-          navigator.vibrate(15);
-        }
       } else if (diffX < 0 && currentIdx < tabs.length - 1) {
         this.setActiveTab(tabs[currentIdx + 1]);
-        if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-          navigator.vibrate(15);
-        }
       }
     }
 
@@ -263,12 +267,81 @@ export class PortalPage implements OnInit, OnDestroy {
 
   hasOpenedMenuIa = signal<boolean>(false);
 
-  setActiveTab(tab: 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose') {
-    if (tab === 'menu-ia') {
+  setActiveTab(tab: LegacyPortalTab) {
+    let targetTab: PortalTab = 'today';
+
+    switch (tab) {
+      case 'today':
+      case 'dashboard':
+        targetTab = 'today';
+        break;
+      case 'menu':
+      case 'menu-ia':
+        targetTab = 'menu';
+        this.menuSubTab.set('interactive');
+        this.hasOpenedMenuIa.set(true);
+        break;
+      case 'plan':
+        targetTab = 'menu';
+        this.menuSubTab.set('files');
+        break;
+      case 'progress':
+        targetTab = 'progress';
+        this.progressSubTab.set('summary');
+        break;
+      case 'analysis':
+        targetTab = 'progress';
+        this.progressSubTab.set('analysis');
+        break;
+      case 'history':
+        targetTab = 'progress';
+        this.progressSubTab.set('history');
+        this.historySubTab.set('history');
+        break;
+      case 'glucose':
+        targetTab = 'progress';
+        this.progressSubTab.set('history');
+        this.historySubTab.set('glucose');
+        break;
+      case 'guides':
+      case 'resources':
+        targetTab = 'guides';
+        break;
+    }
+
+    if (this.activeTab() !== targetTab && typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+
+    this.activeTab.set(targetTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  selectMenuSubTab(sub: 'interactive' | 'files' | 'profile') {
+    if (sub === 'interactive') {
       this.hasOpenedMenuIa.set(true);
     }
-    this.activeTab.set(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.menuSubTab.set(sub);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  }
+
+  selectProgressSubTab(sub: 'summary' | 'analysis' | 'history') {
+    this.progressSubTab.set(sub);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  }
+
+  openProfileSheet() {
+    this.showLogoutConfirm.set(false);
+    this.showProfileSheet.set(true);
+  }
+
+  closeProfileSheet() {
+    this.showLogoutConfirm.set(false);
+    this.showProfileSheet.set(false);
   }
 
   toNumber(val: any): number {
@@ -579,13 +652,14 @@ export class PortalPage implements OnInit, OnDestroy {
       const id = params.get('id');
       const tab = params.get('tab');
 
-      if (tab && ['dashboard', 'plan', 'menu-ia', 'analysis', 'history', 'resources', 'glucose'].includes(tab)) {
-        this.setActiveTab(tab as any);
+      if (tab && ['today', 'menu', 'progress', 'guides', 'dashboard', 'plan', 'menu-ia', 'analysis', 'history', 'resources', 'glucose'].includes(tab)) {
+        this.setActiveTab(tab as LegacyPortalTab);
       }
 
       if (action === 'habits') {
+        this.setActiveTab('today');
         setTimeout(() => {
-          this.habitsTracker?.showHabitsFloatingModal.set(true);
+          document.getElementById('daily-habits-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 300);
       }
 

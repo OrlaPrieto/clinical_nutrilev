@@ -11,6 +11,9 @@ import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@share
 import { environment } from '../../environments/environment';
 import confetti from 'canvas-confetti';
 
+export type PortalTab = 'today' | 'menu' | 'progress' | 'guides';
+export type LegacyPortalTab = PortalTab | 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,13 +33,14 @@ export class PortalStateService {
   loading = signal<boolean>(true);
   showThemeMenu = signal<boolean>(false);
   showAccessibilityMenu = signal<boolean>(false);
+  showProfileSheet = signal<boolean>(false);
   showCancelConfirmModal = signal<boolean>(false);
   showEquivalentsModal = signal<boolean>(false);
   showCondimentsModal = signal<boolean>(false);
   showPoliciesModal = signal<boolean>(false);
   private policiesAckTick = signal<number>(0);
   activeCelebration = signal<any | null>(null);
-  activeTab = signal<'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose'>('plan');
+  activeTab = signal<PortalTab>('today');
   
   pullDistance = signal<number>(0);
   isRefreshing = signal<boolean>(false);
