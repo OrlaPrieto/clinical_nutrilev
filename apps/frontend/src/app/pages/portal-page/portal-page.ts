@@ -529,6 +529,48 @@ export class PortalPage implements OnInit, OnDestroy {
 
   latestProgress = computed(() => this.progress().length > 0 ? this.progress()[0] : null);
 
+  goalProgressHint = computed(() => {
+    const p = this.patient();
+    const goal = this.currentGoal();
+    const latest = this.latestProgress();
+    const pct = this.goalPercentage();
+
+    if (!p || !goal) return 'Consulta tu evolución física';
+    if (pct >= 100) return '¡Meta alcanzada! Excelente constancia';
+
+    if (goal === 'bajar_grasa' && p.grasa_meta != null) {
+      const target = Number(p.grasa_meta);
+      const current = latest?.body_fat != null ? Number(latest.body_fat) : null;
+      if (current != null && current > target) {
+        const diff = (current - target).toFixed(1).replace(/\.0$/, '');
+        return `Te falta ${diff}% para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target}% de grasa`;
+    }
+
+    if (goal === 'bajar_peso' && p.peso_meta != null) {
+      const target = Number(p.peso_meta);
+      const current = latest?.weight != null ? Number(latest.weight) : null;
+      if (current != null && current > target) {
+        const diff = (current - target).toFixed(1).replace(/\.0$/, '');
+        return `Te faltan ${diff} kg para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target} kg`;
+    }
+
+    if (goal === 'subir_musculo' && p.musculo_meta != null) {
+      const target = Number(p.musculo_meta);
+      const current = latest?.muscle_mass != null ? Number(latest.muscle_mass) : null;
+      if (current != null && current < target) {
+        const diff = (target - current).toFixed(1).replace(/\.0$/, '');
+        return `Te faltan ${diff} kg para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target} kg de músculo`;
+    }
+
+    return 'Avance hacia tu objetivo clínico';
+  });
+
   rescheduleWhatsappUrl = computed(() => {
     const apt = this.nextAppointment();
     const dateStr = apt?.start 
