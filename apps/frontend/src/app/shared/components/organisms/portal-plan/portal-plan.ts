@@ -36,6 +36,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   selectedMenuIdx = signal<number>(0);
   selectedIngredientForReplacement = signal<any | null>(null);
   showDayDropdown = signal<boolean>(false);
+  showAiDisclaimer = signal<boolean>(false);
   menuProgress = signal<number>(0);
   menuLoadingMessage = signal<string>('Iniciando lectura de tu plan...');
   showMealImages = signal<boolean>(false);

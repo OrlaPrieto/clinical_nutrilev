@@ -54,17 +54,28 @@
 } @else if (parsedMenu()) {
   <div class="space-y-8 animate-fade-in">
     
-    <!-- Disclaimer Informativo de IA -->
-    <div class="bg-amber-500/[0.03] dark:bg-amber-500/[0.05] border border-amber-500/10 dark:border-amber-500/20 p-4 sm:p-5 rounded-3xl flex gap-3.5 items-start">
-      <div class="w-8 h-8 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-        <app-a-icon name="info" size="18px"></app-a-icon>
-      </div>
-      <div class="space-y-1">
-        <h4 class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Guía de Referencia Interactiva</h4>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-          Esta vista digital ha sido generada automáticamente mediante Inteligencia Artificial con base en el plan original diseñado y cargado por tu nutrióloga. Debido a que el procesamiento automatizado puede presentar variaciones menores, este portal sirve como una guía de apoyo y referencia rápida. Te recomendamos verificar siempre tu documento PDF original ante cualquier discrepancia.
-        </p>
-      </div>
+    <!-- Collapsible AI Reference Disclaimer (Collapsed by Default) -->
+    <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.07] border border-amber-200/70 dark:border-amber-500/20 overflow-hidden transition-colors">
+      <button type="button"
+              (click)="showAiDisclaimer.set(!showAiDisclaimer())"
+              [attr.aria-expanded]="showAiDisclaimer()"
+              class="touch-target w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer active:opacity-80 transition-opacity">
+        <div class="flex items-center gap-2 min-w-0">
+          <app-a-icon name="info" size="16px" class="text-amber-600 dark:text-amber-400 shrink-0"></app-a-icon>
+          <span class="text-xs font-semibold text-amber-800 dark:text-amber-300 truncate">
+            Guía generada con IA · {{ showAiDisclaimer() ? 'Ocultar aviso' : 'Ver aviso' }}
+          </span>
+        </div>
+        <app-a-icon [name]="showAiDisclaimer() ? 'expand_less' : 'expand_more'" size="18px" class="text-amber-700 dark:text-amber-400 shrink-0"></app-a-icon>
+      </button>
+
+      @if (showAiDisclaimer()) {
+        <div class="px-3.5 pb-3 pt-0.5 border-t border-amber-200/50 dark:border-amber-500/15 animate-fade-in">
+          <p class="text-xs text-amber-900/80 dark:text-amber-200/85 leading-relaxed pt-2">
+            Esta vista digital ha sido generada automáticamente mediante Inteligencia Artificial con base en el plan original diseñado y cargado por tu nutrióloga. Debido a que el procesamiento automatizado puede presentar variaciones menores, este portal sirve como una guía de apoyo y referencia rápida. Te recomendamos verificar siempre tu documento PDF original ante cualquier discrepancia.
+          </p>
+        </div>
+      }
     </div>
     
     <!-- Alerta de digitalización parcial si faltó alguna opción -->
