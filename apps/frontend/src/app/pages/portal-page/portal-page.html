@@ -827,6 +827,7 @@
                             @if (progressSubTab() === 'analysis') {
                                 <div [@tabAnimation] class="space-y-6">
                                     <app-progress-chart-svg
+                                        class="block"
                                         [progress]="progress()"
                                         [patient]="patient()">
                                     </app-progress-chart-svg>
@@ -834,6 +835,7 @@
                                     @if (latestProgress()) {
                                         @defer (on idle) {
                                             <app-progress-analytic-card
+                                                class="block"
                                                 [progress]="latestProgress()!"
                                                 [patient]="patient()">
                                             </app-progress-analytic-card>
