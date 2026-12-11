@@ -210,9 +210,10 @@
                                 <section class="grid grid-cols-2 gap-3">
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer">
-                                        <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center">
-                                            <app-a-icon name="auto_awesome" size="20px"></app-a-icon>
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3.5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
+                                        <div class="flex items-center justify-between w-full">
+                                            <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
+                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
                                         </div>
                                         <div>
                                             <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
@@ -222,13 +223,13 @@
 
                                     <button type="button"
                                             (click)="openShoppingList()"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer">
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3.5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
                                         <div class="flex items-center justify-between w-full">
-                                            <div class="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                                                <app-a-icon name="shopping_cart" size="20px"></app-a-icon>
-                                            </div>
+                                            <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
                                             @if (loadingShoppingList()) {
                                                 <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                                            } @else {
+                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
                                             }
                                         </div>
                                         <div>
@@ -430,9 +431,7 @@
                                             <button type="button"
                                                     (click)="openShoppingList()"
                                                     class="card-mobile w-full p-4 flex items-center gap-3.5 text-left active:scale-[0.98] transition-transform cursor-pointer">
-                                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                                    <app-a-icon name="shopping_cart" size="22px"></app-a-icon>
-                                                </div>
+                                                <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
                                                 <div class="flex-1 min-w-0">
                                                     <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Asistente IA</span>
                                                     <p class="text-sm font-bold text-nutri-text truncate">Lista de Súper Inteligente</p>
@@ -467,7 +466,7 @@
                                         <h3 class="text-xs font-bold uppercase tracking-wider text-nutri-muted px-1">Recomendaciones clínicas</h3>
                                         <div class="space-y-2.5">
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                                <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                                                     <app-a-icon name="water_drop" size="20px"></app-a-icon>
                                                 </div>
                                                 <div>
@@ -479,7 +478,7 @@
                                             </div>
 
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                                                     <app-a-icon name="restaurant" size="20px"></app-a-icon>
                                                 </div>
                                                 <div>
@@ -491,7 +490,7 @@
                                             </div>
 
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-nutri-rose/12 text-nutri-rose flex items-center justify-center shrink-0">
+                                                <div class="w-10 h-10 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
                                                     <app-a-icon name="shopping_basket" size="20px"></app-a-icon>
                                                 </div>
                                                 <div>
@@ -693,7 +692,7 @@
                                                 </div>
                                                 @if (weightDiff()) {
                                                     <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="weightDiff()?.isIncrease ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'">
+                                                          [ngClass]="weightDiff()?.isIncrease ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
                                                         {{ weightDiff()?.isIncrease ? '↑' : '↓' }}{{ weightDiff()?.value }}
                                                     </span>
                                                 }
@@ -708,7 +707,7 @@
                                                 </div>
                                                 @if (fatDiff()) {
                                                     <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="fatDiff()?.isIncrease ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'">
+                                                          [ngClass]="fatDiff()?.isIncrease ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
                                                         {{ fatDiff()?.isIncrease ? '↑' : '↓' }}{{ fatDiff()?.value }}%
                                                     </span>
                                                 }
@@ -723,7 +722,7 @@
                                                 </div>
                                                 @if (muscleDiff()) {
                                                     <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="muscleDiff()?.isIncrease ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'">
+                                                          [ngClass]="muscleDiff()?.isIncrease ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'">
                                                         {{ muscleDiff()?.isIncrease ? '↑' : '↓' }}{{ muscleDiff()?.value }}
                                                     </span>
                                                 }
@@ -734,7 +733,7 @@
                                     <!-- Milestones (Estrellas Nutrilev) -->
                                     <div class="card-mobile p-5 space-y-5">
                                         <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-amber-500/12 text-amber-500 flex items-center justify-center shrink-0">
+                                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
                                                 <app-a-icon name="military_tech" size="20px"></app-a-icon>
                                             </div>
                                             <div>
@@ -835,15 +834,16 @@
                                 </p>
                             </section>
 
-                            <div class="space-y-3.5">
+                            <div class="space-y-4">
                                 <!-- Guide 1: SMAE Equivalents -->
-                                <article class="card-mobile p-5 space-y-4">
+                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-rose-500">
                                     <div class="flex items-start gap-3.5">
-                                        <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                                            <app-a-icon name="menu_book" size="24px"></app-a-icon>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <h2 class="text-base font-bold text-nutri-text">Lista de Equivalentes</h2>
+                                        <app-a-portal-icon name="guide-equivalents" size="lg"></app-a-portal-icon>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 mb-1">
+                                                Intercambio SMAE
+                                            </span>
+                                            <h2 class="text-base font-bold text-nutri-text leading-snug">Lista de Equivalentes</h2>
                                             <p class="text-xs text-nutri-muted leading-relaxed mt-1">
                                                 Intercambia alimentos de forma segura respetando las porciones oficiales del SMAE.
                                             </p>
@@ -852,7 +852,7 @@
                                     <div class="grid grid-cols-2 gap-2.5">
                                         <button type="button"
                                                 (click)="showEquivalentsModal.set(true)"
-                                                class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-rose text-white active:scale-[0.98] transition-transform cursor-pointer">
+                                                class="touch-target flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-rose text-white shadow-sm active:scale-[0.98] transition-transform cursor-pointer">
                                             <app-a-icon name="search" size="16px"></app-a-icon>
                                             <span>Explorar</span>
                                         </button>
@@ -865,13 +865,14 @@
                                 </article>
 
                                 <!-- Guide 2: Recommended Brands -->
-                                <article class="card-mobile p-5 space-y-4">
+                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-amber-500">
                                     <div class="flex items-start gap-3.5">
-                                        <div class="w-12 h-12 rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                            <app-a-icon name="local_mall" size="24px"></app-a-icon>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <h2 class="text-base font-bold text-nutri-text">Marcas Recomendadas</h2>
+                                        <app-a-portal-icon name="guide-brands" size="lg"></app-a-portal-icon>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 mb-1">
+                                                Aprobado en consulta
+                                            </span>
+                                            <h2 class="text-base font-bold text-nutri-text leading-snug">Marcas Recomendadas</h2>
                                             <p class="text-xs text-nutri-muted leading-relaxed mt-1">
                                                 Catálogo visual de productos aprobados en consultorio y opciones saludables del súper.
                                             </p>
@@ -892,13 +893,14 @@
                                 </article>
 
                                 <!-- Guide 3: Free Condiments -->
-                                <article class="card-mobile p-5 space-y-4">
+                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-emerald-500">
                                     <div class="flex items-start gap-3.5">
-                                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                            <app-a-icon name="dining" size="24px"></app-a-icon>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <h2 class="text-base font-bold text-nutri-text">Condimentos Libres</h2>
+                                        <app-a-portal-icon name="guide-condiments" size="lg"></app-a-portal-icon>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 mb-1">
+                                                Sin calorías
+                                            </span>
+                                            <h2 class="text-base font-bold text-nutri-text leading-snug">Condimentos Libres</h2>
                                             <p class="text-xs text-nutri-muted leading-relaxed mt-1">
                                                 Especias y condimentos sin calorías para realzar el sabor de tus comidas diarias.
                                             </p>
@@ -920,13 +922,14 @@
                                 </article>
 
                                 <!-- Guide 4: Appointment Policies -->
-                                <article class="card-mobile p-5 space-y-4">
+                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-cyan-500">
                                     <div class="flex items-start gap-3.5">
-                                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/12 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-                                            <app-a-icon name="policy" size="24px"></app-a-icon>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <h2 class="text-base font-bold text-nutri-text">Políticas de Citas</h2>
+                                        <app-a-portal-icon name="guide-policies" size="lg"></app-a-portal-icon>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 mb-1">
+                                                Tus consultas
+                                            </span>
+                                            <h2 class="text-base font-bold text-nutri-text leading-snug">Políticas de Citas</h2>
                                             <p class="text-xs text-nutri-muted leading-relaxed mt-1">
                                                 Condiciones de confirmación 24 h antes, cancelaciones y cambio a modalidad virtual.
                                             </p>
@@ -961,7 +964,7 @@
                         [class.text-nutri-rose]="activeTab() === 'today'"
                         [class.text-nutri-muted]="activeTab() !== 'today'">
                     <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/12]="activeTab() === 'today'">
+                         [class.bg-nutri-rose/10]="activeTab() === 'today'">
                         <app-a-icon name="home" size="22px"></app-a-icon>
                     </div>
                     <span class="text-[11px] leading-none"
@@ -978,7 +981,7 @@
                         [class.text-nutri-rose]="activeTab() === 'menu'"
                         [class.text-nutri-muted]="activeTab() !== 'menu'">
                     <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/12]="activeTab() === 'menu'">
+                         [class.bg-nutri-rose/10]="activeTab() === 'menu'">
                         <app-a-icon name="restaurant_menu" size="22px"></app-a-icon>
                     </div>
                     <span class="text-[11px] leading-none"
@@ -995,7 +998,7 @@
                         [class.text-nutri-rose]="activeTab() === 'progress'"
                         [class.text-nutri-muted]="activeTab() !== 'progress'">
                     <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/12]="activeTab() === 'progress'">
+                         [class.bg-nutri-rose/10]="activeTab() === 'progress'">
                         <app-a-icon name="insights" size="22px"></app-a-icon>
                     </div>
                     <span class="text-[11px] leading-none"
@@ -1012,7 +1015,7 @@
                         [class.text-nutri-rose]="activeTab() === 'guides'"
                         [class.text-nutri-muted]="activeTab() !== 'guides'">
                     <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/12]="activeTab() === 'guides'">
+                         [class.bg-nutri-rose/10]="activeTab() === 'guides'">
                         <app-a-icon name="menu_book" size="22px"></app-a-icon>
                     </div>
                     <span class="text-[11px] leading-none"

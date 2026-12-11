@@ -7,6 +7,7 @@ import { Title } from '@angular/platform-browser';
 import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
+import { PortalIconComponent } from '../../shared/components/atoms/portal-icon/portal-icon';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -41,6 +42,7 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     CommonModule, 
     ButtonComponent, 
     IconComponent, 
+    PortalIconComponent, 
     NutriImagePipe, 
     MilestoneBadgeComponent, 
     NgOptimizedImage, 
