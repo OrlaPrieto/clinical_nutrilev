@@ -8,8 +8,8 @@ import { ThemeService } from '../../../services/theme.service';
   standalone: true,
   imports: [CommonModule, IconComponent],
   template: `
-    <!-- Solid Dynamic Card Container (Samsung Health Style) -->
-    <div class="p-6 rounded-[2.5rem] border shadow-sm flex flex-row sm:flex-col items-center gap-5 sm:gap-4 transition-all duration-500 group relative w-full sm:w-64 h-auto sm:h-72 justify-between overflow-hidden"
+    <!-- Solid Dynamic Card Container (Responsive Mobile + Tablet Grid Safe) -->
+    <div class="p-4 rounded-3xl border shadow-sm flex flex-row sm:flex-col items-center gap-4 sm:gap-3 transition-all duration-300 group relative w-full h-auto sm:h-full justify-between overflow-hidden"
          [ngClass]="{
            'opacity-100 cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:shadow-nutri-rose/5 dark:hover:shadow-none': unlocked(),
            'opacity-40 cursor-not-allowed select-none bg-slate-50 dark:bg-white/[0.03] border-slate-200/50 dark:border-white/5': !unlocked(),
@@ -30,11 +30,11 @@ import { ThemeService } from '../../../services/theme.service';
       }
 
       <!-- Icon Emblem Container -->
-      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border transition-all duration-700 relative shrink-0 z-10"
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center border transition-all duration-500 relative shrink-0 z-10"
            [ngClass]="unlocked() ? 'bg-white/20 border-white/30 backdrop-blur-sm shadow-inner' : 'bg-slate-200/50 dark:bg-[#121212]/40 border-slate-200/40 dark:border-white/5'">
         
         <!-- Vector Emblem (Option B: Minimalist Sports Shields) -->
-        <div class="relative w-14 h-14 sm:w-18 sm:h-18 flex items-center justify-center transition-transform duration-700">
+        <div class="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-transform duration-500">
           @if (id() === '25-percent') {
             <svg viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(198,130,84,0.25)]">
               <defs>
@@ -99,18 +99,18 @@ import { ThemeService } from '../../../services/theme.service';
       }
 
       <!-- Content -->
-      <div class="text-left sm:text-center space-y-1.5 flex-1 sm:flex-initial relative z-10 w-full">
-        <h4 class="text-[11px] font-black uppercase tracking-[0.2em] serif transition-colors text-left sm:text-center"
+      <div class="text-left sm:text-center space-y-1 flex-1 sm:flex-initial relative z-10 min-w-0 w-full">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider transition-colors text-left sm:text-center"
             [ngClass]="unlocked() ? 'text-white' : 'text-slate-400 dark:text-slate-600'">
           {{ title() }}
         </h4>
-        <p class="text-[9px] font-medium leading-tight text-left sm:text-center max-w-[200px] sm:max-w-none mx-auto"
-           [ngClass]="unlocked() ? 'text-white/80' : 'text-slate-400/80 dark:text-slate-500/60'">{{ description() }}</p>
+        <p class="text-[11px] font-medium leading-snug text-left sm:text-center"
+           [ngClass]="unlocked() ? 'text-white/85' : 'text-slate-400/80 dark:text-slate-500/60'">{{ description() }}</p>
       </div>
 
       <!-- Action Indicator (Pill Button) -->
       @if (unlocked()) {
-        <span class="hidden sm:inline-block text-[7.5px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-white/20 hover:bg-white/35 border border-white/25 text-white transition-all duration-300 relative z-10">
+        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/20 border border-white/25 text-white transition-all duration-200 relative z-10">
           Detalles ↗
         </span>
       }
