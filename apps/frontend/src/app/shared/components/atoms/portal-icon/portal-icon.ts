@@ -43,7 +43,7 @@ export class PortalIconComponent {
       'greeting-morning': 'bg-gradient-to-br from-amber-400/20 via-orange-300/15 to-rose-400/15 border border-amber-400/30 dark:from-amber-400/20 dark:to-rose-400/15 dark:border-amber-400/25',
       'greeting-afternoon': 'bg-gradient-to-br from-orange-400/20 via-rose-400/15 to-amber-300/15 border border-orange-400/30 dark:from-orange-400/20 dark:to-rose-400/15 dark:border-orange-400/25',
       'greeting-evening': 'bg-gradient-to-br from-indigo-500/20 via-violet-500/15 to-sky-500/15 border border-indigo-400/30 dark:from-indigo-500/25 dark:to-violet-500/20 dark:border-indigo-400/30',
-      'goal-target': 'bg-gradient-to-br from-rose-500/15 via-pink-500/10 to-orange-400/15 border border-rose-500/20 dark:from-rose-500/20 dark:to-orange-400/15 dark:border-rose-400/25'
+      'goal-target': 'bg-orange-50 border border-orange-200/80 dark:bg-orange-500/15 dark:border-orange-400/25'
     };
 
     return `flex items-center justify-center shrink-0 shadow-sm ${sizeMap[this.size()]} ${tintMap[this.name()]}`;
