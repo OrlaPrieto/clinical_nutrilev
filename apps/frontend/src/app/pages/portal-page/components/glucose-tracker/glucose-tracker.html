@@ -5,8 +5,8 @@
     
     <div class="space-y-1.5">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold">
-          🩸
+        <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
+          <app-a-icon name="bloodtype" size="18px"></app-a-icon>
         </div>
         <h3 class="text-base md:text-lg font-bold text-nutri-text dark:text-white">
           Control de Glucosa en Sangre
@@ -28,53 +28,53 @@
     </button>
   </div>
 
-  <!-- Stats Grid -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <!-- Stats Grid (2-column compact row on mobile for Latest & Average) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
     
     <!-- Latest Reading Card -->
-    <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-2 shadow-sm">
-      <span class="text-[9px] font-black uppercase text-nutri-text/50 dark:text-slate-400 tracking-wider">Última Lectura</span>
+    <div class="card-mobile p-4 space-y-2">
+      <span class="text-[11px] font-semibold text-nutri-muted block">Última lectura</span>
       @if (latestLog(); as log) {
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-nutri-text dark:text-white">{{ log.glucose_value }}</span>
-          <span class="text-xs font-bold text-nutri-text/50 dark:text-slate-400">mg/dL</span>
+        <div class="flex items-baseline gap-1 tabular-nums">
+          <span class="text-2xl font-extrabold text-nutri-text">{{ log.glucose_value }}</span>
+          <span class="text-xs font-medium text-nutri-muted">mg/dL</span>
         </div>
         @if (latestStatus(); as st) {
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[10px] font-bold border" [ngClass]="st.badgeClass">
-            <app-a-icon [name]="st.icon" size="12px"></app-a-icon>
+          <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border" [ngClass]="st.badgeClass">
+            <app-a-icon [name]="st.icon" size="13px"></app-a-icon>
             <span>{{ st.label }}</span>
           </div>
         }
       } @else {
-        <div class="text-xs text-nutri-text/40 dark:text-slate-500 italic py-1">Sin lecturas registradas</div>
+        <div class="text-xs text-nutri-muted italic py-1">Sin lecturas</div>
       }
     </div>
 
-    <!-- Average Glucose Card -->
-    <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-2 shadow-sm">
-      <span class="text-[9px] font-black uppercase text-nutri-text/50 dark:text-slate-400 tracking-wider">Promedio Histórico</span>
-      <div class="flex items-baseline gap-2">
-        <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+    <!-- Average Glucose Card (Unified neutral dark text) -->
+    <div class="card-mobile p-4 space-y-2">
+      <span class="text-[11px] font-semibold text-nutri-muted block">Promedio histórico</span>
+      <div class="flex items-baseline gap-1 tabular-nums">
+        <span class="text-2xl font-extrabold text-nutri-text">
           {{ averageGlucose() ?? '—' }}
         </span>
-        <span class="text-xs font-bold text-nutri-text/50 dark:text-slate-400">mg/dL</span>
+        <span class="text-xs font-medium text-nutri-muted">mg/dL</span>
       </div>
-      <p class="text-[10px] text-nutri-text/50 dark:text-slate-400">
-        {{ logs().length }} tomas registradas
+      <p class="text-[11px] text-nutri-muted">
+        {{ logs().length }} {{ logs().length === 1 ? 'toma' : 'tomas' }}
       </p>
     </div>
 
     <!-- Target Clinical Range -->
-    <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-2 shadow-sm">
-      <span class="text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider">Rango Objetivo</span>
+    <div class="card-mobile col-span-2 sm:col-span-1 p-4 space-y-2">
+      <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block">Rango objetivo</span>
       <div class="space-y-1 text-xs">
-        <div class="flex justify-between text-nutri-text/70 dark:text-slate-300">
+        <div class="flex justify-between text-nutri-muted">
           <span>En ayunas:</span>
-          <strong class="font-bold text-emerald-600 dark:text-emerald-400">70 – 99 mg/dL</strong>
+          <strong class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">70 – 99 mg/dL</strong>
         </div>
-        <div class="flex justify-between text-nutri-text/70 dark:text-slate-300">
+        <div class="flex justify-between text-nutri-muted">
           <span>2h post-comida:</span>
-          <strong class="font-bold text-emerald-600 dark:text-emerald-400">&lt; 140 mg/dL</strong>
+          <strong class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">&lt; 140 mg/dL</strong>
         </div>
       </div>
     </div>
@@ -93,8 +93,8 @@
       </div>
     } @else if (logs().length === 0) {
       <div class="p-8 rounded-3xl bg-slate-50 dark:bg-white/5 border border-dashed border-slate-200 dark:border-white/10 text-center space-y-3">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-xl">
-          🩺
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+          <app-a-icon name="monitor_heart" size="24px"></app-a-icon>
         </div>
         <div class="space-y-1">
           <p class="text-xs font-bold text-nutri-text dark:text-slate-200">Aún no has registrado lecturas de glucosa</p>
@@ -125,10 +125,16 @@
                     {{ evalInfo.label }}
                   </span>
                 </div>
-                <div class="text-[10px] text-nutri-text/50 dark:text-slate-400 flex items-center gap-2">
-                  <span>📅 {{ log.recorded_at | date:'dd/MM/yyyy · hh:mm a' }}</span>
+                <div class="text-[11px] text-nutri-muted flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span class="inline-flex items-center gap-1">
+                    <app-a-icon name="calendar_today" size="12px" class="text-nutri-muted"></app-a-icon>
+                    <span>{{ log.recorded_at | date:'dd/MM/yyyy · hh:mm a' }}</span>
+                  </span>
                   @if (log.notes) {
-                    <span>• 💬 {{ log.notes }}</span>
+                    <span class="inline-flex items-center gap-1">
+                      <app-a-icon name="chat_bubble_outline" size="12px" class="text-nutri-muted"></app-a-icon>
+                      <span>{{ log.notes }}</span>
+                    </span>
                   }
                 </div>
               </div>
@@ -154,7 +160,7 @@
         <!-- Header -->
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
           <div class="flex items-center gap-2">
-            <span class="text-lg">🩸</span>
+            <app-a-icon name="bloodtype" size="20px" class="text-rose-500"></app-a-icon>
             <h4 class="text-sm font-bold text-nutri-text dark:text-white">Anotar Toma de Glucosa</h4>
           </div>
           <button (click)="closeModal()" class="text-slate-400 hover:text-rose-500 text-xs cursor-pointer">

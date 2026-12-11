@@ -1,33 +1,26 @@
 @if (!selectedRecordForDetail()) {
-<div class="space-y-6">
-    <!-- Header with Toggler (Vibrant Hero Gradient Card) -->
-    <div [ngClass]="getHeroGradientClass()" class="flex flex-col md:flex-row md:items-center justify-between gap-4 text-white p-6 sm:p-8 rounded-[1.75rem] sm:rounded-[2rem] transition-all relative overflow-hidden group">
-        <!-- Background light circle decoration -->
-        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
-        <div class="space-y-1 relative z-10">
-            <h3 class="text-xl font-bold serif italic text-white">Evolución e Historial</h3>
-            <p class="text-[9px] font-bold text-white/80 uppercase tracking-[0.2em]">Registro detallado de progresos</p>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2 relative z-10">
-            <div class="hidden sm:flex bg-white/15 dark:bg-black/25 backdrop-blur-md p-1 rounded-xl border border-white/20">
-                <button (click)="viewMode.set('cards')" 
-                        [class.bg-white]="viewMode() === 'cards'"
-                        [class.text-nutri-rose]="viewMode() === 'cards'"
-                        [class.shadow-sm]="viewMode() === 'cards'"
-                        [class.text-white]="viewMode() !== 'cards'"
-                        class="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">
+<div class="space-y-4">
+    <!-- Compact Single-Line History Header -->
+    <div class="flex items-center justify-between gap-3 px-1">
+        <h3 class="text-base font-bold text-nutri-text leading-tight">Historial de mediciones</h3>
+        <div class="flex items-center gap-2 shrink-0">
+            <div class="hidden sm:flex bg-nutri-surface-elevated p-1 rounded-xl border border-nutri-border/[0.08]">
+                <button type="button"
+                        (click)="viewMode.set('cards')"
+                        [ngClass]="viewMode() === 'cards' ? 'bg-nutri-surface text-nutri-rose shadow-sm' : 'text-nutri-muted'"
+                        class="px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">
                     Tarjetas
                 </button>
-                <button (click)="viewMode.set('table')" 
-                        [class.bg-white]="viewMode() === 'table'"
-                        [class.text-nutri-rose]="viewMode() === 'table'"
-                        [class.shadow-sm]="viewMode() === 'table'"
-                        [class.text-white]="viewMode() !== 'table'"
-                        class="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer">
+                <button type="button"
+                        (click)="viewMode.set('table')"
+                        [ngClass]="viewMode() === 'table' ? 'bg-nutri-surface text-nutri-rose shadow-sm' : 'text-nutri-muted'"
+                        class="px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer">
                     Tabla
                 </button>
             </div>
-            <span class="px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-[9px] font-bold text-white uppercase tracking-widest border border-white/15 transition-colors">{{ history().length }} Reg.</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-nutri-surface-elevated text-nutri-muted border border-nutri-border/[0.08] tabular-nums">
+                {{ history().length }} {{ history().length === 1 ? 'registro' : 'registros' }}
+            </span>
         </div>
     </div>
 
