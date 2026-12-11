@@ -28,11 +28,11 @@
                     <img ngSrc="images/logo.png" alt="Nutrilev Logo" width="100" height="38"
                          class="h-7 w-auto object-contain dark:brightness-110 dark:contrast-125 transition-all duration-300" priority>
 
-                    <!-- Profile & Settings Trigger -->
+                    <!-- Profile & Settings Trigger (Compact Avatar + Tune Icon) -->
                     <button type="button"
                             (click)="openProfileSheet(); $event.stopPropagation()"
                             aria-label="Perfil y ajustes"
-                            class="touch-target flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-nutri-surface border border-nutri-border/[0.08] shadow-card-mobile active:scale-95 transition-transform cursor-pointer">
+                            class="touch-target flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-nutri-surface border border-nutri-border/[0.08] shadow-card-mobile active:scale-95 transition-transform cursor-pointer">
                         <div class="w-8 h-8 rounded-full bg-nutri-rose text-white flex items-center justify-center text-xs font-bold overflow-hidden shrink-0">
                             @if (patient()?.foto_url) {
                                 <img [src]="patient()?.foto_url! | nutriImage:32:32" alt="Perfil" class="w-full h-full object-cover">
@@ -40,8 +40,7 @@
                                 {{ patient()?.nombre ? patient()?.nombre!.charAt(0) : 'P' }}
                             }
                         </div>
-                        <span class="text-xs font-semibold text-nutri-text max-w-[100px] truncate">{{ firstName() }}</span>
-                        <app-a-icon name="tune" size="16px" class="text-nutri-muted"></app-a-icon>
+                        <app-a-icon name="tune" size="17px" class="text-nutri-muted"></app-a-icon>
                     </button>
                 </div>
             </header>
@@ -77,67 +76,87 @@
                 } @else {
 
                     <!-- =========================================================
-                         TAB 1: HOY (Today Hub — Greeting, Appointment, Habits, Quick Actions)
+                         TAB 1: HOY (Today Hub — Greeting, Quick Actions, Habits, Progress, Package)
                          ========================================================= -->
                     @if (activeTab() === 'today') {
-                        <div [@tabAnimation] class="space-y-5">
+                        <div [@tabAnimation] class="space-y-4">
 
-                            <!-- Editorial Wellness Greeting Card -->
-                            <section class="card-mobile p-5 relative overflow-hidden">
+                            <!-- 1. Compact Editorial Wellness Greeting Card -->
+                            <section class="card-mobile px-4 py-3.5 relative overflow-hidden">
                                 <!-- Soft ambient time-of-day aura -->
-                                <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-60"
+                                <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-60"
                                      [ngClass]="greetingPortalIcon() === 'greeting-evening'
                                          ? 'bg-indigo-500/20'
                                          : greetingPortalIcon() === 'greeting-morning'
                                              ? 'bg-amber-400/25'
                                              : 'bg-orange-400/20'"></div>
 
-                                <div class="relative z-10 flex items-center justify-between gap-4">
-                                    <div class="min-w-0 space-y-2 flex-1">
-                                        <!-- Time & Date Eyebrow Pill -->
-                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-nutri-surface-elevated border border-nutri-border/[0.06] text-[11px] font-semibold text-nutri-muted">
+                                <div class="relative z-10 flex items-center justify-between gap-3">
+                                    <div class="min-w-0 space-y-1 flex-1">
+                                        <!-- Time & Date Eyebrow -->
+                                        <p class="text-[11px] font-semibold text-nutri-muted flex items-center gap-1.5">
                                             <span>{{ greetingPrefix() }}</span>
                                             <span class="opacity-40">·</span>
                                             <span>{{ todayDateLabel() }}</span>
-                                        </div>
+                                        </p>
 
                                         <!-- Main Personalized Headline -->
-                                        <h1 class="text-2xl font-extrabold text-nutri-text tracking-tight leading-tight">
+                                        <h1 class="text-xl font-extrabold text-nutri-text tracking-tight leading-tight">
                                             ¡Hola, <span [ngClass]="getHeroTextGradientClass()" class="text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>!
                                         </h1>
 
                                         <!-- Goal Focus Line -->
-                                        <div class="flex items-start gap-2">
-                                            <span class="relative flex h-2 w-2 shrink-0 mt-1.5">
+                                        <div class="flex items-start gap-1.5">
+                                            <span class="relative flex h-1.5 w-1.5 shrink-0 mt-1.5">
                                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-60"></span>
-                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-nutri-rose"></span>
+                                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-nutri-rose"></span>
                                             </span>
-                                            <p class="text-xs text-nutri-muted leading-relaxed">{{ goalSubtitle() }}</p>
+                                            <p class="text-xs text-nutri-muted leading-snug line-clamp-1">{{ goalSubtitle() }}</p>
                                         </div>
                                     </div>
 
                                     <!-- Custom Time-of-Day Duotone Illustration -->
-                                    <app-a-portal-icon [name]="greetingPortalIcon()" size="lg"></app-a-portal-icon>
+                                    <app-a-portal-icon [name]="greetingPortalIcon()" size="md"></app-a-portal-icon>
                                 </div>
                             </section>
 
-                            <!-- Next Appointment Widget -->
-                            <app-appointment-card
-                                [nextAppointment]="nextAppointment()"
-                                [patient]="patient()"
-                                [progressHistory]="progress()"
-                                [showConfirmButtons]="showConfirmButtons()"
-                                [loadingAppointmentAction]="loadingAppointmentAction()"
-                                [appointmentDateStr]="appointmentDateStr()"
-                                [rescheduleWhatsappUrl]="rescheduleWhatsappUrl()"
-                                [hasUnreadPolicies]="hasUnreadPolicies()"
-                                (confirm)="confirmAppointment()"
-                                (cancel)="cancelAppointment()"
-                                (openPolicies)="openPoliciesModal()">
-                            </app-appointment-card>
+                            <!-- 2. Quick Actions (Above the fold: Menú de hoy & Lista de súper) -->
+                            @if (isMenuValid()) {
+                                <section class="grid grid-cols-2 gap-3">
+                                    <button type="button"
+                                            (click)="setActiveTab('menu')"
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
+                                        <div class="flex items-center justify-between w-full">
+                                            <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
+                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
+                                            <p class="text-xs text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
+                                        </div>
+                                    </button>
 
-                            <!-- Integrated Daily Habits Card (Replaces Floating FAB) -->
-                            <section id="daily-habits-section" class="card-mobile p-5 space-y-4">
+                                    <button type="button"
+                                            (click)="openShoppingList()"
+                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
+                                        <div class="flex items-center justify-between w-full">
+                                            <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
+                                            @if (loadingShoppingList()) {
+                                                <div class="w-4 h-4 border-2 border-nutri-rose border-t-transparent rounded-full animate-spin"></div>
+                                            } @else {
+                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
+                                            }
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
+                                            <p class="text-xs text-nutri-muted mt-0.5">Asistente IA</p>
+                                        </div>
+                                    </button>
+                                </section>
+                            }
+
+                            <!-- 3. Integrated Daily Habits Card with Clear Checkbox Indicators -->
+                            <section id="daily-habits-section" class="card-mobile p-4 space-y-3.5">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
                                         <h2 class="text-base font-bold text-nutri-text leading-tight">Hábitos de hoy</h2>
@@ -158,117 +177,122 @@
                                          [style.width.%]="habitsPercentage()"></div>
                                 </div>
 
-                                <!-- 2x2 Tactile Habit Pills -->
+                                <!-- 2x2 Tactile Habit Cards with Top-Right Checkbox Circle -->
                                 <div class="grid grid-cols-2 gap-2.5">
                                     <!-- Water -->
                                     <button type="button"
                                             (click)="toggleHabit('water')"
-                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [attr.aria-pressed]="dailyHabits().water"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().water
-                                                ? 'bg-sky-500/10 border-sky-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().water ? 'bg-sky-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
-                                            <app-a-icon [name]="dailyHabits().water ? 'check' : 'water_drop'" size="18px"></app-a-icon>
+                                             [ngClass]="dailyHabits().water ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                            <app-a-icon name="water_drop" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Agua</p>
                                             <p class="text-[11px] text-nutri-muted truncate">2 litros</p>
                                         </div>
+                                        <!-- Top-Right Checkbox Indicator -->
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                              [ngClass]="dailyHabits().water
+                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
+                                            @if (dailyHabits().water) {
+                                                <app-a-icon name="check" size="13px"></app-a-icon>
+                                            }
+                                        </span>
                                     </button>
 
                                     <!-- Activity -->
                                     <button type="button"
                                             (click)="toggleHabit('activity')"
-                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [attr.aria-pressed]="dailyHabits().activity"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().activity
-                                                ? 'bg-indigo-500/10 border-indigo-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().activity ? 'bg-indigo-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
-                                            <app-a-icon [name]="dailyHabits().activity ? 'check' : 'fitness_center'" size="18px"></app-a-icon>
+                                             [ngClass]="dailyHabits().activity ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                            <app-a-icon name="fitness_center" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Actividad</p>
                                             <p class="text-[11px] text-nutri-muted truncate">30 min</p>
                                         </div>
+                                        <!-- Top-Right Checkbox Indicator -->
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                              [ngClass]="dailyHabits().activity
+                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
+                                            @if (dailyHabits().activity) {
+                                                <app-a-icon name="check" size="13px"></app-a-icon>
+                                            }
+                                        </span>
                                     </button>
 
                                     <!-- Diet -->
                                     <button type="button"
                                             (click)="toggleHabit('diet')"
-                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [attr.aria-pressed]="dailyHabits().diet"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().diet
-                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().diet ? 'bg-nutri-rose text-white' : 'bg-nutri-surface text-nutri-muted'">
-                                            <app-a-icon [name]="dailyHabits().diet ? 'check' : 'restaurant'" size="18px"></app-a-icon>
+                                             [ngClass]="dailyHabits().diet ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                            <app-a-icon name="restaurant" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Mi menú</p>
                                             <p class="text-[11px] text-nutri-muted truncate">Plan diario</p>
                                         </div>
+                                        <!-- Top-Right Checkbox Indicator -->
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                              [ngClass]="dailyHabits().diet
+                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
+                                            @if (dailyHabits().diet) {
+                                                <app-a-icon name="check" size="13px"></app-a-icon>
+                                            }
+                                        </span>
                                     </button>
 
                                     <!-- Sleep -->
                                     <button type="button"
                                             (click)="toggleHabit('sleep')"
-                                            class="touch-target flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            [attr.aria-pressed]="dailyHabits().sleep"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().sleep
-                                                ? 'bg-violet-500/10 border-violet-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.06]'">
+                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().sleep ? 'bg-violet-500 text-white' : 'bg-nutri-surface text-nutri-muted'">
-                                            <app-a-icon [name]="dailyHabits().sleep ? 'check' : 'bedtime'" size="18px"></app-a-icon>
+                                             [ngClass]="dailyHabits().sleep ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                            <app-a-icon name="bedtime" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Descanso</p>
                                             <p class="text-[11px] text-nutri-muted truncate">7–8 horas</p>
                                         </div>
+                                        <!-- Top-Right Checkbox Indicator -->
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                              [ngClass]="dailyHabits().sleep
+                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
+                                            @if (dailyHabits().sleep) {
+                                                <app-a-icon name="check" size="13px"></app-a-icon>
+                                            }
+                                        </span>
                                     </button>
                                 </div>
                             </section>
 
-                            <!-- Quick Actions (Menu & Shopping List) -->
-                            @if (isMenuValid()) {
-                                <section class="grid grid-cols-2 gap-3">
-                                    <button type="button"
-                                            (click)="setActiveTab('menu')"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3.5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
-                                        <div class="flex items-center justify-between w-full">
-                                            <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
-                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
-                                        </div>
-                                        <div>
-                                            <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
-                                            <p class="text-xs text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
-                                        </div>
-                                    </button>
-
-                                    <button type="button"
-                                            (click)="openShoppingList()"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3.5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
-                                        <div class="flex items-center justify-between w-full">
-                                            <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
-                                            @if (loadingShoppingList()) {
-                                                <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-                                            } @else {
-                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
-                                            }
-                                        </div>
-                                        <div>
-                                            <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
-                                            <p class="text-xs text-nutri-muted mt-0.5">Asistente IA</p>
-                                        </div>
-                                    </button>
-                                </section>
-                            }
-
                             <!-- Compact Progress Snapshot Card -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
-                                    class="card-mobile w-full p-5 flex items-center justify-between gap-4 text-left active:scale-[0.98] transition-transform cursor-pointer">
+                                    class="card-mobile w-full p-4 flex items-center justify-between gap-4 text-left active:scale-[0.98] transition-transform cursor-pointer">
                                 <div class="space-y-1 min-w-0">
                                     <p class="text-xs font-semibold text-nutri-muted">
                                         {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
@@ -295,12 +319,13 @@
                                 </div>
 
                                 <!-- Circular Goal Ring -->
-                                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                                <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
                                     <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
                                         <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor"
                                                 class="text-nutri-surface-elevated" fill="transparent" />
                                         <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
-                                                class="text-nutri-rose transition-all duration-700"
+                                                [ngClass]="goalPercentage() >= 100 ? 'text-emerald-500' : 'text-nutri-rose'"
+                                                class="transition-all duration-700"
                                                 fill="transparent"
                                                 [attr.stroke-dasharray]="163.36"
                                                 [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
@@ -353,6 +378,21 @@
                                     </div>
                                 </section>
                             }
+
+                            <!-- 4. Next Appointment & Appointment Package (Moved to bottom of Today feed) -->
+                            <app-appointment-card
+                                [nextAppointment]="nextAppointment()"
+                                [patient]="patient()"
+                                [progressHistory]="progress()"
+                                [showConfirmButtons]="showConfirmButtons()"
+                                [loadingAppointmentAction]="loadingAppointmentAction()"
+                                [appointmentDateStr]="appointmentDateStr()"
+                                [rescheduleWhatsappUrl]="rescheduleWhatsappUrl()"
+                                [hasUnreadPolicies]="hasUnreadPolicies()"
+                                (confirm)="confirmAppointment()"
+                                (cancel)="cancelAppointment()"
+                                (openPolicies)="openPoliciesModal()">
+                            </app-appointment-card>
 
                             <!-- Push Notification Opt-in Banner -->
                             <app-push-notification-banner [userEmail]="patient()?.email || ''" class="block"></app-push-notification-banner>
@@ -946,12 +986,12 @@
                                     </div>
                                 </article>
 
-                                <!-- Guide 4: Appointment Policies -->
-                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-cyan-500">
+                                <!-- Guide 4: Appointment Policies (Unified Neutral/Coral Palette) -->
+                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-nutri-rose/70">
                                     <div class="flex items-start gap-3.5">
                                         <app-a-portal-icon name="guide-policies" size="lg"></app-a-portal-icon>
                                         <div class="min-w-0 flex-1">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 mb-1">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-nutri-rose/10 text-nutri-rose mb-1">
                                                 Tus consultas
                                             </span>
                                             <h2 class="text-base font-bold text-nutri-text leading-snug">Políticas de Citas</h2>
@@ -962,7 +1002,7 @@
                                     </div>
                                     <button type="button"
                                             (click)="openPoliciesModal()"
-                                            class="touch-target w-full flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25 active:scale-[0.98] transition-transform cursor-pointer">
+                                            class="touch-target w-full flex items-center justify-center gap-2 rounded-xl text-xs font-bold bg-nutri-rose/10 text-nutri-rose border border-nutri-rose/20 active:scale-[0.98] transition-transform cursor-pointer">
                                         <app-a-icon name="visibility" size="16px"></app-a-icon>
                                         <span>Ver políticas</span>
                                     </button>
@@ -1131,6 +1171,22 @@
                             </select>
                         </div>
                     </div>
+                </div>
+
+                <!-- Appointment Policies Shortcut in Profile Sheet -->
+                <div class="pt-4 border-t border-nutri-border/[0.08]">
+                    <button type="button"
+                            (click)="closeProfileSheet(); openPoliciesModal()"
+                            class="touch-target w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08] text-left active:scale-[0.98] transition-transform cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <app-a-portal-icon name="guide-policies" size="sm"></app-a-portal-icon>
+                            <div class="min-w-0">
+                                <span class="text-sm font-semibold text-nutri-text block truncate">Políticas de citas</span>
+                                <span class="text-xs text-nutri-muted block truncate">Confirmación 24 h · Cancelaciones · Virtual</span>
+                            </div>
+                        </div>
+                        <app-a-icon name="chevron_right" size="20px" class="text-nutri-muted shrink-0"></app-a-icon>
+                    </button>
                 </div>
 
                 <!-- Safe Logout Action -->
