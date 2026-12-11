@@ -91,8 +91,9 @@
                                             </div>
                                             <div>
                                                 <h4 class="text-sm font-bold text-nutri-text dark:text-slate-200 group-hover/item:text-nutri-rose transition-colors leading-tight">{{ food.name }}</h4>
-                                                <p class="text-[11px] text-nutri-text/50 dark:text-slate-400 mt-0.5 font-medium flex flex-wrap items-center gap-y-1">
-                                                    Porción: <span class="font-bold text-nutri-text dark:text-slate-300 mr-1.5">{{ food.equivalentPortion }}</span>
+                                                <p class="text-[11px] text-nutri-text/50 dark:text-slate-400 mt-0.5 font-medium flex flex-wrap items-center gap-x-1 gap-y-1">
+                                                    <span>Porción:</span>
+                                                    <span class="font-bold text-nutri-text dark:text-slate-300 mr-1">{{ food.equivalentPortion }}</span>
                                                     @if (searchTerm()) {
                                                         <span class="inline-block px-1.5 py-0.5 text-[8px] rounded-md font-extrabold uppercase tracking-widest text-white shrink-0 shadow-sm" [style.background-color]="getCategoryColor(food.category)">
                                                             {{ food.category }}
@@ -118,15 +119,18 @@
                 @if (calculatorFood()) {
                     <div class="absolute inset-0 md:relative md:inset-auto w-full md:w-80 border-t md:border-t-0 md:border-l border-nutri-rose/10 dark:border-white/5 bg-white dark:bg-[#121212] z-50 flex flex-col overflow-hidden animate-slide-in-right">
                         
-                        <!-- Calculator Header -->
-                        <div class="p-6 border-b border-nutri-rose/10 dark:border-white/5 flex items-center justify-between bg-nutri-bg/20 dark:bg-white/5 shrink-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xl">🧮</span>
-                                <h4 class="font-bold text-base text-nutri-text dark:text-slate-200">Conversor de Porciones</h4>
-                            </div>
-                            <button (click)="closeCalculator()" class="md:hidden w-8 h-8 rounded-full hover:bg-nutri-rose/10 dark:hover:bg-white/5 flex items-center justify-center transition-colors text-nutri-rose">
+                        <!-- Calculator Header (Back button on left, vector icon) -->
+                        <div class="px-4 py-3.5 border-b border-nutri-border/[0.08] flex items-center gap-2.5 bg-nutri-surface shrink-0">
+                            <button type="button"
+                                    (click)="closeCalculator()"
+                                    aria-label="Volver a la lista"
+                                    class="md:hidden touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated active:scale-95 flex items-center justify-center transition-transform text-nutri-text shrink-0 cursor-pointer">
                                 <app-a-icon name="arrow_back" size="20px"></app-a-icon>
                             </button>
+                            <div class="w-9 h-9 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                                <app-a-icon name="calculate" size="20px"></app-a-icon>
+                            </div>
+                            <h4 class="font-bold text-base text-nutri-text leading-tight truncate">Conversor de Porciones</h4>
                         </div>
 
                         <!-- Calculator Scroll Content -->
@@ -143,22 +147,35 @@
                                 </p>
                             </div>
 
-                            <!-- Interactive Input -->
-                            <div class="space-y-2">
-                                <label class="text-[10px] font-bold text-nutri-text/40 dark:text-slate-500 uppercase tracking-wider block">Cantidad que deseas consumir</label>
-                                <div class="flex items-center gap-3">
+                            <!-- Interactive Stepper & Manual Input -->
+                            <div class="space-y-2.5">
+                                <label class="text-xs font-semibold text-nutri-muted block">Cantidad que deseas consumir</label>
+                                <div class="flex items-center gap-2.5">
+                                    <button type="button"
+                                            (click)="adjustCalculatorQuantity(-0.5)"
+                                            [disabled]="calculatorQuantity() <= 0.5"
+                                            aria-label="Disminuir porción"
+                                            class="touch-target w-11 h-11 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.1] text-nutri-text flex items-center justify-center active:scale-95 transition-transform disabled:opacity-40 cursor-pointer shrink-0">
+                                        <app-a-icon name="remove" size="20px"></app-a-icon>
+                                    </button>
                                     <input [value]="calculatorQuantity()"
                                            (input)="setCalculatorQuantity($event)"
-                                           type="number" 
-                                           min="0.1" 
+                                           type="number"
+                                           min="0.1"
                                            step="0.5"
-                                           class="w-24 px-4 py-3.5 bg-nutri-bg dark:bg-white/5 rounded-2xl border border-nutri-rose/10 dark:border-white/10 text-base font-extrabold text-nutri-text dark:text-slate-200 outline-none text-center focus:ring-2 focus:ring-nutri-rose/30">
-                                    <div class="flex flex-col">
-                                        <span class="text-sm font-semibold text-nutri-text/60 dark:text-slate-400">
+                                           class="w-20 h-11 px-2 bg-nutri-surface-elevated rounded-2xl border border-nutri-border/[0.12] text-base font-extrabold text-nutri-text outline-none text-center tabular-nums focus:ring-2 focus:ring-nutri-rose/30">
+                                    <button type="button"
+                                            (click)="adjustCalculatorQuantity(0.5)"
+                                            aria-label="Aumentar porción"
+                                            class="touch-target w-11 h-11 rounded-2xl bg-nutri-rose/10 border border-nutri-rose/20 text-nutri-rose flex items-center justify-center active:scale-95 transition-transform cursor-pointer shrink-0">
+                                        <app-a-icon name="add" size="20px"></app-a-icon>
+                                    </button>
+                                    <div class="flex flex-col min-w-0 ml-1">
+                                        <span class="text-sm font-semibold text-nutri-text truncate">
                                             {{ calculatorFood()?.unit }}{{ calculatorQuantity() > 1 && calculatorFood()?.unit?.endsWith('a') ? 'as' : '' }}
                                         </span>
                                         @if (calculatorFood()?.gramsEquivalent) {
-                                            <span class="text-[11px] text-nutri-rose dark:text-rose-400 font-bold leading-none mt-0.5">
+                                            <span class="text-xs text-nutri-rose font-bold leading-none mt-0.5 tabular-nums">
                                                 ≈ {{ getCalculatedGrams() }}g
                                             </span>
                                         }
@@ -205,8 +222,9 @@
                         </div>
 
                         <!-- Calculator Footer -->
-                        <div class="p-6 border-t border-nutri-rose/10 dark:border-white/5 bg-nutri-bg/10 dark:bg-white/5 shrink-0 flex justify-end">
-                            <app-a-button (onClick)="closeCalculator()" label="Aceptar" variant="primary" size="lg"
+                        <div class="p-4 border-t border-nutri-border/[0.08] bg-nutri-surface shrink-0 flex justify-end"
+                             style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+                            <app-a-button (onClick)="closeCalculator()" label="Listo" variant="primary" size="lg"
                                         customClass="!rounded-2xl active:scale-95 transition-all">
                             </app-a-button>
                         </div>
