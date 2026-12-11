@@ -438,7 +438,7 @@
                                             ? 'bg-nutri-surface text-nutri-rose shadow-sm'
                                             : 'text-nutri-muted'">
                                     <app-a-icon name="favorite" size="16px"></app-a-icon>
-                                    <span>Mi Perfil</span>
+                                    <span>Preferencias</span>
                                 </button>
                             </div>
                         </div>
@@ -449,17 +449,12 @@
                             @if (menuSubTab() === 'files') {
                                 <div [@tabAnimation] class="space-y-5">
                                     @if (isMenuValid()) {
-                                        <!-- Plan Validity Pill -->
-                                        <div class="card-mobile p-4 flex items-center justify-between gap-3">
-                                            <div class="flex items-center gap-3 min-w-0">
-                                                <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                                                    <app-a-icon name="schedule" size="20px"></app-a-icon>
-                                                </div>
-                                                <div class="min-w-0">
-                                                    <p class="text-xs font-semibold text-nutri-muted">Plan nutricional activo</p>
-                                                    <p class="text-sm font-bold text-nutri-text truncate">{{ expirationMessage() }}</p>
-                                                </div>
-                                            </div>
+                                        <!-- Compact Informational Status Banner (Differentiated from Interactive Cards) -->
+                                        <div class="px-3.5 py-2.5 rounded-2xl bg-nutri-surface-elevated/80 border border-nutri-border/[0.08] flex items-center gap-2.5">
+                                            <app-a-icon name="schedule" size="18px" class="text-nutri-rose shrink-0"></app-a-icon>
+                                            <p class="text-xs font-medium text-nutri-muted truncate">
+                                                <strong class="font-bold text-nutri-text">Plan activo:</strong> {{ expirationMessage() }}
+                                            </p>
                                         </div>
 
                                         <!-- Downloads & Tools -->
@@ -470,9 +465,7 @@
                                                 @for (m of patient()?.current_menus; track m.url) {
                                                     <a [href]="m.url" target="_blank" rel="noopener noreferrer"
                                                        class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
-                                                        <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                                                            <app-a-icon name="description" size="22px"></app-a-icon>
-                                                        </div>
+                                                        <app-a-portal-icon name="menu-pdf" size="md"></app-a-portal-icon>
                                                         <div class="flex-1 min-w-0">
                                                             <span class="text-[11px] font-semibold text-nutri-rose">Archivo PDF</span>
                                                             <p class="text-sm font-bold text-nutri-text truncate">{{ m.name }}</p>
@@ -485,9 +478,7 @@
                                             } @else if (patient()?.menu_url) {
                                                 <a [href]="patient()?.menu_url" target="_blank" rel="noopener noreferrer"
                                                    class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
-                                                    <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                                                        <app-a-icon name="description" size="22px"></app-a-icon>
-                                                    </div>
+                                                    <app-a-portal-icon name="menu-pdf" size="md"></app-a-portal-icon>
                                                     <div class="flex-1 min-w-0">
                                                         <span class="text-[11px] font-semibold text-nutri-rose">Plan Principal</span>
                                                         <p class="text-sm font-bold text-nutri-text truncate">Ver Menú Digital PDF</p>
@@ -532,14 +523,12 @@
                                         </div>
                                     }
 
-                                    <!-- Clinical Recommendations -->
+                                    <!-- Clinical Recommendations (Custom Duotone Icons) -->
                                     <div class="space-y-3">
                                         <h3 class="text-xs font-bold uppercase tracking-wider text-nutri-muted px-1">Recomendaciones clínicas</h3>
                                         <div class="space-y-2.5">
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                                                    <app-a-icon name="water_drop" size="20px"></app-a-icon>
-                                                </div>
+                                                <app-a-portal-icon name="tip-hydration" size="sm"></app-a-portal-icon>
                                                 <div>
                                                     <h4 class="text-sm font-bold text-nutri-text">Hidratación</h4>
                                                     <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
@@ -549,9 +538,7 @@
                                             </div>
 
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                                    <app-a-icon name="restaurant" size="20px"></app-a-icon>
-                                                </div>
+                                                <app-a-portal-icon name="tip-portions" size="sm"></app-a-portal-icon>
                                                 <div>
                                                     <h4 class="text-sm font-bold text-nutri-text">Control de porciones</h4>
                                                     <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
@@ -561,9 +548,7 @@
                                             </div>
 
                                             <div class="card-mobile p-4 flex items-start gap-3.5">
-                                                <div class="w-10 h-10 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                                                    <app-a-icon name="shopping_basket" size="20px"></app-a-icon>
-                                                </div>
+                                                <app-a-portal-icon name="tip-smart-shop" size="sm"></app-a-portal-icon>
                                                 <div>
                                                     <h4 class="text-sm font-bold text-nutri-text">Compras inteligentes</h4>
                                                     <p class="text-xs text-nutri-muted leading-relaxed mt-0.5">
@@ -620,9 +605,19 @@
                                                     </div>
                                                 }
 
-                                                <p class="text-xs text-nutri-muted leading-relaxed pt-3 border-t border-nutri-border/[0.08]">
-                                                    <strong class="text-nutri-text">Nota:</strong> Si deseas actualizar tus preferencias o alergias, comunícate con tu nutrióloga Velvet De la Cruz.
-                                                </p>
+                                                <div class="pt-3 border-t border-nutri-border/[0.08] space-y-3">
+                                                    <p class="text-xs text-nutri-muted leading-relaxed">
+                                                        <strong class="text-nutri-text">Nota:</strong> Si deseas actualizar tus preferencias o alergias, comunícate con tu nutrióloga Velvet De la Cruz.
+                                                    </p>
+                                                    <a [href]="preferencesWhatsappUrl()"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="touch-target w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.12] text-xs font-bold text-nutri-text active:scale-[0.98] transition-transform cursor-pointer">
+                                                        <app-a-icon name="chat" size="16px" class="text-emerald-600 dark:text-emerald-400"></app-a-icon>
+                                                        <span>Solicitar cambio por WhatsApp</span>
+                                                        <app-a-icon name="open_in_new" size="14px" class="text-nutri-muted"></app-a-icon>
+                                                    </a>
+                                                </div>
                                             </div>
                                         }
 

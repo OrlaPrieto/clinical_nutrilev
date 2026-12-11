@@ -605,6 +605,14 @@ export class PortalPage implements OnInit, OnDestroy {
     return `https://wa.me/526143958598?text=${message}`;
   });
 
+  preferencesWhatsappUrl = computed(() => {
+    const name = this.firstName();
+    const message = encodeURIComponent(
+      `Hola, soy ${name}. Me gustaría solicitar una actualización en mis preferencias alimentarias o alergias de mi plan nutricional.`
+    );
+    return `https://wa.me/526143958598?text=${message}`;
+  });
+
   appointmentDateStr = computed(() => {
     const apt = this.nextAppointment();
     if (!apt || !apt.start) return '';
