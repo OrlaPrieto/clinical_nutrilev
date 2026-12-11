@@ -1173,61 +1173,57 @@
     (acknowledge)="acknowledgePolicies()">
 </app-appointment-policies-modal>
 
-<!-- Cancel Appointment Confirmation Modal -->
-@if (showCancelConfirmModal()) {
-    <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="bg-nutri-surface w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden flex flex-col animate-fade-up border border-nutri-border/[0.08]">
-            <div class="p-6 pb-4 flex flex-col items-center text-center space-y-4">
-                <div class="w-16 h-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mt-2">
-                    <app-a-icon name="warning" size="large"></app-a-icon>
-                </div>
-                <div class="space-y-2">
-                    <h3 class="text-xl font-bold text-nutri-text leading-tight">¿Cancelar tu consulta?</h3>
-                    <p class="text-xs text-nutri-muted max-w-sm px-2 leading-relaxed">
-                        Esta acción cambiará el estado de la cita en el sistema y notificará a tu especialista de nutrición.
-                    </p>
-                </div>
+<!-- Cancel Appointment Confirmation Bottom Sheet -->
+<app-m-bottom-sheet
+    [open]="showCancelConfirmModal()"
+    title="¿Cancelar tu consulta?"
+    subtitle="Se notificará a tu especialista"
+    icon="warning"
+    zIndexClass="z-[110]"
+    (closed)="showCancelConfirmModal.set(false)">
+    <div class="space-y-5">
+        <p class="text-sm text-nutri-muted leading-relaxed">
+            Esta acción cambiará el estado de la cita en el sistema y notificará a tu nutrióloga.
+        </p>
 
-                <!-- Contextual Policy Reminder -->
-                <div class="w-full text-left rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.08] border border-amber-200/70 dark:border-amber-500/20 p-3.5 space-y-2.5">
-                    <div class="flex items-start gap-2.5">
-                        <app-a-icon name="info" size="16px" customClass="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></app-a-icon>
-                        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                            Recuerda que las <strong class="font-bold text-slate-900 dark:text-white">cancelaciones el mismo día</strong> se contabilizan como sesión realizada. Si enfermas o viajas, puedes cambiar tu consulta a <strong class="font-bold text-emerald-700 dark:text-emerald-400">modalidad virtual</strong> para no perder tu sesión.
-                        </p>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-0.5">
-                        <a [href]="virtualAppointmentWhatsappUrl()"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="touch-target inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                            <app-a-icon name="videocam" size="16px"></app-a-icon>
-                            <span>Cambiar a virtual</span>
-                        </a>
-                        <button type="button"
-                                (click)="openPoliciesModal()"
-                                class="touch-target px-2 text-xs font-bold underline underline-offset-2 text-amber-700 dark:text-amber-400 cursor-pointer">
-                            Ver políticas
-                        </button>
-                    </div>
-                </div>
+        <!-- Contextual Policy Reminder -->
+        <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.08] border border-amber-200/70 dark:border-amber-500/20 p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+                <app-a-icon name="info" size="18px" customClass="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></app-a-icon>
+                <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Recuerda que las <strong class="font-bold text-slate-900 dark:text-white">cancelaciones el mismo día</strong> se contabilizan como sesión realizada. Si enfermas o viajas, puedes cambiar tu consulta a <strong class="font-bold text-emerald-700 dark:text-emerald-400">modalidad virtual</strong> para no perder tu sesión.
+                </p>
             </div>
-
-            <div class="p-5 pt-4 border-t border-nutri-border/[0.08] bg-nutri-bg/50 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <a [href]="virtualAppointmentWhatsappUrl()"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="touch-target inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <app-a-icon name="videocam" size="16px"></app-a-icon>
+                    <span>Cambiar a virtual</span>
+                </a>
                 <button type="button"
-                        (click)="confirmCancelAppointment()"
-                        class="touch-target w-full rounded-2xl text-sm font-bold bg-rose-600 text-white active:scale-[0.98] transition-transform cursor-pointer">
-                    Sí, cancelar cita
-                </button>
-                <button type="button"
-                        (click)="showCancelConfirmModal.set(false)"
-                        class="touch-target w-full rounded-2xl text-sm font-semibold bg-nutri-surface-elevated text-nutri-text active:scale-[0.98] transition-transform cursor-pointer">
-                    No, mantener cita
+                        (click)="openPoliciesModal()"
+                        class="touch-target px-2 text-xs font-bold underline underline-offset-2 text-amber-700 dark:text-amber-400 cursor-pointer">
+                    Ver políticas
                 </button>
             </div>
         </div>
+
+        <div class="flex flex-col gap-2.5 pt-2">
+            <button type="button"
+                    (click)="confirmCancelAppointment()"
+                    class="touch-target w-full rounded-2xl text-sm font-bold bg-rose-600 text-white active:scale-[0.98] transition-transform cursor-pointer">
+                Sí, cancelar cita
+            </button>
+            <button type="button"
+                    (click)="showCancelConfirmModal.set(false)"
+                    class="touch-target w-full rounded-2xl text-sm font-semibold bg-nutri-surface-elevated text-nutri-text active:scale-[0.98] transition-transform cursor-pointer">
+                No, mantener cita
+            </button>
+        </div>
     </div>
-}
+</app-m-bottom-sheet>
 
 <!-- Milestone Celebration Overlay -->
 @if (activeCelebration()) {

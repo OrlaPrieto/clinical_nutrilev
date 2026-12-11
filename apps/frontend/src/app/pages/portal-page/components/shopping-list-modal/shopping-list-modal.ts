@@ -2,13 +2,14 @@ import { Component, input, output, signal, computed, effect, inject, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
+import { BottomSheetComponent } from '../../../../shared/components/molecules/bottom-sheet/bottom-sheet';
 import { Patient, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-shopping-list-modal',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, IconComponent],
+  imports: [CommonModule, ButtonComponent, IconComponent, BottomSheetComponent],
   templateUrl: './shopping-list-modal.html',
   styleUrl: './shopping-list-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush

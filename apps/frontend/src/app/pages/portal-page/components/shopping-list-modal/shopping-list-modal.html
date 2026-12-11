@@ -1,39 +1,33 @@
-@if (showShoppingModal()) {
-    <div class="fixed inset-0 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-         [ngClass]="isPreview() ? 'z-[260]' : 'z-[100]'">
-        <div class="bg-white dark:bg-[#151515] w-full max-w-lg max-h-[85vh] rounded-[2rem] sm:rounded-[3rem] shadow-2xl overflow-hidden flex flex-col animate-fade-up">
-            <!-- Header -->
-            <div class="p-5 sm:p-8 border-b border-nutri-rose/10 dark:border-white/5 flex items-center justify-between bg-nutri-bg/50 dark:bg-white/5">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 flex items-center justify-center text-nutri-rose shadow-inner">
-                        <app-a-icon name="shopping_cart"></app-a-icon>
-                    </div>
-                    <div>
-                        <h3 class="text-xl sm:text-2xl font-bold serif text-nutri-text dark:text-white leading-none">Lista de Súper</h3>
-                        <p class="text-[9px] sm:text-[10px] text-nutri-rose font-black uppercase tracking-widest mt-1">Nutrilev</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 sm:gap-3">
-                    @if (!loadingShoppingList() && shoppingList().length > 0 && !hasShoppingError()) {
-                        <button (click)="retryShoppingList()" 
-                                title="Regenerar lista de compras"
-                                class="w-9 h-9 rounded-xl bg-nutri-rose/5 dark:bg-white/5 border border-nutri-rose/10 dark:border-white/5 flex items-center justify-center text-nutri-rose hover:bg-nutri-rose/10 dark:hover:bg-white/10 transition-colors shrink-0">
-                            <app-a-icon name="refresh" size="18px"></app-a-icon>
-                        </button>
-                        <button (click)="toggleAllCategoriesAction()" 
-                                class="text-[10px] sm:text-xs font-bold text-nutri-rose hover:text-nutri-rose/80 dark:text-rose-400 dark:hover:text-rose-300 transition-colors uppercase tracking-widest bg-nutri-rose/5 dark:bg-white/5 px-2.5 py-1.5 rounded-xl border border-nutri-rose/10 dark:border-white/5 flex items-center gap-1">
-                            <app-a-icon [name]="isAllCategoriesCollapsed() ? 'unfold_more' : 'unfold_less'" size="16px"></app-a-icon>
-                            <span>{{ isAllCategoriesCollapsed() ? 'Expandir todo' : 'Colapsar todo' }}</span>
-                        </button>
-                    }
-                    <button (click)="closeShoppingModal()" class="w-10 h-10 rounded-full hover:bg-nutri-rose/10 dark:hover:bg-white/5 flex items-center justify-center transition-colors text-nutri-rose shrink-0">
-                        <app-a-icon name="close"></app-a-icon>
-                    </button>
-                </div>
-            </div>
-      
-            <!-- Content -->
-            <div class="flex-1 overflow-y-auto p-5 sm:p-8 space-y-6 sm:space-y-10 custom-scrollbar">
+<app-m-bottom-sheet
+    [open]="showShoppingModal()"
+    title="Lista de Súper"
+    subtitle="Asistente IA Nutrilev"
+    icon="shopping_cart"
+    [zIndexClass]="isPreview() ? 'z-[260]' : 'z-[105]'"
+    [padded]="false"
+    (closed)="closeShoppingModal()">
+
+    <!-- Header Quick Actions -->
+    <div sheet-header-actions class="flex items-center gap-1.5">
+        @if (!loadingShoppingList() && shoppingList().length > 0 && !hasShoppingError()) {
+            <button type="button"
+                    (click)="retryShoppingList()"
+                    title="Regenerar lista de compras"
+                    aria-label="Regenerar lista"
+                    class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated flex items-center justify-center text-nutri-rose active:scale-95 transition-transform cursor-pointer">
+                <app-a-icon name="refresh" size="18px"></app-a-icon>
+            </button>
+            <button type="button"
+                    (click)="toggleAllCategoriesAction()"
+                    [attr.aria-label]="isAllCategoriesCollapsed() ? 'Expandir todo' : 'Colapsar todo'"
+                    class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated flex items-center justify-center text-nutri-rose active:scale-95 transition-transform cursor-pointer">
+                <app-a-icon [name]="isAllCategoriesCollapsed() ? 'unfold_more' : 'unfold_less'" size="18px"></app-a-icon>
+            </button>
+        }
+    </div>
+
+    <!-- Content -->
+    <div class="p-5 space-y-5">
                 @if (loadingShoppingList()) {
                     <div class="flex flex-col items-center justify-center py-12 px-4 space-y-6">
                         <!-- Progress Circle / Spinner -->
@@ -159,34 +153,34 @@
                 }
             </div>
         
-            <!-- Footer -->
-            <div class="p-5 sm:p-8 bg-nutri-bg/50 dark:bg-white/5 border-t border-nutri-rose/10 dark:border-white/5 flex flex-col sm:flex-row gap-3">
-                @if (hasShoppingError()) {
-                    <app-a-button (onClick)="retryShoppingList()" label="Reintentar Generar" variant="primary" size="lg"
-                                class="w-full sm:flex-1"
-                                customClass="!rounded-2xl !shadow-xl !shadow-nutri-rose/20 active:scale-95 transition-all">
-                    </app-a-button>
-                    <app-a-button (onClick)="closeShoppingModal()" label="Cerrar" variant="outline" size="lg"
-                                class="w-full sm:flex-1"
-                                customClass="!rounded-2xl active:scale-95 transition-all">
-                    </app-a-button>
-                }
-                @if (!loadingShoppingList() && !hasShoppingError() && shoppingList().length > 0) {
-                    <app-a-button (onClick)="shareShoppingList()" label="Compartir Lista" variant="primary" size="lg"
-                                 icon="share"
-                                 [disabled]="isGeneratingPdf()"
-                                 class="w-full sm:flex-1"
-                                 customClass="!rounded-2xl !bg-[#ff6b9b] !border-none hover:!bg-[#e05686] !text-white active:scale-95 transition-all !shadow-xl !shadow-pink-500/15">
-                    </app-a-button>
-                    <app-a-button (onClick)="printShoppingList()" label="Descargar PDF" variant="outline" size="lg"
-                                 icon="download"
-                                 [loading]="isGeneratingPdf()"
-                                 [disabled]="isGeneratingPdf()"
-                                 class="w-full sm:flex-1"
-                                 customClass="!rounded-2xl !border-nutri-rose/20 !text-nutri-rose active:scale-95 transition-all">
-                    </app-a-button>
-                }
-            </div>
-        </div>
+    <!-- Sticky Sheet Footer -->
+    <div sheet-footer
+         class="p-4 bg-nutri-surface border-t border-nutri-border/[0.08] flex gap-2.5 shrink-0"
+         style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+        @if (hasShoppingError()) {
+            <app-a-button (onClick)="retryShoppingList()" label="Reintentar" variant="primary" size="lg"
+                        class="flex-1"
+                        customClass="!rounded-2xl active:scale-95 transition-all">
+            </app-a-button>
+            <app-a-button (onClick)="closeShoppingModal()" label="Cerrar" variant="outline" size="lg"
+                        class="flex-1"
+                        customClass="!rounded-2xl active:scale-95 transition-all">
+            </app-a-button>
+        }
+        @if (!loadingShoppingList() && !hasShoppingError() && shoppingList().length > 0) {
+            <app-a-button (onClick)="shareShoppingList()" label="Compartir" variant="primary" size="lg"
+                         icon="share"
+                         [disabled]="isGeneratingPdf()"
+                         class="flex-1"
+                         customClass="!rounded-2xl active:scale-95 transition-all">
+            </app-a-button>
+            <app-a-button (onClick)="printShoppingList()" label="PDF" variant="outline" size="lg"
+                         icon="download"
+                         [loading]="isGeneratingPdf()"
+                         [disabled]="isGeneratingPdf()"
+                         class="flex-1"
+                         customClass="!rounded-2xl active:scale-95 transition-all">
+            </app-a-button>
+        }
     </div>
-}
+</app-m-bottom-sheet>
