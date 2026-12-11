@@ -162,18 +162,14 @@
                                         <h2 class="text-base font-bold text-nutri-text leading-tight">Hábitos de hoy</h2>
                                         <p class="text-xs text-nutri-muted mt-0.5">Toca cada hábito al completarlo</p>
                                     </div>
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums"
-                                          [ngClass]="habitsPercentage() === 100
-                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                                            : 'bg-nutri-rose/10 text-nutri-rose'">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums bg-nutri-rose/10 text-nutri-rose">
                                         {{ habitsPercentage() }}%
                                     </span>
                                 </div>
 
                                 <!-- Linear Progress Bar -->
                                 <div class="h-2 w-full bg-nutri-surface-elevated rounded-full overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-500 ease-out"
-                                         [ngClass]="habitsPercentage() === 100 ? 'bg-emerald-500' : 'bg-nutri-rose'"
+                                    <div class="h-full rounded-full bg-nutri-rose transition-all duration-500 ease-out"
                                          [style.width.%]="habitsPercentage()"></div>
                                 </div>
 
@@ -185,10 +181,10 @@
                                             [attr.aria-pressed]="dailyHabits().water"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().water
-                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().water ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                             [ngClass]="dailyHabits().water ? 'bg-nutri-rose/15 text-nutri-rose' : 'bg-nutri-surface text-nutri-rose'">
                                             <app-a-icon name="water_drop" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
@@ -198,7 +194,7 @@
                                         <!-- Top-Right Checkbox Indicator -->
                                         <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
                                               [ngClass]="dailyHabits().water
-                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  ? 'bg-nutri-rose border-2 border-nutri-rose text-white'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().water) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -212,10 +208,10 @@
                                             [attr.aria-pressed]="dailyHabits().activity"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().activity
-                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().activity ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                             [ngClass]="dailyHabits().activity ? 'bg-nutri-rose/15 text-nutri-rose' : 'bg-nutri-surface text-nutri-rose'">
                                             <app-a-icon name="fitness_center" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
@@ -225,7 +221,7 @@
                                         <!-- Top-Right Checkbox Indicator -->
                                         <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
                                               [ngClass]="dailyHabits().activity
-                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  ? 'bg-nutri-rose border-2 border-nutri-rose text-white'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().activity) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -239,10 +235,10 @@
                                             [attr.aria-pressed]="dailyHabits().diet"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().diet
-                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().diet ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                             [ngClass]="dailyHabits().diet ? 'bg-nutri-rose/15 text-nutri-rose' : 'bg-nutri-surface text-nutri-rose'">
                                             <app-a-icon name="restaurant" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
@@ -252,7 +248,7 @@
                                         <!-- Top-Right Checkbox Indicator -->
                                         <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
                                               [ngClass]="dailyHabits().diet
-                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  ? 'bg-nutri-rose border-2 border-nutri-rose text-white'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().diet) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -266,10 +262,10 @@
                                             [attr.aria-pressed]="dailyHabits().sleep"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().sleep
-                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().sleep ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-nutri-surface text-nutri-rose'">
+                                             [ngClass]="dailyHabits().sleep ? 'bg-nutri-rose/15 text-nutri-rose' : 'bg-nutri-surface text-nutri-rose'">
                                             <app-a-icon name="bedtime" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
@@ -279,7 +275,7 @@
                                         <!-- Top-Right Checkbox Indicator -->
                                         <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
                                               [ngClass]="dailyHabits().sleep
-                                                  ? 'bg-emerald-500 border-2 border-emerald-500 text-white'
+                                                  ? 'bg-nutri-rose border-2 border-nutri-rose text-white'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().sleep) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -289,13 +285,10 @@
                                 </div>
                             </section>
 
-                            <!-- Compact Progress Snapshot Card (With Brand Goal Icon & Clear Metric Copy) -->
+                            <!-- Compact Progress Snapshot Card (With Brand Goal Icon & Centered Chevron) -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
-                                    class="card-mobile relative w-full p-4 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition-transform cursor-pointer">
-                                <!-- Discreet Navigation Chevron (Top-Right) -->
-                                <app-a-icon name="chevron_right" size="18px" class="absolute top-3.5 right-3.5 text-nutri-muted pointer-events-none"></app-a-icon>
-
+                                    class="card-mobile w-full p-4 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition-transform cursor-pointer">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <app-a-portal-icon name="goal-target" size="md"></app-a-portal-icon>
                                     <div class="space-y-0.5 min-w-0 flex-1">
@@ -324,24 +317,27 @@
                                     </div>
                                 </div>
 
-                                <!-- Circular Goal Ring with Avance Label -->
-                                <div class="flex flex-col items-center shrink-0 pr-4">
-                                    <div class="relative w-14 h-14 flex items-center justify-center">
-                                        <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
-                                            <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor"
-                                                    class="text-nutri-surface-elevated" fill="transparent" />
-                                            <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
-                                                    [ngClass]="goalPercentage() >= 100 ? 'text-emerald-500' : 'text-nutri-rose'"
-                                                    class="transition-all duration-700"
-                                                    fill="transparent"
-                                                    [attr.stroke-dasharray]="163.36"
-                                                    [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
-                                        </svg>
-                                        <span class="absolute text-xs font-extrabold text-nutri-text tabular-nums">
-                                            {{ goalPercentage() | number:'1.0-0' }}%
-                                        </span>
+                                <!-- Circular Goal Ring + Vertically Centered Navigation Chevron -->
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <div class="flex flex-col items-center">
+                                        <div class="relative w-14 h-14 flex items-center justify-center">
+                                            <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor"
+                                                        class="text-nutri-surface-elevated" fill="transparent" />
+                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
+                                                        [ngClass]="goalPercentage() >= 100 ? 'text-emerald-500' : 'text-nutri-rose'"
+                                                        class="transition-all duration-700"
+                                                        fill="transparent"
+                                                        [attr.stroke-dasharray]="163.36"
+                                                        [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
+                                            </svg>
+                                            <span class="absolute text-xs font-extrabold text-nutri-text tabular-nums">
+                                                {{ goalPercentage() | number:'1.0-0' }}%
+                                            </span>
+                                        </div>
+                                        <span class="text-[10px] font-semibold text-nutri-muted -mt-0.5">avance</span>
                                     </div>
-                                    <span class="text-[10px] font-semibold text-nutri-muted -mt-0.5">avance</span>
+                                    <app-a-icon name="chevron_right" size="20px" class="text-nutri-muted shrink-0"></app-a-icon>
                                 </div>
                             </button>
 

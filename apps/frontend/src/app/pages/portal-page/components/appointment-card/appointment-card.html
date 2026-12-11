@@ -219,12 +219,12 @@
                 </div>
             }
 
-            <!-- Card Footer: Quick Policies Action + Expand Dates Toggle -->
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-nutri-border/[0.06]">
+            <!-- Card Footer: Prominent Secondary Policies Pill Button + Expand Dates Toggle -->
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-nutri-border/[0.06]">
                 <button type="button"
                         (click)="triggerOpenPolicies()"
-                        class="touch-target inline-flex items-center gap-1.5 text-xs font-semibold text-nutri-muted active:scale-95 transition-transform cursor-pointer">
-                    <app-a-icon name="policy" size="16px" class="text-nutri-rose"></app-a-icon>
+                        class="touch-target inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.12] text-xs font-semibold text-nutri-text shadow-2xs active:scale-95 transition-transform cursor-pointer">
+                    <app-a-icon name="policy" size="16px" class="text-nutri-rose shrink-0"></app-a-icon>
                     <span>Políticas del paquete</span>
                     @if (hasUnreadPolicies()) {
                         <span class="relative flex h-2 w-2 shrink-0">
@@ -232,11 +232,12 @@
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-nutri-rose"></span>
                         </span>
                     }
+                    <app-a-icon name="chevron_right" size="16px" class="text-nutri-muted -mr-1 shrink-0"></app-a-icon>
                 </button>
 
                 <button type="button"
                         (click)="showDetailedTimeline.set(!showDetailedTimeline())"
-                        class="touch-target inline-flex items-center gap-1 text-xs font-bold text-nutri-rose active:scale-95 transition-transform cursor-pointer">
+                        class="touch-target inline-flex items-center gap-1 px-2 text-xs font-bold text-nutri-rose active:scale-95 transition-transform cursor-pointer shrink-0">
                     <span>{{ showDetailedTimeline() ? 'Ocultar fechas' : 'Ver fechas' }}</span>
                     <app-a-icon [name]="showDetailedTimeline() ? 'expand_less' : 'expand_more'" size="18px"></app-a-icon>
                 </button>
