@@ -823,9 +823,14 @@
                                 </div>
                             }
 
-                            <!-- Sub-Tab 3.2: 3D Analysis & Trend Chart -->
+                            <!-- Sub-Tab 3.2: Trend Chart First, then 3D Body Analysis -->
                             @if (progressSubTab() === 'analysis') {
                                 <div [@tabAnimation] class="space-y-6">
+                                    <app-progress-chart-svg
+                                        [progress]="progress()"
+                                        [patient]="patient()">
+                                    </app-progress-chart-svg>
+
                                     @if (latestProgress()) {
                                         @defer (on idle) {
                                             <app-progress-analytic-card
@@ -838,11 +843,6 @@
                                             </div>
                                         }
                                     }
-
-                                    <app-progress-chart-svg
-                                        [progress]="progress()"
-                                        [patient]="patient()">
-                                    </app-progress-chart-svg>
                                 </div>
                             }
 

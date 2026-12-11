@@ -133,10 +133,11 @@
                     <!-- Líneas Meta (Goal Target Lines) -->
                     @for (line of activeLines(); track line.key) {
                         @if (line.targetY !== null) {
-                            <g class="opacity-30 transition-all duration-300">
+                            <g class="opacity-70 transition-all duration-300">
                                 <line x1="0" [attr.y1]="line.targetY" x2="400" [attr.y2]="line.targetY"
                                       [attr.stroke]="line.color" stroke-width="1" stroke-dasharray="3 3" />
-                                <text x="402" [attr.y]="line.targetY + 2.5"
+                                <text x="398" [attr.y]="line.targetY - 4"
+                                      text-anchor="end"
                                       [attr.fill]="line.color"
                                       class="text-[7px] font-black uppercase tracking-wider">
                                     META: {{ line.targetValue }}{{ line.unit }}
