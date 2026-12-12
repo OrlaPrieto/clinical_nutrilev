@@ -83,7 +83,7 @@
                             <!-- 1. Hero Editorial Wellness Greeting Card (Soft Mesh Gradient) -->
                             <section class="card-mobile card-hero-mesh px-4 py-4 relative overflow-hidden">
                                 <!-- Botanical Brand Watermark -->
-                                <app-a-nutrilev-leaf-watermark class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-leaf-watermark>
+                                <app-a-nutrilev-card-watermark variant="saludo" class="text-orange-500 dark:text-orange-400" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
 
                                 <div class="relative z-10 flex items-center justify-between gap-3">
                                     <div class="min-w-0 space-y-1 flex-1">
@@ -126,7 +126,7 @@
                                         <div class="absolute inset-0 pointer-events-none"
                                              style="background: radial-gradient(circle at 18% 18%, rgb(var(--nutri-rose-rgb) / 0.08) 0%, rgba(255, 138, 101, 0.05) 45%, transparent 75%);"></div>
                                         <!-- Botanical Watermark -->
-                                        <app-a-nutrilev-leaf-watermark class="text-nutri-rose"></app-a-nutrilev-leaf-watermark>
+                                        <app-a-nutrilev-card-watermark variant="menu" class="text-nutri-rose"></app-a-nutrilev-card-watermark>
                                         <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
                                             <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
@@ -144,7 +144,7 @@
                                         <div class="absolute inset-0 pointer-events-none"
                                              style="background: radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.08) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 75%);"></div>
                                         <!-- Botanical Watermark -->
-                                        <app-a-nutrilev-leaf-watermark class="text-emerald-600 dark:text-emerald-400"></app-a-nutrilev-leaf-watermark>
+                                        <app-a-nutrilev-card-watermark variant="super" class="text-emerald-600 dark:text-emerald-400"></app-a-nutrilev-card-watermark>
                                         <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
                                             @if (loadingShoppingList()) {
@@ -162,7 +162,9 @@
                             }
 
                             <!-- 3. Integrated Daily Habits Card with Clear Checkbox Indicators -->
-                            <section id="daily-habits-section" class="card-mobile p-4 space-y-3.5">
+                            <section id="daily-habits-section" class="card-mobile p-4 relative overflow-hidden">
+                                <app-a-nutrilev-card-watermark variant="habitos" class="text-teal-600 dark:text-teal-400" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                <div class="relative z-10 space-y-3.5">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
                                         <h2 class="text-base font-bold text-nutri-text leading-tight">Hábitos de hoy</h2>
@@ -285,13 +287,14 @@
                                         </span>
                                     </button>
                                 </div>
+                                </div>
                             </section>
 
                             <!-- Compact Progress Snapshot Card (With Brand Goal Icon, Watermark & Centered Chevron) -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
                                     class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left relative overflow-hidden">
-                                <app-a-nutrilev-leaf-watermark class="text-orange-500"></app-a-nutrilev-leaf-watermark>
+                                <app-a-nutrilev-card-watermark variant="meta" class="text-orange-500"></app-a-nutrilev-card-watermark>
                                 <div class="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                                     <app-a-portal-icon name="goal-target" size="md"></app-a-portal-icon>
                                     <div class="space-y-0.5 min-w-0 flex-1">
@@ -467,26 +470,28 @@
                                             @if (patient()?.current_menus && patient()?.current_menus!.length > 0) {
                                                 @for (m of patient()?.current_menus; track m.url) {
                                                     <a [href]="m.url" target="_blank" rel="noopener noreferrer"
-                                                       class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
-                                                        <app-a-portal-icon name="menu-pdf" size="md"></app-a-portal-icon>
-                                                        <div class="flex-1 min-w-0">
+                                                       class="card-mobile card-interactive p-4 flex items-center gap-3.5 relative overflow-hidden">
+                                                        <app-a-nutrilev-card-watermark variant="menu" class="text-nutri-rose"></app-a-nutrilev-card-watermark>
+                                                        <app-a-portal-icon name="menu-pdf" size="md" class="relative z-10"></app-a-portal-icon>
+                                                        <div class="relative z-10 flex-1 min-w-0">
                                                             <span class="text-[11px] font-semibold text-nutri-rose">Archivo PDF</span>
                                                             <p class="text-sm font-bold text-nutri-text truncate">{{ m.name }}</p>
                                                         </div>
-                                                        <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
+                                                        <div class="relative z-10 w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
                                                             <app-a-icon name="download" size="18px"></app-a-icon>
                                                         </div>
                                                     </a>
                                                 }
                                             } @else if (patient()?.menu_url) {
                                                 <a [href]="patient()?.menu_url" target="_blank" rel="noopener noreferrer"
-                                                   class="card-mobile p-4 flex items-center gap-3.5 active:scale-[0.98] transition-transform cursor-pointer">
-                                                    <app-a-portal-icon name="menu-pdf" size="md"></app-a-portal-icon>
-                                                    <div class="flex-1 min-w-0">
+                                                   class="card-mobile card-interactive p-4 flex items-center gap-3.5 relative overflow-hidden">
+                                                    <app-a-nutrilev-card-watermark variant="menu" class="text-nutri-rose"></app-a-nutrilev-card-watermark>
+                                                    <app-a-portal-icon name="menu-pdf" size="md" class="relative z-10"></app-a-portal-icon>
+                                                    <div class="relative z-10 flex-1 min-w-0">
                                                         <span class="text-[11px] font-semibold text-nutri-rose">Plan Principal</span>
                                                         <p class="text-sm font-bold text-nutri-text truncate">Ver Menú Digital PDF</p>
                                                     </div>
-                                                    <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
+                                                    <div class="relative z-10 w-10 h-10 rounded-full bg-nutri-surface-elevated text-nutri-rose flex items-center justify-center shrink-0">
                                                         <app-a-icon name="open_in_new" size="18px"></app-a-icon>
                                                     </div>
                                                 </a>
@@ -495,16 +500,17 @@
                                             <!-- Shopping List Trigger -->
                                             <button type="button"
                                                     (click)="openShoppingList()"
-                                                    class="card-mobile w-full p-4 flex items-center gap-3.5 text-left active:scale-[0.98] transition-transform cursor-pointer">
-                                                <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
-                                                <div class="flex-1 min-w-0">
+                                                    class="card-mobile card-interactive w-full p-4 flex items-center gap-3.5 text-left relative overflow-hidden">
+                                                <app-a-nutrilev-card-watermark variant="super" class="text-emerald-600 dark:text-emerald-400"></app-a-nutrilev-card-watermark>
+                                                <app-a-portal-icon name="shopping-list" size="md" class="relative z-10"></app-a-portal-icon>
+                                                <div class="relative z-10 flex-1 min-w-0">
                                                     <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Asistente IA</span>
                                                     <p class="text-sm font-bold text-nutri-text truncate">Lista de Súper Inteligente</p>
                                                 </div>
                                                 @if (loadingShoppingList()) {
-                                                    <div class="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                                                    <div class="relative z-10 w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
                                                 } @else {
-                                                    <div class="w-10 h-10 rounded-full bg-nutri-surface-elevated text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                    <div class="relative z-10 w-10 h-10 rounded-full bg-nutri-surface-elevated text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                                                         <app-a-icon name="chevron_right" size="20px"></app-a-icon>
                                                     </div>
                                                 }
@@ -743,7 +749,9 @@
                                     </div>
 
                                     <!-- Calm Elevated Clinical Metrics Card -->
-                                    <div class="card-mobile p-5 space-y-4">
+                                    <div class="card-mobile p-5 relative overflow-hidden">
+                                        <app-a-nutrilev-card-watermark variant="meta" class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                        <div class="relative z-10 space-y-4">
                                         <div class="flex items-center justify-between gap-2">
                                             <h3 class="text-base font-bold text-nutri-text">Último registro clínico</h3>
                                             <span class="text-xs font-medium text-nutri-muted">
@@ -797,12 +805,15 @@
                                                 }
                                             </div>
                                         </div>
+                                        </div>
                                     </div>
 
                                     <!-- Milestones (Estrellas Nutrilev) -->
-                                    <div class="card-mobile p-5 space-y-5">
+                                    <div class="card-mobile p-5 relative overflow-hidden">
+                                        <app-a-nutrilev-card-watermark variant="saludo" class="text-amber-500" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                        <div class="relative z-10 space-y-5">
                                         <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                            <div class="w-9 h-9 nutri-leaf-icon-sm bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
                                                 <app-a-icon name="military_tech" size="20px"></app-a-icon>
                                             </div>
                                             <div>
@@ -821,6 +832,7 @@
                                                     (click)="openMilestoneModal(ms)">
                                                 </app-m-milestone-badge>
                                             }
+                                        </div>
                                         </div>
                                     </div>
                                 </div>
@@ -907,7 +919,9 @@
 
                             <div class="space-y-4">
                                 <!-- Guide 1: SMAE Equivalents -->
-                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-rose-500">
+                                <article class="card-mobile p-5 relative overflow-hidden border-l-4 border-l-rose-500">
+                                    <app-a-nutrilev-card-watermark variant="menu" class="text-rose-500" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                    <div class="relative z-10 space-y-4">
                                     <div class="flex items-start gap-3.5">
                                         <app-a-portal-icon name="guide-equivalents" size="lg"></app-a-portal-icon>
                                         <div class="min-w-0 flex-1">
@@ -933,10 +947,13 @@
                                             <span>PDF</span>
                                         </a>
                                     </div>
+                                    </div>
                                 </article>
 
                                 <!-- Guide 2: Recommended Brands -->
-                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-amber-500">
+                                <article class="card-mobile p-5 relative overflow-hidden border-l-4 border-l-amber-500">
+                                    <app-a-nutrilev-card-watermark variant="super" class="text-amber-500" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                    <div class="relative z-10 space-y-4">
                                     <div class="flex items-start gap-3.5">
                                         <app-a-portal-icon name="guide-brands" size="lg"></app-a-portal-icon>
                                         <div class="min-w-0 flex-1">
@@ -961,10 +978,13 @@
                                             <span>PDF</span>
                                         </a>
                                     </div>
+                                    </div>
                                 </article>
 
                                 <!-- Guide 3: Free Condiments -->
-                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-emerald-500">
+                                <article class="card-mobile p-5 relative overflow-hidden border-l-4 border-l-emerald-500">
+                                    <app-a-nutrilev-card-watermark variant="saludo" class="text-emerald-600 dark:text-emerald-400" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                    <div class="relative z-10 space-y-4">
                                     <div class="flex items-start gap-3.5">
                                         <app-a-portal-icon name="guide-condiments" size="lg"></app-a-portal-icon>
                                         <div class="min-w-0 flex-1">
@@ -990,10 +1010,13 @@
                                             <span>PDF</span>
                                         </a>
                                     </div>
+                                    </div>
                                 </article>
 
                                 <!-- Guide 4: Appointment Policies (Unified Neutral/Coral Palette) -->
-                                <article class="card-mobile p-5 space-y-4 border-l-4 border-l-nutri-rose/70">
+                                <article class="card-mobile p-5 relative overflow-hidden border-l-4 border-l-nutri-rose/70">
+                                    <app-a-nutrilev-card-watermark variant="citas" class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                    <div class="relative z-10 space-y-4">
                                     <div class="flex items-start gap-3.5">
                                         <app-a-portal-icon name="guide-policies" size="lg"></app-a-portal-icon>
                                         <div class="min-w-0 flex-1">
@@ -1012,6 +1035,7 @@
                                         <app-a-icon name="visibility" size="16px"></app-a-icon>
                                         <span>Ver políticas</span>
                                     </button>
+                                    </div>
                                 </article>
                             </div>
                         </div>

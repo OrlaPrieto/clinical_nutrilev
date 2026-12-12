@@ -4,6 +4,7 @@ import { PatientService } from '../../../../services/patient';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { IconComponent } from '../../atoms/icon/icon';
 import { ButtonComponent } from '../../atoms/button/button';
+import { NutrilevCardWatermarkComponent } from '../../atoms/card-watermark/nutrilev-card-watermark';
 import { ThemeService } from '../../../../shared/services/theme.service';
 import { Patient } from '@shared/models/interfaces';
 import { AnalyticsService } from '../../../../shared/services/analytics.service';
@@ -12,7 +13,7 @@ import { SMAE_DATABASE, SmaeFood } from '../../../../shared/data/smae-db';
 @Component({
   selector: 'app-o-portal-plan',
   standalone: true,
-  imports: [CommonModule, IconComponent, ButtonComponent],
+  imports: [CommonModule, IconComponent, ButtonComponent, NutrilevCardWatermarkComponent],
   templateUrl: './portal-plan.html',
   styleUrl: './portal-plan.css',
   changeDetection: ChangeDetectionStrategy.OnPush
