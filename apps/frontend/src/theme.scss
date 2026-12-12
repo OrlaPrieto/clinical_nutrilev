@@ -26,11 +26,18 @@
   --nutri-surface-elevated: rgb(var(--nutri-surface-elevated-rgb));
   --nutri-border: rgb(var(--nutri-border-rgb) / 0.08);
 
-  // Theme-tinted Nutrilev card borders & shadows
+  // Theme-tinted Nutrilev card borders & shadows (with crisp top inner sheen)
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.12);
   --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.28);
-  --nutri-card-shadow: 0 2px 10px -2px rgb(var(--nutri-rose-rgb) / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.03);
-  --nutri-card-shadow-hover: 0 8px 20px -6px rgb(var(--nutri-rose-rgb) / 0.14), 0 2px 6px 0 rgb(15 23 42 / 0.04);
+  --nutri-card-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.8), 0 2px 10px -2px rgb(var(--nutri-rose-rgb) / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.03);
+  --nutri-card-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 8px 20px -6px rgb(var(--nutri-rose-rgb) / 0.14), 0 2px 6px 0 rgb(15 23 42 / 0.04);
+
+  // Soft Hero Greeting Mesh Gradient (Clásico: cream, warm peach, blush rose)
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(255, 224, 235, 0.72) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(255, 224, 198, 0.68) 0px, transparent 54%),
+    radial-gradient(at 52% 100%, rgba(255, 246, 240, 0.92) 0px, transparent 62%),
+    linear-gradient(135deg, #fffdf9 0%, #fff6f3 100%);
   
   // Material 3 Color System Overrides
   --mat-sys-primary: var(--nutri-rose);
@@ -58,8 +65,14 @@
   // Subtle dark-mode tinted border & top sheen
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.14);
   --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.30);
-  --nutri-card-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45), inset 0 1px 0 0 rgb(255 255 255 / 0.05);
-  --nutri-card-shadow-hover: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(var(--nutri-rose-rgb) / 0.16), inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+  --nutri-card-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --nutri-card-shadow-hover: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(var(--nutri-rose-rgb) / 0.16), inset 0 1px 0 0 rgb(255 255 255 / 0.09);
+
+  // Dark Hero Greeting Mesh Gradient
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(244, 143, 177, 0.14) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(255, 138, 101, 0.11) 0px, transparent 55%),
+    linear-gradient(135deg, #1f1e24 0%, #17171c 100%);
   
   // Material 3 Palette Overrides for Dark Mode
   --mat-sys-surface: #1A1A1E; // Softer elevated cards background
@@ -82,6 +95,12 @@
   --mat-sys-primary: var(--nutri-rose);
   --mat-sys-on-primary: #ffffff;
   --mat-sys-primary-container: var(--nutri-rose-extra);
+
+  // Sage Hero Greeting Mesh Gradient
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(194, 214, 204, 0.65) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(232, 242, 224, 0.72) 0px, transparent 54%),
+    linear-gradient(135deg, #fbfdfb 0%, #f1f7f3 100%);
 }
 
 // Nutri-Lavender Zen Theme (Morado Zen)
@@ -100,6 +119,12 @@
   --mat-sys-primary: var(--nutri-rose);
   --mat-sys-on-primary: #ffffff;
   --mat-sys-primary-container: var(--nutri-rose-light);
+
+  // Lavender Hero Greeting Mesh Gradient
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(197, 202, 233, 0.65) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(233, 226, 249, 0.72) 0px, transparent 54%),
+    linear-gradient(135deg, #fcfbff 0%, #f3f4fb 100%);
 }
 
 

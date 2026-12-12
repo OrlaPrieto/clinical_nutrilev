@@ -44,7 +44,8 @@
             </header>
 
             <!-- Main Scrollable Viewport -->
-            <main class="max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5 flex-1 w-full min-w-0">
+            <main class="max-w-xl mx-auto px-4 pt-5 space-y-5 flex-1 w-full min-w-0"
+                  style="padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));">
 
                 @if (loading()) {
                     <!-- Native Shimmer Skeleton Loader -->
@@ -79,15 +80,10 @@
                     @if (activeTab() === 'today') {
                         <div [@tabAnimation] class="space-y-4">
 
-                            <!-- 1. Compact Editorial Wellness Greeting Card -->
-                            <section class="card-mobile px-4 py-3.5 relative overflow-hidden">
-                                <!-- Soft ambient time-of-day aura -->
-                                <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-60"
-                                     [ngClass]="greetingPortalIcon() === 'greeting-evening'
-                                         ? 'bg-indigo-500/20'
-                                         : greetingPortalIcon() === 'greeting-morning'
-                                             ? 'bg-amber-400/25'
-                                             : 'bg-orange-400/20'"></div>
+                            <!-- 1. Hero Editorial Wellness Greeting Card (Soft Mesh Gradient) -->
+                            <section class="card-mobile card-hero-mesh px-4 py-4 relative overflow-hidden">
+                                <!-- Botanical Brand Watermark -->
+                                <app-a-nutrilev-leaf-watermark class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-leaf-watermark>
 
                                 <div class="relative z-10 flex items-center justify-between gap-3">
                                     <div class="min-w-0 space-y-1 flex-1">
@@ -113,8 +109,10 @@
                                         </div>
                                     </div>
 
-                                    <!-- Custom Time-of-Day Duotone Illustration -->
-                                    <app-a-portal-icon [name]="greetingPortalIcon()" size="md"></app-a-portal-icon>
+                                    <!-- Glassmorphic Time-of-Day Duotone Illustration -->
+                                    <div class="p-1 rounded-[20px_8px_20px_8px] bg-white/60 dark:bg-white/[0.08] backdrop-blur-md border border-white/75 dark:border-white/15 shadow-sm shrink-0">
+                                        <app-a-portal-icon [name]="greetingPortalIcon()" size="md"></app-a-portal-icon>
+                                    </div>
                                 </div>
                             </section>
 
@@ -127,6 +125,8 @@
                                         <!-- Subtle Brand Rose/Peach Ambient Glow (5-8%) -->
                                         <div class="absolute inset-0 pointer-events-none"
                                              style="background: radial-gradient(circle at 18% 18%, rgb(var(--nutri-rose-rgb) / 0.08) 0%, rgba(255, 138, 101, 0.05) 45%, transparent 75%);"></div>
+                                        <!-- Botanical Watermark -->
+                                        <app-a-nutrilev-leaf-watermark class="text-nutri-rose"></app-a-nutrilev-leaf-watermark>
                                         <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
                                             <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
@@ -143,6 +143,8 @@
                                         <!-- Subtle Leaf Green Ambient Glow (5-8%) -->
                                         <div class="absolute inset-0 pointer-events-none"
                                              style="background: radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.08) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 75%);"></div>
+                                        <!-- Botanical Watermark -->
+                                        <app-a-nutrilev-leaf-watermark class="text-emerald-600 dark:text-emerald-400"></app-a-nutrilev-leaf-watermark>
                                         <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
                                             @if (loadingShoppingList()) {
@@ -177,28 +179,27 @@
                                          [style.width.%]="habitsPercentage()"></div>
                                 </div>
 
-                                <!-- 2x2 Tactile Habit Cards with Top-Right Checkbox Circle (Teal Completed State) -->
+                                <!-- 2x2 Tactile Habit Cards with Distinct Per-Habit Accent Colors -->
                                 <div class="grid grid-cols-2 gap-2.5">
-                                    <!-- Water -->
+                                    <!-- Water (Sky Blue) -->
                                     <button type="button"
                                             (click)="toggleHabit('water')"
                                             [attr.aria-pressed]="dailyHabits().water"
-                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().water
-                                                ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
+                                                ? 'bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().water ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
+                                             [ngClass]="dailyHabits().water ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="water_drop" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Agua</p>
                                             <p class="text-[11px] text-nutri-muted truncate">2 litros</p>
                                         </div>
-                                        <!-- Top-Right Checkbox Indicator -->
-                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-200"
                                               [ngClass]="dailyHabits().water
-                                                  ? 'bg-teal-500 border-2 border-teal-500 text-white'
+                                                  ? 'bg-sky-500 border-2 border-sky-500 text-white animate-habit-pop'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().water) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -206,26 +207,25 @@
                                         </span>
                                     </button>
 
-                                    <!-- Activity -->
+                                    <!-- Activity (Warm Orange/Coral) -->
                                     <button type="button"
                                             (click)="toggleHabit('activity')"
                                             [attr.aria-pressed]="dailyHabits().activity"
-                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().activity
-                                                ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
+                                                ? 'bg-orange-50 dark:bg-orange-500/10 border-orange-200 dark:border-orange-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().activity ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
+                                             [ngClass]="dailyHabits().activity ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="fitness_center" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Actividad</p>
                                             <p class="text-[11px] text-nutri-muted truncate">30 min</p>
                                         </div>
-                                        <!-- Top-Right Checkbox Indicator -->
-                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-200"
                                               [ngClass]="dailyHabits().activity
-                                                  ? 'bg-teal-500 border-2 border-teal-500 text-white'
+                                                  ? 'bg-orange-500 border-2 border-orange-500 text-white animate-habit-pop'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().activity) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -233,26 +233,25 @@
                                         </span>
                                     </button>
 
-                                    <!-- Diet -->
+                                    <!-- Diet (Brand Accent) -->
                                     <button type="button"
                                             (click)="toggleHabit('diet')"
                                             [attr.aria-pressed]="dailyHabits().diet"
-                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().diet
-                                                ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
+                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().diet ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
+                                             [ngClass]="dailyHabits().diet ? 'bg-nutri-rose/15 text-nutri-rose animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="restaurant" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Mi menú</p>
                                             <p class="text-[11px] text-nutri-muted truncate">Plan diario</p>
                                         </div>
-                                        <!-- Top-Right Checkbox Indicator -->
-                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-200"
                                               [ngClass]="dailyHabits().diet
-                                                  ? 'bg-teal-500 border-2 border-teal-500 text-white'
+                                                  ? 'bg-nutri-rose border-2 border-nutri-rose text-white animate-habit-pop'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().diet) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -260,26 +259,25 @@
                                         </span>
                                     </button>
 
-                                    <!-- Sleep -->
+                                    <!-- Sleep (Calm Indigo) -->
                                     <button type="button"
                                             (click)="toggleHabit('sleep')"
                                             [attr.aria-pressed]="dailyHabits().sleep"
-                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all active:scale-[0.97] cursor-pointer"
+                                            class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().sleep
-                                                ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
+                                                ? 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
-                                             [ngClass]="dailyHabits().sleep ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
+                                             [ngClass]="dailyHabits().sleep ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="bedtime" size="18px"></app-a-icon>
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-nutri-text truncate">Descanso</p>
                                             <p class="text-[11px] text-nutri-muted truncate">7–8 horas</p>
                                         </div>
-                                        <!-- Top-Right Checkbox Indicator -->
-                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all"
+                                        <span class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-200"
                                               [ngClass]="dailyHabits().sleep
-                                                  ? 'bg-teal-500 border-2 border-teal-500 text-white'
+                                                  ? 'bg-indigo-500 border-2 border-indigo-500 text-white animate-habit-pop'
                                                   : 'bg-nutri-surface border-2 border-nutri-border/[0.22]'">
                                             @if (dailyHabits().sleep) {
                                                 <app-a-icon name="check" size="13px"></app-a-icon>
@@ -289,11 +287,12 @@
                                 </div>
                             </section>
 
-                            <!-- Compact Progress Snapshot Card (With Brand Goal Icon & Centered Chevron) -->
+                            <!-- Compact Progress Snapshot Card (With Brand Goal Icon, Watermark & Centered Chevron) -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
-                                    class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left">
-                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left relative overflow-hidden">
+                                <app-a-nutrilev-leaf-watermark class="text-orange-500"></app-a-nutrilev-leaf-watermark>
+                                <div class="relative z-10 flex items-center gap-3 min-w-0 flex-1">
                                     <app-a-portal-icon name="goal-target" size="md"></app-a-portal-icon>
                                     <div class="space-y-0.5 min-w-0 flex-1">
                                         <p class="text-xs font-semibold text-nutri-muted truncate">
@@ -1021,25 +1020,23 @@
             </main>
         </div>
 
-        <!-- Native 4-Tab Bottom Navigation Bar -->
-        <nav class="fixed bottom-0 left-0 right-0 z-40 bg-nutri-surface/90 backdrop-blur-xl border-t border-nutri-border/[0.08] px-2 pt-2 shadow-sheet transition-colors duration-300"
-             role="tablist"
-             aria-label="Navegación principal"
-             style="padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));">
-            <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+        <!-- Floating Glass Dock Navigation Bar ("Isla Flotante") -->
+        <div class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-4"
+             style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+            <nav class="pointer-events-auto max-w-md mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-full bg-white/85 dark:bg-[#18181c]/85 backdrop-blur-xl border border-nutri-rose/15 dark:border-white/10 shadow-[0_12px_32px_-8px_rgb(var(--nutri-rose-rgb)/0.22),0_4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300"
+                 role="tablist"
+                 aria-label="Navegación principal">
                 <!-- Hoy -->
                 <button type="button"
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'today'"
                         (click)="setActiveTab('today')"
-                        class="touch-target flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
-                        [class.text-nutri-rose]="activeTab() === 'today'"
-                        [class.text-nutri-muted]="activeTab() !== 'today'">
-                    <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/10]="activeTab() === 'today'">
-                        <app-a-icon name="home" size="22px"></app-a-icon>
-                    </div>
-                    <span class="text-[11px] leading-none"
+                        class="touch-target flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                        [ngClass]="activeTab() === 'today'
+                            ? 'nutri-dock-active text-white'
+                            : 'text-nutri-muted hover:text-nutri-text'">
+                    <app-a-icon name="home" size="20px"></app-a-icon>
+                    <span class="text-[10px] leading-none"
                           [class.font-bold]="activeTab() === 'today'"
                           [class.font-medium]="activeTab() !== 'today'">Hoy</span>
                 </button>
@@ -1049,14 +1046,12 @@
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'menu'"
                         (click)="setActiveTab('menu')"
-                        class="touch-target flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
-                        [class.text-nutri-rose]="activeTab() === 'menu'"
-                        [class.text-nutri-muted]="activeTab() !== 'menu'">
-                    <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/10]="activeTab() === 'menu'">
-                        <app-a-icon name="restaurant_menu" size="22px"></app-a-icon>
-                    </div>
-                    <span class="text-[11px] leading-none"
+                        class="touch-target flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                        [ngClass]="activeTab() === 'menu'
+                            ? 'nutri-dock-active text-white'
+                            : 'text-nutri-muted hover:text-nutri-text'">
+                    <app-a-icon name="restaurant_menu" size="20px"></app-a-icon>
+                    <span class="text-[10px] leading-none"
                           [class.font-bold]="activeTab() === 'menu'"
                           [class.font-medium]="activeTab() !== 'menu'">Mi Menú</span>
                 </button>
@@ -1066,14 +1061,12 @@
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'progress'"
                         (click)="setActiveTab('progress')"
-                        class="touch-target flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
-                        [class.text-nutri-rose]="activeTab() === 'progress'"
-                        [class.text-nutri-muted]="activeTab() !== 'progress'">
-                    <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/10]="activeTab() === 'progress'">
-                        <app-a-icon name="insights" size="22px"></app-a-icon>
-                    </div>
-                    <span class="text-[11px] leading-none"
+                        class="touch-target flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                        [ngClass]="activeTab() === 'progress'
+                            ? 'nutri-dock-active text-white'
+                            : 'text-nutri-muted hover:text-nutri-text'">
+                    <app-a-icon name="insights" size="20px"></app-a-icon>
+                    <span class="text-[10px] leading-none"
                           [class.font-bold]="activeTab() === 'progress'"
                           [class.font-medium]="activeTab() !== 'progress'">Progreso</span>
                 </button>
@@ -1083,19 +1076,17 @@
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'guides'"
                         (click)="setActiveTab('guides')"
-                        class="touch-target flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
-                        [class.text-nutri-rose]="activeTab() === 'guides'"
-                        [class.text-nutri-muted]="activeTab() !== 'guides'">
-                    <div class="px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"
-                         [class.bg-nutri-rose/10]="activeTab() === 'guides'">
-                        <app-a-icon name="menu_book" size="22px"></app-a-icon>
-                    </div>
-                    <span class="text-[11px] leading-none"
+                        class="touch-target flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+                        [ngClass]="activeTab() === 'guides'
+                            ? 'nutri-dock-active text-white'
+                            : 'text-nutri-muted hover:text-nutri-text'">
+                    <app-a-icon name="menu_book" size="20px"></app-a-icon>
+                    <span class="text-[10px] leading-none"
                           [class.font-bold]="activeTab() === 'guides'"
                           [class.font-medium]="activeTab() !== 'guides'">Guías</span>
                 </button>
-            </div>
-        </nav>
+            </nav>
+        </div>
 
         <!-- Profile & Settings Bottom Sheet -->
         <app-m-bottom-sheet

@@ -9,6 +9,7 @@ import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
 import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
 import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
+import { NutrilevLeafWatermarkComponent } from '../../shared/components/atoms/leaf-watermark/nutrilev-leaf-watermark';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -44,6 +45,7 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     IconComponent, 
     PortalIconComponent, 
     NutriAvatarComponent,
+    NutrilevLeafWatermarkComponent,
     MilestoneBadgeComponent, 
     NgOptimizedImage, 
     DatePipe, 
