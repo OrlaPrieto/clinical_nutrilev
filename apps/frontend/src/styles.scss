@@ -30,11 +30,39 @@
   }
 
   .card-nutri {
-    @apply bg-nutri-surface rounded-3xl shadow-card-mobile border border-nutri-border/[0.08] p-5 transition-colors duration-200;
+    @apply bg-nutri-surface rounded-3xl p-5 transition-all duration-200;
+    border: 1px solid var(--nutri-card-border);
+    box-shadow: var(--nutri-card-shadow);
   }
 
   .card-mobile {
-    @apply bg-nutri-surface rounded-[1.5rem] shadow-card-mobile border border-nutri-border/[0.08] transition-colors duration-200;
+    @apply bg-nutri-surface rounded-[1.5rem] transition-all duration-200;
+    border: 1px solid var(--nutri-card-border);
+    box-shadow: var(--nutri-card-shadow);
+  }
+
+  .card-interactive {
+    @apply transition-all duration-200 cursor-pointer active:scale-[0.98];
+    &:hover {
+      border-color: var(--nutri-card-border-hover);
+      box-shadow: var(--nutri-card-shadow-hover);
+    }
+    &:active {
+      border-color: var(--nutri-card-border-hover);
+    }
+  }
+
+  /* Organic Nutrilev Leaf Icon Containers */
+  .nutri-leaf-icon {
+    border-radius: 16px 6px 16px 6px;
+  }
+
+  .nutri-leaf-icon-sm {
+    border-radius: 12px 4px 12px 4px;
+  }
+
+  .nutri-leaf-icon-lg {
+    border-radius: 18px 7px 18px 7px;
   }
 
   .touch-target {

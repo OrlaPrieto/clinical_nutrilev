@@ -25,6 +25,12 @@
   --nutri-surface: rgb(var(--nutri-surface-rgb));
   --nutri-surface-elevated: rgb(var(--nutri-surface-elevated-rgb));
   --nutri-border: rgb(var(--nutri-border-rgb) / 0.08);
+
+  // Theme-tinted Nutrilev card borders & shadows
+  --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.12);
+  --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.28);
+  --nutri-card-shadow: 0 2px 10px -2px rgb(var(--nutri-rose-rgb) / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.03);
+  --nutri-card-shadow-hover: 0 8px 20px -6px rgb(var(--nutri-rose-rgb) / 0.14), 0 2px 6px 0 rgb(15 23 42 / 0.04);
   
   // Material 3 Color System Overrides
   --mat-sys-primary: var(--nutri-rose);
@@ -48,6 +54,12 @@
   --nutri-rose-rgb: 244 143 177; // #F48FB1 (vibrant pastel pink)
   --nutri-rose-light-rgb: 244 143 177;
   --nutri-rose-soft-rgb: 252 228 236;
+
+  // Subtle dark-mode tinted border & top sheen
+  --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.14);
+  --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.30);
+  --nutri-card-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45), inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+  --nutri-card-shadow-hover: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(var(--nutri-rose-rgb) / 0.16), inset 0 1px 0 0 rgb(255 255 255 / 0.08);
   
   // Material 3 Palette Overrides for Dark Mode
   --mat-sys-surface: #1A1A1E; // Softer elevated cards background

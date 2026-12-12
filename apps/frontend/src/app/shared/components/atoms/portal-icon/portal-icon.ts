@@ -31,9 +31,9 @@ export class PortalIconComponent {
 
   get containerClasses(): string {
     const sizeMap = {
-      sm: 'w-11 h-11 rounded-2xl',
-      md: 'w-12 h-12 rounded-2xl',
-      lg: 'w-14 h-14 rounded-[1.15rem]'
+      sm: 'w-11 h-11 nutri-leaf-icon',
+      md: 'w-12 h-12 nutri-leaf-icon',
+      lg: 'w-14 h-14 nutri-leaf-icon-lg'
     };
 
     const tintMap: Record<PortalIconName, string> = {

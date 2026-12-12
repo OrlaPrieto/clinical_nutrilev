@@ -123,12 +123,15 @@
                                 <section class="grid grid-cols-2 gap-3">
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
-                                        <div class="flex items-center justify-between w-full">
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-3 relative overflow-hidden">
+                                        <!-- Subtle Brand Rose/Peach Ambient Glow (5-8%) -->
+                                        <div class="absolute inset-0 pointer-events-none"
+                                             style="background: radial-gradient(circle at 18% 18%, rgb(var(--nutri-rose-rgb) / 0.08) 0%, rgba(255, 138, 101, 0.05) 45%, transparent 75%);"></div>
+                                        <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
                                             <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
                                         </div>
-                                        <div>
+                                        <div class="relative z-10">
                                             <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
                                             <p class="text-xs text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
                                         </div>
@@ -136,8 +139,11 @@
 
                                     <button type="button"
                                             (click)="openShoppingList()"
-                                            class="card-mobile p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden">
-                                        <div class="flex items-center justify-between w-full">
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-3 relative overflow-hidden">
+                                        <!-- Subtle Leaf Green Ambient Glow (5-8%) -->
+                                        <div class="absolute inset-0 pointer-events-none"
+                                             style="background: radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.08) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 75%);"></div>
+                                        <div class="relative z-10 flex items-center justify-between w-full">
                                             <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
                                             @if (loadingShoppingList()) {
                                                 <div class="w-4 h-4 border-2 border-nutri-rose border-t-transparent rounded-full animate-spin"></div>
@@ -145,7 +151,7 @@
                                                 <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
                                             }
                                         </div>
-                                        <div>
+                                        <div class="relative z-10">
                                             <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
                                             <p class="text-xs text-nutri-muted mt-0.5">Asistente IA</p>
                                         </div>
@@ -181,7 +187,7 @@
                                             [ngClass]="dailyHabits().water
                                                 ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
                                              [ngClass]="dailyHabits().water ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="water_drop" size="18px"></app-a-icon>
                                         </div>
@@ -208,7 +214,7 @@
                                             [ngClass]="dailyHabits().activity
                                                 ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
                                              [ngClass]="dailyHabits().activity ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="fitness_center" size="18px"></app-a-icon>
                                         </div>
@@ -235,7 +241,7 @@
                                             [ngClass]="dailyHabits().diet
                                                 ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
                                              [ngClass]="dailyHabits().diet ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="restaurant" size="18px"></app-a-icon>
                                         </div>
@@ -262,7 +268,7 @@
                                             [ngClass]="dailyHabits().sleep
                                                 ? 'bg-teal-50 dark:bg-teal-500/10 border-teal-200 dark:border-teal-500/30'
                                                 : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
-                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                                        <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors"
                                              [ngClass]="dailyHabits().sleep ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="bedtime" size="18px"></app-a-icon>
                                         </div>
@@ -286,7 +292,7 @@
                             <!-- Compact Progress Snapshot Card (With Brand Goal Icon & Centered Chevron) -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
-                                    class="card-mobile w-full p-4 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition-transform cursor-pointer">
+                                    class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <app-a-portal-icon name="goal-target" size="md"></app-a-portal-icon>
                                     <div class="space-y-0.5 min-w-0 flex-1">

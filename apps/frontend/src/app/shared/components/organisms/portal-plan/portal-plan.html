@@ -180,13 +180,9 @@
           </div>
 
           <!-- Premium Meal Card -->
-          <div class="bg-white dark:bg-[#0c0c0c] border rounded-[2rem] sm:rounded-[2.5rem] shadow-sm hover:shadow-xl hover:shadow-nutri-rose/5 transition-all overflow-hidden flex flex-col relative group"
-               [class.border-emerald-500\/30]="isCurrentMeal(meal.tiempo)"
-               [class.dark:border-emerald-500\/20]="isCurrentMeal(meal.tiempo)"
-               [class.shadow-md]="isCurrentMeal(meal.tiempo)"
-               [class.shadow-emerald-500\/5]="isCurrentMeal(meal.tiempo)"
-               [class.border-nutri-rose/10]="!isCurrentMeal(meal.tiempo)"
-               [class.dark:border-white/5]="!isCurrentMeal(meal.tiempo)">
+          <div class="card-mobile rounded-[2rem] sm:rounded-[2.5rem] transition-all duration-200 overflow-hidden flex flex-col relative group"
+               [class.!border-emerald-500/35]="isCurrentMeal(meal.tiempo)"
+               [class.dark:!border-emerald-500/30]="isCurrentMeal(meal.tiempo)">
             
             <!-- Visual Time Header Line (Always shown on top of the card) -->
             <div [class]="getMealTimeColorClasses(meal.tiempo).topLineClass" class="absolute top-0 left-0 right-0 h-1.5 z-10"></div>
@@ -282,11 +278,11 @@
                          [ngClass]="[
                            getIngredientIcon(ing.grupo, ing.nombre).borderClass,
                            canReplace(ing)
-                             ? 'cursor-pointer hover:bg-white dark:hover:bg-[#141414] hover:border-nutri-rose/25 dark:hover:border-white/15 hover:shadow-sm active:scale-[0.99]'
+                             ? 'cursor-pointer hover:bg-white dark:hover:bg-[#141414] hover:border-nutri-rose/30 dark:hover:border-nutri-rose/35 hover:shadow-sm active:scale-[0.98]'
                              : ''
                          ]">
                       <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
+                        <div class="w-8 h-8 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
                           <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="15px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
                         </div>
                         <div class="min-w-0">
