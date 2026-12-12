@@ -70,6 +70,25 @@ export class PortalStateService {
       // Ignore storage errors
     }
   }
+
+  /**
+   * Resets all transient overlays/sheets (e.g. on logout or when entering/leaving the portal)
+   * so modals never remain open across sessions.
+   */
+  resetTransientUiState(resetTab = false) {
+    this.showProfileSheet.set(false);
+    this.showThemeMenu.set(false);
+    this.showAccessibilityMenu.set(false);
+    this.showCancelConfirmModal.set(false);
+    this.showEquivalentsModal.set(false);
+    this.showCondimentsModal.set(false);
+    this.showPoliciesModal.set(false);
+    this.showShoppingModal.set(false);
+    this.activeCelebration.set(null);
+    if (resetTab) {
+      this.activeTab.set('today');
+    }
+  }
   
   pullDistance = signal<number>(0);
   isRefreshing = signal<boolean>(false);

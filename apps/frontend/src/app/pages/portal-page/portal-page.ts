@@ -759,6 +759,8 @@ export class PortalPage implements OnInit, OnDestroy {
     if (this.state.shoppingListInterval) {
       clearInterval(this.state.shoppingListInterval);
     }
+    this.showLogoutConfirm.set(false);
+    this.state.resetTransientUiState();
   }
 
   async handleUrlActions() {
@@ -834,6 +836,8 @@ export class PortalPage implements OnInit, OnDestroy {
   }
 
   logout() {
+    this.showLogoutConfirm.set(false);
+    this.state.resetTransientUiState(true);
     this.authService.logout();
   }
 
