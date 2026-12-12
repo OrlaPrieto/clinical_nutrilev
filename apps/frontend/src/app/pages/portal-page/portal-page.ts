@@ -539,8 +539,10 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].weight || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)} kg` : `${diff.toFixed(1)} kg`
     };
@@ -553,8 +555,10 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].body_fat || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)}%` : `${diff.toFixed(1)}%`
     };
@@ -567,8 +571,10 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].muscle_mass || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)} kg` : `${diff.toFixed(1)} kg`
     };

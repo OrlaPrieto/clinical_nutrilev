@@ -722,41 +722,49 @@
                             <!-- Sub-Tab 3.1: Summary & Milestones -->
                             @if (progressSubTab() === 'summary') {
                                 <div [@tabAnimation] class="space-y-5">
-                                    <!-- Primary Hero Goal Card (Single Vibrant Focal Point) -->
-                                    <div [ngClass]="getHeroGradientClass()" class="text-white p-6 rounded-[1.75rem] flex items-center justify-between gap-4 overflow-hidden relative shadow-md">
-                                        <div class="relative z-10 space-y-2 min-w-0">
-                                            <span class="text-xs font-semibold text-white/85 block">
+                                    <!-- Editorial Hero Goal Card (Soft Mesh Gradient + Subtle Watercolor Target) -->
+                                    <div class="card-mobile card-hero-mesh p-5 sm:p-6 flex items-center justify-between gap-4 overflow-hidden relative">
+                                        <!-- Subtle Cropped Watercolor Target Illustration in Background -->
+                                        <img [src]="illustrations.meta"
+                                             alt=""
+                                             aria-hidden="true"
+                                             width="120"
+                                             height="120"
+                                             class="absolute -bottom-6 -right-5 w-28 h-28 object-contain pointer-events-none select-none opacity-[0.16] dark:opacity-[0.12] z-0">
+
+                                        <div class="relative z-10 space-y-1.5 min-w-0 flex-1">
+                                            <span class="text-xs font-semibold text-nutri-muted block">
                                                 {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
                                                    currentGoal() === 'bajar_grasa' ? 'Meta de grasa corporal' :
                                                    currentGoal() === 'subir_musculo' ? 'Meta de masa muscular' : 'Tu objetivo' }}
                                             </span>
-                                            <h2 class="text-4xl font-black tracking-tight text-white tabular-nums flex items-baseline">
+                                            <h2 class="text-4xl font-black tracking-tight text-nutri-text tabular-nums flex items-baseline">
                                                 @if (currentGoal() === 'bajar_peso') {
-                                                    {{ patient()?.peso_meta || '--' }}<span class="text-base font-semibold text-white/80 ml-1">kg</span>
+                                                    {{ patient()?.peso_meta || '--' }}<span class="text-base font-semibold text-nutri-muted ml-1">kg</span>
                                                 } @else if (currentGoal() === 'bajar_grasa') {
-                                                    {{ patient()?.grasa_meta || '--' }}<span class="text-base font-semibold text-white/80">%</span>
+                                                    {{ patient()?.grasa_meta || '--' }}<span class="text-base font-semibold text-nutri-muted">%</span>
                                                 } @else if (currentGoal() === 'subir_musculo') {
-                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-base font-semibold text-white/80 ml-1">kg</span>
+                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-base font-semibold text-nutri-muted ml-1">kg</span>
                                                 } @else {
-                                                    <span class="text-xl text-white/85">Sin objetivo</span>
+                                                    <span class="text-xl text-nutri-muted">Sin objetivo</span>
                                                 }
                                             </h2>
-                                            <p class="text-xs text-white/90 leading-relaxed line-clamp-2">
+                                            <p class="text-xs text-nutri-muted leading-relaxed">
                                                 "{{ patient()?.motivos_consulta || 'En camino a tu mejor versión' }}"
                                             </p>
                                         </div>
 
-                                        <!-- Circular Goal Gauge -->
+                                        <!-- Theme-Aware Circular Goal Gauge -->
                                         <div class="relative w-20 h-20 shrink-0 flex items-center justify-center z-10">
                                             <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
-                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" class="text-white/20" fill="transparent" />
-                                                <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
-                                                        class="text-white transition-all duration-1000"
+                                                <circle cx="32" cy="32" r="26" stroke-width="5.5" stroke="currentColor" class="text-nutri-rose/15 dark:text-white/10" fill="transparent" />
+                                                <circle cx="32" cy="32" r="26" stroke-width="5.5" stroke="currentColor" stroke-linecap="round"
+                                                        class="text-nutri-rose transition-all duration-1000"
                                                         fill="transparent"
                                                         [attr.stroke-dasharray]="163.36"
                                                         [attr.stroke-dashoffset]="163.36 - (163.36 * goalPercentage() / 100)" />
                                             </svg>
-                                            <span class="absolute text-sm font-black text-white tabular-nums">
+                                            <span class="absolute text-sm font-black text-nutri-text tabular-nums">
                                                 {{ goalPercentage() | number:'1.0-0' }}%
                                             </span>
                                         </div>
@@ -781,10 +789,16 @@
                                                     <span class="text-xs font-medium text-nutri-muted">kg</span>
                                                 </div>
                                                 @if (weightDiff()) {
-                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="weightDiff()?.isIncrease ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
-                                                        {{ weightDiff()?.isIncrease ? '↑' : '↓' }}{{ weightDiff()?.value }}
-                                                    </span>
+                                                    @if (weightDiff()?.isZero) {
+                                                        <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums bg-nutri-surface text-nutri-muted border border-nutri-border/[0.10]">
+                                                            0.0
+                                                        </span>
+                                                    } @else {
+                                                        <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                                                              [ngClass]="weightDiff()?.isIncrease ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
+                                                            {{ weightDiff()?.isIncrease ? '↑' : '↓' }}{{ weightDiff()?.value }}
+                                                        </span>
+                                                    }
                                                 }
                                             </div>
 
@@ -796,10 +810,16 @@
                                                     <span class="text-xs font-medium text-nutri-muted">%</span>
                                                 </div>
                                                 @if (fatDiff()) {
-                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="fatDiff()?.isIncrease ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
-                                                        {{ fatDiff()?.isIncrease ? '↑' : '↓' }}{{ fatDiff()?.value }}%
-                                                    </span>
+                                                    @if (fatDiff()?.isZero) {
+                                                        <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums bg-nutri-surface text-nutri-muted border border-nutri-border/[0.10]">
+                                                            0.0%
+                                                        </span>
+                                                    } @else {
+                                                        <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                                                              [ngClass]="fatDiff()?.isIncrease ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'">
+                                                            {{ fatDiff()?.isIncrease ? '↑' : '↓' }}{{ fatDiff()?.value }}%
+                                                        </span>
+                                                    }
                                                 }
                                             </div>
 
@@ -811,27 +831,28 @@
                                                     <span class="text-xs font-medium text-nutri-muted">kg</span>
                                                 </div>
                                                 @if (muscleDiff()) {
-                                                    <span class="inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums"
-                                                          [ngClass]="muscleDiff()?.isIncrease ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'">
-                                                        {{ muscleDiff()?.isIncrease ? '↑' : '↓' }}{{ muscleDiff()?.value }}
-                                                    </span>
+                                                    @if (muscleDiff()?.isZero) {
+                                                        <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums bg-nutri-surface text-nutri-muted border border-nutri-border/[0.10]">
+                                                            0.0
+                                                        </span>
+                                                    } @else {
+                                                        <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                                                              [ngClass]="muscleDiff()?.isIncrease ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'">
+                                                            {{ muscleDiff()?.isIncrease ? '↑' : '↓' }}{{ muscleDiff()?.value }}
+                                                        </span>
+                                                    }
                                                 }
                                             </div>
                                         </div>
                                         </div>
                                     </div>
 
-                                    <!-- Milestones (Estrellas Nutrilev) -->
+                                    <!-- Milestones (Estrellas Nutrilev — Clean Header Without Boxed Icon) -->
                                     <div class="card-mobile p-5 relative overflow-hidden">
-                                        <div class="relative z-10 space-y-5">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 nutri-leaf-icon-sm bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                                                <app-a-icon name="military_tech" size="20px"></app-a-icon>
-                                            </div>
-                                            <div>
-                                                <h3 class="text-base font-bold text-nutri-text leading-tight">Estrellas Nutrilev</h3>
-                                                <p class="text-xs text-nutri-muted">Reconocimientos de tu disciplina</p>
-                                            </div>
+                                        <div class="relative z-10 space-y-4">
+                                        <div>
+                                            <h3 class="text-base font-bold text-nutri-text leading-tight">Estrellas Nutrilev</h3>
+                                            <p class="text-xs text-nutri-muted mt-0.5">Reconocimientos de tu disciplina</p>
                                         </div>
 
                                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">

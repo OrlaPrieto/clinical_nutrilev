@@ -8,84 +8,72 @@ import { ThemeService } from '../../../services/theme.service';
   standalone: true,
   imports: [CommonModule, IconComponent],
   template: `
-    <!-- Solid Dynamic Card Container (Responsive Mobile + Tablet Grid Safe) -->
-    <div class="p-4 rounded-3xl border shadow-sm flex flex-row sm:flex-col items-center gap-4 sm:gap-3 transition-all duration-300 group relative w-full h-auto sm:h-full justify-between overflow-hidden"
+    <!-- Soft Editorial Tinted Milestone Card (Matching Daily Habits Language) -->
+    <div class="p-4 rounded-2xl border flex flex-row sm:flex-col items-center gap-3.5 sm:gap-3 transition-all duration-200 group relative w-full h-auto sm:h-full justify-between overflow-hidden"
          [ngClass]="{
-           'opacity-100 cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:shadow-nutri-rose/5 dark:hover:shadow-none': unlocked(),
-           'opacity-85 cursor-not-allowed select-none bg-nutri-surface-elevated/80 border-nutri-border/[0.16]': !unlocked(),
-           'text-white': unlocked()
-         }"
-         [style.background]="unlocked() ? (id() === '25-percent' ? 'linear-gradient(135deg, #f97316, #d97706)' : id() === 'halfway' ? 'linear-gradient(135deg, #facc15, #f97316)' : 'linear-gradient(135deg, #38bdf8, #4f46e5)') : null"
-         [style.borderColor]="unlocked() ? (id() === '25-percent' ? 'rgba(249, 115, 22, 0.2)' : id() === 'halfway' ? 'rgba(250, 204, 21, 0.2)' : 'rgba(56, 189, 248, 0.2)') : null"
-         [style.boxShadow]="unlocked() ? (id() === '25-percent' ? '0 10px 15px -3px rgba(249, 115, 22, 0.15)' : id() === 'halfway' ? '0 10px 15px -3px rgba(250, 204, 21, 0.15)' : '0 10px 15px -3px rgba(56, 189, 248, 0.15)') : null">
-      
-      <!-- Background Ambient Light Glow -->
-      @if (unlocked()) {
-        <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full blur-xl opacity-20 pointer-events-none z-0"
-             [ngClass]="{
-               'bg-amber-400': id() === '25-percent',
-               'bg-yellow-400': id() === 'halfway',
-               'bg-sky-400': id() === 'goal-reached'
-             }"></div>
-      }
+           'cursor-pointer active:scale-[0.98] hover:shadow-md': unlocked(),
+           'bg-orange-50/90 dark:bg-orange-500/[0.10] border-orange-200/80 dark:border-orange-400/25': unlocked() && id() === '25-percent',
+           'bg-amber-50/90 dark:bg-amber-500/[0.10] border-amber-200/80 dark:border-amber-400/25': unlocked() && id() === 'halfway',
+           'bg-teal-50/90 dark:bg-teal-500/[0.10] border-teal-200/80 dark:border-teal-400/25': unlocked() && id() === 'goal-reached',
+           'opacity-85 cursor-not-allowed select-none bg-nutri-surface-elevated/80 border-nutri-border/[0.14]': !unlocked()
+         }">
 
-      <!-- Icon Emblem Container -->
-      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center border transition-all duration-500 relative shrink-0 z-10"
-           [ngClass]="unlocked() ? 'bg-white/20 border-white/30 backdrop-blur-sm shadow-inner' : 'bg-slate-200/50 dark:bg-[#121212]/40 border-slate-200/40 dark:border-white/5'">
-        
-        <!-- Vector Emblem (Option B: Minimalist Sports Shields) -->
-        <div class="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-transform duration-500">
+      <!-- Icon Emblem Container (Leaf-Shaped Warm Accent) -->
+      <div class="w-12 h-12 sm:w-14 sm:h-14 nutri-leaf-icon flex items-center justify-center border transition-all duration-300 relative shrink-0 z-10"
+           [ngClass]="{
+             'bg-orange-500/15 border-orange-300/50 dark:border-orange-400/30': unlocked() && id() === '25-percent',
+             'bg-amber-500/15 border-amber-300/50 dark:border-amber-400/30': unlocked() && id() === 'halfway',
+             'bg-teal-500/15 border-teal-300/50 dark:border-teal-400/30': unlocked() && id() === 'goal-reached',
+             'bg-nutri-surface border-nutri-border/[0.10]': !unlocked()
+           }">
+
+        <!-- Clean Metallic Star Emblem -->
+        <div class="relative w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
           @if (id() === '25-percent') {
-            <svg viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(198,130,84,0.25)]">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
               <defs>
                 <linearGradient id="shieldGrad25" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="45%" stop-color="#F3E5D8" />
-                  <stop offset="100%" stop-color="#C68254" />
+                  <stop offset="0%" stop-color="#FDBA74" />
+                  <stop offset="50%" stop-color="#EA580C" />
+                  <stop offset="100%" stop-color="#C2410C" />
                 </linearGradient>
               </defs>
-              <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad25)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-              <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad25)" stroke-width="1.25" opacity="0.5" />
-              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad25)" fill-opacity="0.08" />
-              <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad25)" />
-              <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad25)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
+              <circle cx="32" cy="32" r="27" fill="none" stroke="url(#shieldGrad25)" stroke-width="1.25" stroke-dasharray="2.5 2" opacity="0.6" />
+              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad25)" fill-opacity="0.14" />
+              <polygon points="32,17 36.2,26.5 46,27.6 38.5,34.4 40.8,44.2 32,39.2 23.2,44.2 25.5,34.4 18,27.6 27.8,26.5" fill="url(#shieldGrad25)" />
             </svg>
           } @else if (id() === 'halfway') {
-            <svg viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(245,158,11,0.25)]">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
               <defs>
                 <linearGradient id="shieldGrad50" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="45%" stop-color="#FEF9E7" />
-                  <stop offset="100%" stop-color="#F1C40F" />
+                  <stop offset="0%" stop-color="#FDE047" />
+                  <stop offset="50%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#B45309" />
                 </linearGradient>
               </defs>
-              <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad50)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-              <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad50)" stroke-width="1.25" opacity="0.5" />
-              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad50)" fill-opacity="0.08" />
-              <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad50)" />
-              <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad50)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
+              <circle cx="32" cy="32" r="27" fill="none" stroke="url(#shieldGrad50)" stroke-width="1.25" stroke-dasharray="2.5 2" opacity="0.65" />
+              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad50)" fill-opacity="0.16" />
+              <polygon points="32,17 36.2,26.5 46,27.6 38.5,34.4 40.8,44.2 32,39.2 23.2,44.2 25.5,34.4 18,27.6 27.8,26.5" fill="url(#shieldGrad50)" />
             </svg>
           } @else if (id() === 'goal-reached') {
-            <svg viewBox="0 0 64 64" class="w-full h-full filter drop-shadow-[0_4px_6px_rgba(59,130,246,0.15)]">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
               <defs>
                 <linearGradient id="shieldGrad100" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="40%" stop-color="#E0F7FA" />
-                  <stop offset="100%" stop-color="#00BCD4" />
+                  <stop offset="0%" stop-color="#5EEAD4" />
+                  <stop offset="50%" stop-color="#0D9488" />
+                  <stop offset="100%" stop-color="#0F766E" />
                 </linearGradient>
               </defs>
-              <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad100)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-              <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad100)" stroke-width="1.25" opacity="0.5" />
-              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad100)" fill-opacity="0.08" />
-              <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad100)" />
-              <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad100)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
+              <circle cx="32" cy="32" r="27" fill="none" stroke="url(#shieldGrad100)" stroke-width="1.25" stroke-dasharray="2.5 2" opacity="0.6" />
+              <circle cx="32" cy="32" r="22" fill="url(#shieldGrad100)" fill-opacity="0.14" />
+              <polygon points="32,17 36.2,26.5 46,27.6 38.5,34.4 40.8,44.2 32,39.2 23.2,44.2 25.5,34.4 18,27.6 27.8,26.5" fill="url(#shieldGrad100)" />
             </svg>
           }
         </div>
 
         <!-- Lock Overlay for locked medals -->
         @if (!unlocked()) {
-          <div class="absolute inset-0 bg-nutri-surface-elevated/60 rounded-full flex items-center justify-center backdrop-blur-[0.5px]">
+          <div class="absolute inset-0 bg-nutri-surface-elevated/75 nutri-leaf-icon flex items-center justify-center backdrop-blur-[0.5px]">
             <app-a-icon name="lock" size="16px" class="text-nutri-muted"></app-a-icon>
           </div>
         }
@@ -93,31 +81,32 @@ import { ThemeService } from '../../../services/theme.service';
 
       <!-- Unlocked Checkmark Badge (Top-Right) -->
       @if (unlocked()) {
-        <div class="absolute top-3 right-3 w-5 h-5 bg-white text-emerald-600 rounded-full flex items-center justify-center shadow-md animate-pop-in z-20">
-          <app-a-icon name="check" size="11px"></app-a-icon>
+        <div class="absolute top-3 right-3 w-5 h-5 bg-emerald-500 text-white rounded-full flex items-center justify-center shadow-sm animate-pop-in z-20">
+          <app-a-icon name="check" size="12px"></app-a-icon>
         </div>
       }
 
-      <!-- Content -->
-      <div class="text-left sm:text-center space-y-1 flex-1 sm:flex-initial relative z-10 min-w-0 w-full pr-2 sm:pr-0">
-        <h4 class="text-xs font-extrabold uppercase tracking-wider transition-colors text-left sm:text-center"
-            [ngClass]="unlocked() ? 'text-white' : 'text-nutri-text/75'">
+      <!-- Content (High-Contrast Theme-Aware Text) -->
+      <div class="text-left sm:text-center space-y-1 flex-1 sm:flex-initial relative z-10 min-w-0 w-full pr-3 sm:pr-0">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-left sm:text-center"
+            [ngClass]="unlocked() ? 'text-nutri-text' : 'text-nutri-text/75'">
           {{ title() }}
         </h4>
-        <p class="text-[11px] font-medium leading-snug text-left sm:text-center"
-           [ngClass]="unlocked() ? 'text-white/85' : 'text-nutri-muted'">{{ description() }}</p>
+        <p class="text-[11px] font-medium leading-snug text-left sm:text-center text-nutri-muted">
+          {{ description() }}
+        </p>
       </div>
 
-      <!-- Action Indicator (Pill Button) -->
+      <!-- Action Indicator (Tablet Pill) -->
       @if (unlocked()) {
-        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/20 border border-white/25 text-white transition-all duration-200 relative z-10">
+        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-nutri-surface/85 border border-nutri-border/[0.12] text-nutri-text transition-all duration-200 relative z-10">
           Detalles ↗
         </span>
       }
 
-      <!-- Mobile Chevron (Spaced comfortably below the top-right checkmark) -->
+      <!-- Mobile Chevron (Spaced cleanly below checkmark) -->
       @if (unlocked()) {
-        <app-a-icon name="chevron_right" size="18px" class="text-white/85 sm:hidden shrink-0 ml-auto mt-5 z-10"></app-a-icon>
+        <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted sm:hidden shrink-0 ml-auto mt-5 z-10"></app-a-icon>
       }
     </div>
   `,
