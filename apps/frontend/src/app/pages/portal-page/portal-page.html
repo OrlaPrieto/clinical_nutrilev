@@ -96,13 +96,13 @@
                                             ¡Hola, <span [ngClass]="getHeroTextGradientClass()" class="text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>!
                                         </h1>
 
-                                        <!-- Goal Focus Line -->
-                                        <div class="flex items-start gap-1.5">
+                                        <!-- Goal Focus Line (Natural Wrap) -->
+                                        <div class="flex items-start gap-1.5 pr-1">
                                             <span class="relative flex h-1.5 w-1.5 shrink-0 mt-1.5">
                                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-60"></span>
                                                 <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-nutri-rose"></span>
                                             </span>
-                                            <p class="text-xs text-nutri-muted leading-snug line-clamp-1">{{ goalSubtitle() }}</p>
+                                            <p class="text-xs text-nutri-muted leading-relaxed">{{ goalSubtitle() }}</p>
                                         </div>
                                     </div>
 
@@ -122,18 +122,18 @@
                                     <!-- Menú de hoy -->
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
-                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2.5 relative overflow-hidden bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
-                                        <div class="relative z-10 w-full flex items-center justify-center pt-0.5">
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2 relative overflow-hidden bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
+                                        <div class="relative z-10 w-full flex items-center justify-center py-0.5">
                                             <img [src]="illustrations.menu"
                                                  alt="Menú de hoy"
-                                                 width="96"
-                                                 height="96"
-                                                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(216,27,96,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                                 width="112"
+                                                 height="112"
+                                                 class="w-24 h-24 sm:w-28 sm:h-28 scale-110 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(216,27,96,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
                                         </div>
-                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full">
+                                        <div class="relative z-10 flex items-end justify-between gap-1 w-full">
                                             <div class="min-w-0">
                                                 <p class="text-sm font-bold text-nutri-text leading-tight truncate">Menú de hoy</p>
-                                                <p class="text-[11px] text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
+                                                <p class="text-[11px] text-nutri-muted mt-0.5 truncate">{{ shortExpirationMessage() }}</p>
                                             </div>
                                             <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 mb-0.5"></app-a-icon>
                                         </div>
@@ -142,15 +142,15 @@
                                     <!-- Lista de súper -->
                                     <button type="button"
                                             (click)="openShoppingList()"
-                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2.5 relative overflow-hidden bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
-                                        <div class="relative z-10 w-full flex items-center justify-center pt-0.5">
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2 relative overflow-hidden bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
+                                        <div class="relative z-10 w-full flex items-center justify-center py-0.5">
                                             <img [src]="illustrations.super"
                                                  alt="Lista de súper"
-                                                 width="96"
-                                                 height="96"
-                                                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(16,185,129,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                                 width="112"
+                                                 height="112"
+                                                 class="w-24 h-24 sm:w-28 sm:h-28 scale-110 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(16,185,129,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
                                         </div>
-                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full">
+                                        <div class="relative z-10 flex items-end justify-between gap-1 w-full">
                                             <div class="min-w-0">
                                                 <p class="text-sm font-bold text-nutri-text leading-tight truncate">Lista de súper</p>
                                                 <p class="text-[11px] text-nutri-muted mt-0.5 truncate">Asistente IA</p>
@@ -165,14 +165,14 @@
                                 </section>
                             }
 
-                            <!-- 3. Integrated Daily Habits Card with Watercolor Drop Watermark -->
+                            <!-- 3. Integrated Daily Habits Card with Subtle Watercolor Drop Watermark -->
                             <section id="daily-habits-section" class="card-mobile p-4 relative overflow-hidden">
                                 <img [src]="illustrations.habitos"
                                      alt=""
                                      aria-hidden="true"
                                      width="112"
                                      height="112"
-                                     class="absolute -bottom-5 -right-4 w-28 h-28 object-contain pointer-events-none select-none opacity-20 dark:opacity-15 z-0">
+                                     class="absolute -bottom-5 -right-4 w-28 h-28 object-contain pointer-events-none select-none opacity-[0.16] dark:opacity-[0.08] z-0">
                                 <div class="relative z-10 space-y-3.5">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
@@ -198,8 +198,8 @@
                                             [attr.aria-pressed]="dailyHabits().water"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().water
-                                                ? 'bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
+                                                ? 'bg-sky-50 dark:bg-[#192734] border-sky-200 dark:border-sky-500/35'
+                                                : 'bg-nutri-surface-elevated border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
                                              [ngClass]="dailyHabits().water ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="water_drop" size="18px"></app-a-icon>
@@ -224,8 +224,8 @@
                                             [attr.aria-pressed]="dailyHabits().activity"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().activity
-                                                ? 'bg-orange-50 dark:bg-orange-500/10 border-orange-200 dark:border-orange-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
+                                                ? 'bg-orange-50 dark:bg-[#2c2119] border-orange-200 dark:border-orange-500/35'
+                                                : 'bg-nutri-surface-elevated border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
                                              [ngClass]="dailyHabits().activity ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="fitness_center" size="18px"></app-a-icon>
@@ -250,8 +250,8 @@
                                             [attr.aria-pressed]="dailyHabits().diet"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().diet
-                                                ? 'bg-nutri-rose/10 border-nutri-rose/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
+                                                ? 'bg-rose-50 dark:bg-[#2b1c24] border-nutri-rose/30'
+                                                : 'bg-nutri-surface-elevated border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
                                              [ngClass]="dailyHabits().diet ? 'bg-nutri-rose/15 text-nutri-rose animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="restaurant" size="18px"></app-a-icon>
@@ -276,8 +276,8 @@
                                             [attr.aria-pressed]="dailyHabits().sleep"
                                             class="touch-target relative flex items-center gap-2.5 p-3 pr-8 rounded-2xl border text-left transition-all duration-200 active:scale-[0.97] cursor-pointer"
                                             [ngClass]="dailyHabits().sleep
-                                                ? 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30'
-                                                : 'bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'">
+                                                ? 'bg-indigo-50 dark:bg-[#1f2035] border-indigo-200 dark:border-indigo-500/35'
+                                                : 'bg-nutri-surface-elevated border-nutri-border/[0.08]'">
                                         <div class="w-9 h-9 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-all duration-200"
                                              [ngClass]="dailyHabits().sleep ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 animate-habit-pop' : 'bg-nutri-surface text-nutri-muted'">
                                             <app-a-icon name="bedtime" size="18px"></app-a-icon>

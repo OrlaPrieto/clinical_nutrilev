@@ -76,6 +76,16 @@
     box-shadow: 0 6px 16px -4px rgb(var(--nutri-rose-rgb) / 0.45);
   }
 
+  .dark .nutri-dock-active {
+    background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%);
+    box-shadow: 0 6px 18px -4px rgba(216, 27, 96, 0.55);
+  }
+
+  /* Softened Dark-Mode Fruit Avatar Surface */
+  .dark .nutri-avatar-fruit {
+    background: rgba(255, 255, 255, 0.09) !important;
+  }
+
   /* Habit Check Micro-Animation */
   @keyframes habitPop {
     0% { transform: scale(0.92); }

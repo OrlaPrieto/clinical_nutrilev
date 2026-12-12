@@ -505,6 +505,30 @@ export class PortalPage implements OnInit, OnDestroy {
     }
   });
 
+  shortExpirationMessage = computed(() => {
+    const menu = this.getActiveMenu();
+    if (!menu || !menu.url || !menu.created_at) return '';
+
+    const limit = this.patient()?.plan_duration_days != null ? Number(this.patient()!.plan_duration_days) : environment.menuDurationDays;
+    if (limit >= 9999) return 'Acceso permanente';
+
+    const createdAt = new Date(menu.created_at).getTime();
+    const remainingMs = createdAt + limit * 24 * 60 * 60 * 1000 - Date.now();
+    if (remainingMs <= 0) return 'Expirado';
+
+    const remainingDays = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+    const remainingHours = Math.floor((remainingMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+    if (remainingDays >= 1) {
+      return `Activo: ${remainingDays}d${remainingHours > 0 ? ' ' + remainingHours + 'h' : ''}`;
+    }
+    const remainingMinutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+    if (remainingHours > 0) {
+      return `Activo: ${remainingHours}h${remainingMinutes > 0 ? ' ' + remainingMinutes + 'm' : ''}`;
+    }
+    return `Activo: ${remainingMinutes}m`;
+  });
+
   menuDurationDays = computed(() => {
     const limit = this.patient()?.plan_duration_days;
     return limit != null ? Number(limit) : environment.menuDurationDays;

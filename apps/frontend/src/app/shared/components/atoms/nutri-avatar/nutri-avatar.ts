@@ -93,7 +93,8 @@ export class NutriAvatarComponent {
       md: 'w-11 h-11',
       lg: 'w-12 h-12',
     };
-    return `rounded-full flex items-center justify-center shrink-0 overflow-hidden shadow-sm ring-1 ring-black/[0.06] dark:ring-white/10 select-none ${sizeMap[this.size()]}`;
+    const fruitDarkClass = this.avatar() !== 'initial' ? 'nutri-avatar-fruit' : '';
+    return `rounded-full flex items-center justify-center shrink-0 overflow-hidden shadow-sm ring-1 ring-black/[0.06] dark:ring-white/10 select-none ${sizeMap[this.size()]} ${fruitDarkClass}`;
   });
 
   svgClasses = computed<string>(() => {
