@@ -48,9 +48,9 @@
             </div>
           </div>
 
-          <app-a-button (onClick)="onResetPassword()" [disabled]="loading || !newPassword || !confirmPassword" [loading]="loading"
+          <app-a-button class="block w-full" (onClick)="onResetPassword()" [disabled]="loading || !newPassword || !confirmPassword" [loading]="loading"
                   label="Guardar contraseña" icon="save" variant="primary" size="md"
-                  customClass="!w-full !h-12 !rounded-xl !py-0 !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
+                  customClass="!w-full !h-12 !rounded-xl !py-0 !flex !items-center !justify-center !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
           </app-a-button>
         </div>
       }
@@ -89,9 +89,9 @@
             </div>
           </div>
 
-          <app-a-button (onClick)="onLogin()" [disabled]="loading || !email.includes('@') || !password" [loading]="loading"
+          <app-a-button class="block w-full" (onClick)="onLogin()" [disabled]="loading || !email.includes('@') || !password" [loading]="loading"
                   label="Iniciar sesión" icon="login" variant="primary" size="md"
-                  customClass="!w-full !h-12 !rounded-xl !py-0 !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
+                  customClass="!w-full !h-12 !rounded-xl !py-0 !flex !items-center !justify-center !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
           </app-a-button>
 
           <div class="text-center stagger-4">
@@ -109,9 +109,9 @@
           <div class="h-px flex-1 bg-nutri-border/[0.16] dark:bg-white/15"></div>
         </div>
 
-        <!-- Full-Width Consistent Google Sign-In Container -->
-        <div class="google-btn-wrapper w-full h-12 rounded-xl border border-[#E5E7EB] dark:border-white/15 bg-white shadow-sm hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] transition-all flex items-center justify-center overflow-hidden">
-          <asl-google-signin-button type="standard" size="large" text="signin_with" shape="rectangular" logo_alignment="center" [width]="360"></asl-google-signin-button>
+        <!-- Full-Width Official Google Sign-In Button (No Double Border) -->
+        <div class="google-btn-wrapper w-full flex items-center justify-center">
+          <asl-google-signin-button type="standard" size="large" text="signin_with" shape="rectangular" logo_alignment="center" [width]="googleBtnWidth"></asl-google-signin-button>
         </div>
       }
       @else {
@@ -135,9 +135,9 @@
             </app-a-input>
           </div>
 
-          <app-a-button (onClick)="onRequestReset()" [disabled]="loading || !email.includes('@')" [loading]="loading"
+          <app-a-button class="block w-full" (onClick)="onRequestReset()" [disabled]="loading || !email.includes('@')" [loading]="loading"
                   label="Enviar enlace de configuración" icon="mail" variant="primary" size="md"
-                  customClass="!w-full !h-12 !rounded-xl !py-0 !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
+                  customClass="!w-full !h-12 !rounded-xl !py-0 !flex !items-center !justify-center !text-sm !font-semibold !normal-case !tracking-normal login-primary-btn">
           </app-a-button>
 
           <div class="text-center stagger-4">
