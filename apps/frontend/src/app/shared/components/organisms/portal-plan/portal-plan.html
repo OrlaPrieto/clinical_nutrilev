@@ -186,8 +186,6 @@
             
             <!-- Visual Time Header Line (Always shown on top of the card) -->
             <div [class]="getMealTimeColorClasses(meal.tiempo).topLineClass" class="absolute top-0 left-0 right-0 h-1.5 z-10"></div>
-            <!-- Thematic Menu Watermark -->
-            <app-a-nutrilev-card-watermark variant="menu" class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
 
             <!-- Premium Meal Card Header Image -->
             @if (showMealImages() && meal.platillo_imagen_url && !brokenImages().has(meal.platillo_imagen_url)) {

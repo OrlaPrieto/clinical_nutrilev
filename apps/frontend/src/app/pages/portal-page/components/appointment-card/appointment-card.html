@@ -5,7 +5,6 @@
              [class.!border-l-amber-500]="nextAppointment()?.status === 'pending'"
              [class.!border-l-emerald-500]="nextAppointment()?.status === 'confirmed'"
              [class.!border-l-rose-500]="nextAppointment()?.status === 'cancelled'">
-            <app-a-nutrilev-card-watermark variant="citas" class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
             <div class="relative z-10 flex flex-col gap-3.5">
                 <div class="flex items-start gap-3">
                     <div class="w-11 h-11 nutri-leaf-icon bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">

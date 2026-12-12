@@ -1,7 +1,6 @@
 import { Component, input, output, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
-import { NutrilevCardWatermarkComponent } from '../../../../shared/components/atoms/card-watermark/nutrilev-card-watermark';
 import { NUTRI_ILLUSTRATIONS } from '../../../../shared/constants/nutri-illustrations';
 import { Patient, PatientProgress } from '@shared/models/interfaces';
 import { Appointment } from '../../../../services/appointment.service';
@@ -59,7 +58,7 @@ function formatTime12h(date: Date): string {
 @Component({
   selector: 'app-appointment-card',
   standalone: true,
-  imports: [CommonModule, IconComponent, NutrilevCardWatermarkComponent],
+  imports: [CommonModule, IconComponent],
   templateUrl: './appointment-card.html',
   styleUrl: './appointment-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush
