@@ -9,7 +9,7 @@ import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
 import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
 import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
-import { NUTRI_ILLUSTRATIONS } from '../../shared/constants/nutri-illustrations';
+import { NUTRI_ILLUSTRATIONS, getMilestoneIllustration } from '../../shared/constants/nutri-illustrations';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -94,6 +94,7 @@ export class PortalPage implements OnInit, OnDestroy {
   selectedAvatar = this.state.selectedAvatar;
   readonly avatarCatalog = NUTRI_AVATAR_CATALOG;
   readonly illustrations = NUTRI_ILLUSTRATIONS;
+  readonly getMilestoneIllustration = getMilestoneIllustration;
 
   greetingIllustration = computed<string>(() => {
     const icon = this.greetingPortalIcon();
@@ -1020,17 +1021,12 @@ export class PortalPage implements OnInit, OnDestroy {
     this.showShoppingModal.set(false);
   }
 
-  generateBadgePng(svgElement: SVGElement, id: string, title: string): Promise<File | null> {
-    const svgString = new XMLSerializer().serializeToString(svgElement);
-    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const URL = window.URL || window.webkitURL || window;
-    const blobURL = URL.createObjectURL(svgBlob);
-
+  generateBadgePng(id: string, title: string): Promise<File | null> {
     const logoImg = new Image();
     logoImg.src = 'images/logo.png';
 
-    const svgImg = new Image();
-    svgImg.src = blobURL;
+    const medalImg = new Image();
+    medalImg.src = getMilestoneIllustration(id);
 
     return new Promise((resolve) => {
       let loadedCount = 0;
@@ -1058,71 +1054,57 @@ export class PortalPage implements OnInit, OnDestroy {
           context.lineTo(0, r);
           context.quadraticCurveTo(0, 0, r, 0);
           context.closePath();
-          
-          const gradient = context.createRadialGradient(240, 320, 50, 240, 320, 380);
+
+          const gradient = context.createLinearGradient(0, 0, 480, 640);
           if (id === '25-percent') {
-            gradient.addColorStop(0, '#f97316');
-            gradient.addColorStop(1, '#d97706');
+            gradient.addColorStop(0, '#fffdf9');
+            gradient.addColorStop(1, '#ffedd5');
           } else if (id === 'halfway') {
-            gradient.addColorStop(0, '#facc15');
-            gradient.addColorStop(1, '#f97316');
+            gradient.addColorStop(0, '#fffef9');
+            gradient.addColorStop(1, '#fef3c7');
           } else {
-            gradient.addColorStop(0, '#38bdf8');
-            gradient.addColorStop(1, '#4f46e5');
+            gradient.addColorStop(0, '#fffdfd');
+            gradient.addColorStop(1, '#dcfce7');
           }
           context.fillStyle = gradient;
           context.fill();
 
-          context.fillStyle = 'rgba(255, 255, 255, 0.15)';
-          context.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-          context.lineWidth = 1;
-          context.beginPath();
-          context.arc(240, 150, 64, 0, 2 * Math.PI);
-          context.fill();
-          context.stroke();
-
-          context.drawImage(svgImg, 188, 98, 104, 104);
+          context.drawImage(medalImg, 140, 56, 200, 200);
 
           context.textAlign = 'center';
-          context.font = '900 11px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.75)';
-          context.fillText('🏆 LOGRO ALCANZADO', 240, 260);
+          context.font = '800 12px system-ui, -apple-system, sans-serif';
+          context.fillStyle = id === '25-percent' ? '#c2410c' : id === 'halfway' ? '#b45309' : '#d81b60';
+          context.fillText('LOGRO ALCANZADO', 240, 290);
 
-          context.font = '800 24px system-ui, -apple-system, sans-serif';
-          context.fillStyle = '#ffffff';
-          context.fillText(title.toUpperCase(), 240, 295);
+          context.font = '800 26px system-ui, -apple-system, sans-serif';
+          context.fillStyle = '#18181b';
+          context.fillText(title, 240, 330);
 
-          context.font = '500 14px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          
-          const words = '¡He desbloqueado esta medalla en mi plan de nutrición!'.split(' ');
+          context.font = '500 15px system-ui, -apple-system, sans-serif';
+          context.fillStyle = '#52525b';
+
+          const words = this.getCelebrationMessage(id).split(' ');
           let line = '';
-          let y = 330;
+          let y = 368;
           for (let n = 0; n < words.length; n++) {
             const testLine = line + words[n] + ' ';
             const metrics = context.measureText(testLine);
             if (metrics.width > 380 && n > 0) {
-              context.fillText(line, 240, y);
+              context.fillText(line.trim(), 240, y);
               line = words[n] + ' ';
-              y += 20;
+              y += 22;
             } else {
               line = testLine;
             }
           }
-          context.fillText(line, 240, y);
+          context.fillText(line.trim(), 240, y);
 
-          context.fillStyle = 'rgba(255, 255, 255, 0.1)';
-          context.fillRect(40, 480, 400, 2);
+          context.fillStyle = 'rgba(24, 24, 27, 0.08)';
+          context.fillRect(60, 496, 360, 1.5);
 
-          context.drawImage(logoImg, 240 - 24, 505, 48, 48);
-
-          context.font = '800 14px system-ui, -apple-system, sans-serif';
-          context.fillStyle = '#ffffff';
-          context.fillText('CLÍNICA NUTRILEV', 240, 575);
-
-          context.font = '500 10px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.6)';
-          context.fillText('Tu salud en equilibrio', 240, 595);
+          const logoHeight = 44;
+          const logoWidth = (logoImg.width / Math.max(1, logoImg.height)) * logoHeight;
+          context.drawImage(logoImg, 240 - logoWidth / 2, 524, logoWidth, logoHeight);
 
           canvas.toBlob((blob) => {
             if (blob) {
@@ -1135,9 +1117,9 @@ export class PortalPage implements OnInit, OnDestroy {
         }
       };
       logoImg.onload = checkLoaded;
-      svgImg.onload = checkLoaded;
+      medalImg.onload = checkLoaded;
       logoImg.onerror = () => resolve(null);
-      svgImg.onerror = () => resolve(null);
+      medalImg.onerror = () => resolve(null);
     });
   }
 
@@ -1147,13 +1129,7 @@ export class PortalPage implements OnInit, OnDestroy {
 
     this.toastService.show('Generando imagen del logro...', undefined, 2000);
     try {
-      const svgElement = document.getElementById('celebration-svg') as SVGElement | null;
-      if (!svgElement) {
-        this.toastService.show('No se encontró el elemento visual del logro.', 'error', 3000);
-        return;
-      }
-
-      const file = await this.generateBadgePng(svgElement, ms.id, ms.title);
+      const file = await this.generateBadgePng(ms.id, ms.title);
       const trophy = '\u{1F3C6}';
       const apple = '\u{1F34E}';
       const sparkle = '\u{2728}';

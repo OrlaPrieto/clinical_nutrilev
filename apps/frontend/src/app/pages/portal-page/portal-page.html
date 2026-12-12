@@ -1400,90 +1400,75 @@
     </div>
 </app-m-bottom-sheet>
 
-<!-- Milestone Celebration Overlay -->
+<!-- Editorial Milestone Celebration Overlay -->
 @if (activeCelebration()) {
-    <div class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#080808]/85 dark:bg-black/90 backdrop-blur-md animate-fade-in"
+    <div class="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 dark:bg-black/80 backdrop-blur-md animate-fade-in"
          (click)="activeCelebration.set(null)">
-        <div [style.background]="activeCelebration().id === '25-percent' ? 'linear-gradient(135deg, #f97316, #d97706)' : activeCelebration().id === 'halfway' ? 'linear-gradient(135deg, #facc15, #f97316)' : 'linear-gradient(135deg, #38bdf8, #4f46e5)'"
-             [style.borderColor]="activeCelebration().id === '25-percent' ? 'rgba(249, 115, 22, 0.25)' : activeCelebration().id === 'halfway' ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.25)'"
-             class="w-full max-w-md rounded-[2.5rem] border p-7 text-center shadow-2xl relative flex flex-col items-center space-y-5 overflow-hidden animate-scale-up pointer-events-auto"
+        <div class="w-full max-w-sm rounded-[2rem] border p-6 sm:p-7 text-center shadow-2xl relative flex flex-col items-center space-y-5 overflow-hidden animate-scale-up pointer-events-auto"
+             [ngClass]="activeCelebration().id === '25-percent'
+                 ? 'celebration-mesh-bronze'
+                 : activeCelebration().id === 'halfway'
+                     ? 'celebration-mesh-gold'
+                     : 'celebration-mesh-goal'"
              (click)="$event.stopPropagation()">
 
+            <!-- Top-Right Share Trigger (Theme-Adaptive Translucent) -->
             <button type="button"
                     (click)="shareMilestone()"
-                    class="touch-target absolute right-5 top-5 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center active:scale-95 transition-transform z-20 cursor-pointer"
+                    class="touch-target absolute right-4 top-4 w-10 h-10 rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-nutri-text flex items-center justify-center active:scale-95 transition-all z-20 cursor-pointer"
                     title="Compartir logro"
                     aria-label="Compartir logro">
-                <app-a-icon name="share" size="20px"></app-a-icon>
+                <app-a-icon name="share" size="19px"></app-a-icon>
             </button>
 
-            <div class="w-28 h-28 rounded-full flex items-center justify-center border border-white/20 shadow-2xl bg-white/20 backdrop-blur-md relative shrink-0">
-                <div class="relative z-10 w-24 h-24 flex items-center justify-center">
-                    @if (activeCelebration().id === '25-percent') {
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
-                            <defs>
-                                <linearGradient id="shieldGrad25Cel" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#FFFFFF" />
-                                    <stop offset="45%" stop-color="#F3E5D8" />
-                                    <stop offset="100%" stop-color="#C68254" />
-                                </linearGradient>
-                            </defs>
-                            <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad25Cel)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-                            <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad25Cel)" stroke-width="1.25" opacity="0.5" />
-                            <circle cx="32" cy="32" r="22" fill="url(#shieldGrad25Cel)" fill-opacity="0.08" />
-                            <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad25Cel)" />
-                            <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad25Cel)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
-                        </svg>
-                    } @else if (activeCelebration().id === 'halfway') {
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
-                            <defs>
-                                <linearGradient id="shieldGrad50Cel" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#FFFFFF" />
-                                    <stop offset="45%" stop-color="#FEF9E7" />
-                                    <stop offset="100%" stop-color="#F1C40F" />
-                                </linearGradient>
-                            </defs>
-                            <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad50Cel)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-                            <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad50Cel)" stroke-width="1.25" opacity="0.5" />
-                            <circle cx="32" cy="32" r="22" fill="url(#shieldGrad50Cel)" fill-opacity="0.08" />
-                            <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad50Cel)" />
-                            <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad50Cel)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
-                        </svg>
-                    } @else if (activeCelebration().id === 'goal-reached') {
-                        <svg id="celebration-svg" viewBox="0 0 64 64" class="w-full h-full">
-                            <defs>
-                                <linearGradient id="shieldGrad100Cel" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#FFFFFF" />
-                                    <stop offset="40%" stop-color="#E0F7FA" />
-                                    <stop offset="100%" stop-color="#00BCD4" />
-                                </linearGradient>
-                            </defs>
-                            <circle cx="32" cy="32" r="29" fill="none" stroke="url(#shieldGrad100Cel)" stroke-width="0.75" stroke-dasharray="2 1.5" />
-                            <circle cx="32" cy="32" r="26" fill="none" stroke="url(#shieldGrad100Cel)" stroke-width="1.25" opacity="0.5" />
-                            <circle cx="32" cy="32" r="22" fill="url(#shieldGrad100Cel)" fill-opacity="0.08" />
-                            <polygon points="32,18 36,27 45.5,28 38,34.5 40.5,44 32,39 23.5,44 26,34.5 18.5,28 28,27" fill="url(#shieldGrad100Cel)" />
-                            <path d="M 18,36 C 18,44 26,48 32,48 C 38,48 46,44 46,36" fill="none" stroke="url(#shieldGrad100Cel)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
-                        </svg>
-                    }
-                </div>
+            <!-- Hero Watercolor Medal with Soft Radial Glow -->
+            <div class="relative flex items-center justify-center pt-2">
+                <div class="absolute w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-45 dark:opacity-25"
+                     [ngClass]="activeCelebration().id === '25-percent'
+                         ? 'bg-orange-300'
+                         : activeCelebration().id === 'halfway'
+                             ? 'bg-amber-300'
+                             : 'bg-nutri-rose/50'"></div>
+                <img [src]="getMilestoneIllustration(activeCelebration().id)"
+                     [alt]="activeCelebration().title"
+                     width="176"
+                     height="176"
+                     class="relative z-10 w-40 h-40 sm:w-44 sm:h-44 object-contain pointer-events-none select-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)]">
             </div>
 
-            <div class="space-y-2">
-                <span class="text-xs font-bold tracking-widest text-white/85 uppercase block">🏆 Logro Alcanzado</span>
-                <h3 class="text-2xl font-bold text-white leading-tight">{{ activeCelebration().title }}</h3>
-                <p class="text-xs text-white/90 max-w-xs mx-auto leading-relaxed">{{ getCelebrationMessage(activeCelebration().id) }}</p>
+            <!-- Achievement Copy & Minimalist Pill Label (No Native Emoji) -->
+            <div class="space-y-2.5 relative z-10">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold tracking-[0.16em] uppercase"
+                      [ngClass]="activeCelebration().id === '25-percent'
+                          ? 'bg-orange-500/15 text-orange-700 dark:text-orange-300'
+                          : activeCelebration().id === 'halfway'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                              : 'bg-nutri-rose/15 text-nutri-rose'">
+                    Logro alcanzado
+                </span>
+                <h3 class="text-2xl font-extrabold text-nutri-text tracking-tight leading-tight">
+                    {{ activeCelebration().title }}
+                </h3>
+                <p class="text-xs font-medium text-nutri-muted max-w-xs mx-auto leading-relaxed">
+                    {{ getCelebrationMessage(activeCelebration().id) }}
+                </p>
             </div>
 
+            <!-- Primary Accent Close CTA -->
             <button type="button"
                     (click)="activeCelebration.set(null)"
-                    class="touch-target w-full py-3.5 rounded-2xl text-sm font-bold bg-white text-slate-800 shadow-lg active:scale-[0.98] transition-transform cursor-pointer">
+                    class="touch-target relative z-10 w-full py-3.5 rounded-2xl text-sm font-bold text-white shadow-md active:scale-[0.98] transition-all cursor-pointer"
+                    [ngClass]="activeCelebration().id === '25-percent'
+                        ? 'bg-gradient-to-r from-orange-600 to-amber-600 shadow-orange-600/25'
+                        : activeCelebration().id === 'halfway'
+                            ? 'bg-gradient-to-r from-amber-500 to-orange-500 shadow-amber-500/25'
+                            : 'nutri-dock-active'">
                 Cerrar y continuar
             </button>
 
-            <div class="pt-3 border-t border-white/15 w-full flex items-center justify-center">
-                <div class="px-6 py-2 rounded-full bg-white shadow-md flex items-center justify-center">
-                    <img src="images/logo.png" alt="Nutrilev Logo" class="h-9 w-auto object-contain" />
-                </div>
+            <!-- Clean Share-Ready Brand Footer (No White Pill Box) -->
+            <div class="pt-4 border-t border-nutri-border/[0.10] w-full flex items-center justify-center relative z-10">
+                <img src="images/logo.png" alt="Nutrilev Logo" class="h-8 w-auto object-contain dark:brightness-110" />
             </div>
         </div>
     </div>
