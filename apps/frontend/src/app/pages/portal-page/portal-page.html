@@ -80,11 +80,8 @@
                     @if (activeTab() === 'today') {
                         <div [@tabAnimation] class="space-y-4">
 
-                            <!-- 1. Hero Editorial Wellness Greeting Card (Soft Mesh Gradient) -->
+                            <!-- 1. Hero Editorial Wellness Greeting Card (Soft Mesh Gradient + Watercolor Time-of-Day Illustration) -->
                             <section class="card-mobile card-hero-mesh px-4 py-4 relative overflow-hidden">
-                                <!-- Botanical Brand Watermark -->
-                                <app-a-nutrilev-card-watermark variant="saludo" class="text-orange-500 dark:text-orange-400" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
-
                                 <div class="relative z-10 flex items-center justify-between gap-3">
                                     <div class="min-w-0 space-y-1 flex-1">
                                         <!-- Time & Date Eyebrow -->
@@ -109,61 +106,73 @@
                                         </div>
                                     </div>
 
-                                    <!-- Glassmorphic Time-of-Day Duotone Illustration -->
-                                    <div class="p-1 rounded-[20px_8px_20px_8px] bg-white/60 dark:bg-white/[0.08] backdrop-blur-md border border-white/75 dark:border-white/15 shadow-sm shrink-0">
-                                        <app-a-portal-icon [name]="greetingPortalIcon()" size="md"></app-a-portal-icon>
-                                    </div>
+                                    <!-- Free-Floating Watercolor Time-of-Day Illustration -->
+                                    <img [src]="greetingIllustration()"
+                                         alt=""
+                                         aria-hidden="true"
+                                         width="80"
+                                         height="80"
+                                         class="w-[4.75rem] h-[4.75rem] sm:w-20 sm:h-20 object-contain shrink-0 pointer-events-none select-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.08)] dark:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
                                 </div>
                             </section>
 
-                            <!-- 2. Quick Actions (Above the fold: Menú de hoy & Lista de súper) -->
+                            <!-- 2. Quick Actions (Editorial Watercolor Hero Cards: Menú de hoy & Lista de súper) -->
                             @if (isMenuValid()) {
                                 <section class="grid grid-cols-2 gap-3">
+                                    <!-- Menú de hoy -->
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
-                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-3 relative overflow-hidden">
-                                        <!-- Subtle Brand Rose/Peach Ambient Glow (5-8%) -->
-                                        <div class="absolute inset-0 pointer-events-none"
-                                             style="background: radial-gradient(circle at 18% 18%, rgb(var(--nutri-rose-rgb) / 0.08) 0%, rgba(255, 138, 101, 0.05) 45%, transparent 75%);"></div>
-                                        <!-- Botanical Watermark -->
-                                        <app-a-nutrilev-card-watermark variant="menu" class="text-nutri-rose"></app-a-nutrilev-card-watermark>
-                                        <div class="relative z-10 flex items-center justify-between w-full">
-                                            <app-a-portal-icon name="menu-today" size="md"></app-a-portal-icon>
-                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2.5 relative overflow-hidden bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
+                                        <div class="relative z-10 w-full flex items-center justify-center pt-0.5">
+                                            <img [src]="illustrations.menu"
+                                                 alt="Menú de hoy"
+                                                 width="96"
+                                                 height="96"
+                                                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(216,27,96,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
                                         </div>
-                                        <div class="relative z-10">
-                                            <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
-                                            <p class="text-xs text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
+                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full">
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-bold text-nutri-text leading-tight truncate">Menú de hoy</p>
+                                                <p class="text-[11px] text-nutri-muted mt-0.5 truncate">{{ expirationMessage() }}</p>
+                                            </div>
+                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 mb-0.5"></app-a-icon>
                                         </div>
                                     </button>
 
+                                    <!-- Lista de súper -->
                                     <button type="button"
                                             (click)="openShoppingList()"
-                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-3 relative overflow-hidden">
-                                        <!-- Subtle Leaf Green Ambient Glow (5-8%) -->
-                                        <div class="absolute inset-0 pointer-events-none"
-                                             style="background: radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.08) 0%, rgba(132, 204, 22, 0.04) 45%, transparent 75%);"></div>
-                                        <!-- Botanical Watermark -->
-                                        <app-a-nutrilev-card-watermark variant="super" class="text-emerald-600 dark:text-emerald-400"></app-a-nutrilev-card-watermark>
-                                        <div class="relative z-10 flex items-center justify-between w-full">
-                                            <app-a-portal-icon name="shopping-list" size="md"></app-a-portal-icon>
-                                            @if (loadingShoppingList()) {
-                                                <div class="w-4 h-4 border-2 border-nutri-rose border-t-transparent rounded-full animate-spin"></div>
-                                            } @else {
-                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted"></app-a-icon>
-                                            }
+                                            class="card-mobile card-interactive p-4 text-left flex flex-col justify-between gap-2.5 relative overflow-hidden bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
+                                        <div class="relative z-10 w-full flex items-center justify-center pt-0.5">
+                                            <img [src]="illustrations.super"
+                                                 alt="Lista de súper"
+                                                 width="96"
+                                                 height="96"
+                                                 class="w-20 h-20 sm:w-24 sm:h-24 object-contain pointer-events-none select-none drop-shadow-[0_6px_12px_rgba(16,185,129,0.12)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
                                         </div>
-                                        <div class="relative z-10">
-                                            <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
-                                            <p class="text-xs text-nutri-muted mt-0.5">Asistente IA</p>
+                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full">
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-bold text-nutri-text leading-tight truncate">Lista de súper</p>
+                                                <p class="text-[11px] text-nutri-muted mt-0.5 truncate">Asistente IA</p>
+                                            </div>
+                                            @if (loadingShoppingList()) {
+                                                <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0 mb-0.5"></div>
+                                            } @else {
+                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 mb-0.5"></app-a-icon>
+                                            }
                                         </div>
                                     </button>
                                 </section>
                             }
 
-                            <!-- 3. Integrated Daily Habits Card with Clear Checkbox Indicators -->
+                            <!-- 3. Integrated Daily Habits Card with Watercolor Drop Watermark -->
                             <section id="daily-habits-section" class="card-mobile p-4 relative overflow-hidden">
-                                <app-a-nutrilev-card-watermark variant="habitos" class="text-teal-600 dark:text-teal-400" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
+                                <img [src]="illustrations.habitos"
+                                     alt=""
+                                     aria-hidden="true"
+                                     width="112"
+                                     height="112"
+                                     class="absolute -bottom-5 -right-4 w-28 h-28 object-contain pointer-events-none select-none opacity-20 dark:opacity-15 z-0">
                                 <div class="relative z-10 space-y-3.5">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
@@ -290,46 +299,43 @@
                                 </div>
                             </section>
 
-                            <!-- Compact Progress Snapshot Card (With Brand Goal Icon, Watermark & Centered Chevron) -->
+                            <!-- Compact Progress Snapshot Card (3 Horizontal Blocks: Metrics · Ring · Watercolor Target) -->
                             <button type="button"
                                     (click)="setActiveTab('progress')"
-                                    class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left relative overflow-hidden">
-                                <app-a-nutrilev-card-watermark variant="meta" class="text-orange-500"></app-a-nutrilev-card-watermark>
-                                <div class="relative z-10 flex items-center gap-3 min-w-0 flex-1">
-                                    <app-a-portal-icon name="goal-target" size="md"></app-a-portal-icon>
-                                    <div class="space-y-0.5 min-w-0 flex-1">
-                                        <p class="text-xs font-semibold text-nutri-muted truncate">
-                                            {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
-                                               currentGoal() === 'bajar_grasa' ? 'Meta de grasa' :
-                                               currentGoal() === 'subir_musculo' ? 'Meta de músculo' : 'Tu progreso' }}
-                                        </p>
-                                        <div class="flex items-baseline gap-1.5 flex-wrap">
-                                            <span class="text-xl font-extrabold text-nutri-text tabular-nums leading-tight">
-                                                @if (currentGoal() === 'bajar_peso') {
-                                                    {{ patient()?.peso_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted ml-0.5">kg</span>
-                                                } @else if (currentGoal() === 'bajar_grasa') {
-                                                    {{ patient()?.grasa_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted">%</span>
-                                                } @else if (currentGoal() === 'subir_musculo') {
-                                                    {{ patient()?.musculo_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted ml-0.5">kg</span>
-                                                } @else {
-                                                    Ver detalle
-                                                }
-                                            </span>
-                                            <span class="text-[11px] font-medium text-nutri-muted">objetivo</span>
-                                        </div>
-                                        <p class="text-xs text-orange-600 dark:text-orange-400 font-semibold truncate">
-                                            {{ goalProgressHint() }}
-                                        </p>
+                                    class="card-mobile card-interactive w-full p-4 flex items-center justify-between gap-3 text-left relative overflow-hidden bg-gradient-to-br from-orange-50/85 via-amber-50/40 to-white dark:from-orange-500/[0.10] dark:via-nutri-surface dark:to-nutri-surface !border-orange-200/70 dark:!border-orange-400/20">
+                                <!-- Left: Title, Target Value & Progress Hint -->
+                                <div class="relative z-10 space-y-0.5 min-w-0 flex-1">
+                                    <p class="text-xs font-semibold text-nutri-muted truncate">
+                                        {{ currentGoal() === 'bajar_peso' ? 'Meta de peso' :
+                                           currentGoal() === 'bajar_grasa' ? 'Meta de grasa' :
+                                           currentGoal() === 'subir_musculo' ? 'Meta de músculo' : 'Tu progreso' }}
+                                    </p>
+                                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                                        <span class="text-xl font-extrabold text-nutri-text tabular-nums leading-tight">
+                                            @if (currentGoal() === 'bajar_peso') {
+                                                {{ patient()?.peso_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted ml-0.5">kg</span>
+                                            } @else if (currentGoal() === 'bajar_grasa') {
+                                                {{ patient()?.grasa_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted">%</span>
+                                            } @else if (currentGoal() === 'subir_musculo') {
+                                                {{ patient()?.musculo_meta || '--' }}<span class="text-xs font-semibold text-nutri-muted ml-0.5">kg</span>
+                                            } @else {
+                                                Ver detalle
+                                            }
+                                        </span>
+                                        <span class="text-[11px] font-medium text-nutri-muted">objetivo</span>
                                     </div>
+                                    <p class="text-xs text-orange-600 dark:text-orange-400 font-semibold truncate">
+                                        {{ goalProgressHint() }}
+                                    </p>
                                 </div>
 
-                                <!-- Circular Goal Ring + Vertically Centered Navigation Chevron -->
-                                <div class="flex items-center gap-3 shrink-0">
+                                <!-- Center-Right: Circular Progress Ring + Right: Watercolor Target Illustration -->
+                                <div class="relative z-10 flex items-center gap-2.5 shrink-0">
                                     <div class="flex flex-col items-center">
                                         <div class="relative w-14 h-14 flex items-center justify-center">
                                             <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
                                                 <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor"
-                                                        class="text-nutri-surface-elevated" fill="transparent" />
+                                                        class="text-orange-200/55 dark:text-white/10" fill="transparent" />
                                                 <circle cx="32" cy="32" r="26" stroke-width="5" stroke="currentColor" stroke-linecap="round"
                                                         [ngClass]="goalPercentage() >= 100 ? 'text-teal-500' : 'text-orange-500'"
                                                         class="transition-all duration-700"
@@ -343,7 +349,14 @@
                                         </div>
                                         <span class="text-[10px] font-semibold text-nutri-muted -mt-0.5">avance</span>
                                     </div>
-                                    <app-a-icon name="chevron_right" size="20px" class="text-nutri-muted shrink-0"></app-a-icon>
+
+                                    <img [src]="illustrations.meta"
+                                         alt=""
+                                         aria-hidden="true"
+                                         width="64"
+                                         height="64"
+                                         class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 pointer-events-none select-none drop-shadow-[0_4px_10px_rgba(249,115,22,0.14)] dark:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
+                                    <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 -ml-1"></app-a-icon>
                                 </div>
                             </button>
 

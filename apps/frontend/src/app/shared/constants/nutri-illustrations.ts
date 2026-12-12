@@ -1,0 +1,23 @@
+export type NutriIllustrationKey =
+  | 'menu'
+  | 'super'
+  | 'habitos'
+  | 'meta'
+  | 'citas'
+  | 'saludo-manana'
+  | 'saludo-tarde'
+  | 'saludo-noche';
+
+/**
+ * Editorial watercolor/gouache botanical illustrations (transparent 320x320 Retina PNGs).
+ */
+export const NUTRI_ILLUSTRATIONS: Readonly<Record<NutriIllustrationKey, string>> = {
+  menu: 'images/illustrations/menu.png',
+  super: 'images/illustrations/super.png',
+  habitos: 'images/illustrations/habitos.png',
+  meta: 'images/illustrations/meta.png',
+  citas: 'images/illustrations/citas.png',
+  'saludo-manana': 'images/illustrations/saludo-manana.png',
+  'saludo-tarde': 'images/illustrations/saludo-tarde.png',
+  'saludo-noche': 'images/illustrations/saludo-noche.png',
+} as const;

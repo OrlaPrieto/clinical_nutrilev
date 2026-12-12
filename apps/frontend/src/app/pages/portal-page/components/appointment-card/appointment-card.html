@@ -166,45 +166,52 @@
         </div>
     }
 
-    <!-- SECCIÓN DE PAQUETE DE CITAS (MODERN MOBILE CARD) -->
+    <!-- SECCIÓN DE PAQUETE DE CITAS (EDITORIAL WATERCOLOR CARD) -->
     @if (totalPlanCitas() > 0) {
         <section class="card-mobile p-5 relative overflow-hidden">
-            <app-a-nutrilev-card-watermark variant="citas" class="text-nutri-rose" customClass="absolute -bottom-5 -right-4 w-28 h-28"></app-a-nutrilev-card-watermark>
             <div class="relative z-10 space-y-4">
 
-            <!-- Header -->
+            <!-- Header: Title, Subtitle & Progress Bar on Left · Watercolor Calendar Illustration on Right -->
             <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <app-a-portal-icon name="appointment-package" size="md"></app-a-portal-icon>
-                    <div class="min-w-0">
-                        <h3 class="text-base font-bold text-nutri-text leading-tight truncate">Paquete de citas</h3>
-                        <p class="text-xs text-nutri-muted mt-0.5 truncate">
-                            @if (packageModality() === 'biweekly') {
-                                <span>Cada 15 días</span>
-                            } @else if (packageModality() === 'weekly') {
-                                <span>Semanal</span>
-                            }
-                            @if (packageModality()) {
-                                <span> · </span>
-                            }
-                            <strong class="font-bold text-nutri-text tabular-nums">{{ completedPlanCitas() }}/{{ totalPlanCitas() }}</strong> sesiones
-                        </p>
+                <div class="min-w-0 flex-1 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="text-base font-bold text-nutri-text leading-tight truncate">Paquete de citas</h3>
+                            <p class="text-xs text-nutri-muted mt-0.5 truncate">
+                                @if (packageModality() === 'biweekly') {
+                                    <span>Cada 15 días</span>
+                                } @else if (packageModality() === 'weekly') {
+                                    <span>Semanal</span>
+                                }
+                                @if (packageModality()) {
+                                    <span> · </span>
+                                }
+                                <strong class="font-bold text-nutri-text tabular-nums">{{ completedPlanCitas() }}/{{ totalPlanCitas() }}</strong> sesiones
+                            </p>
+                        </div>
+
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0"
+                              [ngClass]="isPackageCompleted()
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-nutri-rose/10 text-nutri-rose'">
+                            {{ percentageCompleted() }}%
+                        </span>
+                    </div>
+
+                    <!-- Smooth Progress Bar -->
+                    <div class="h-2 w-full bg-nutri-surface-elevated rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500 ease-out"
+                             [ngClass]="isPackageCompleted() ? 'bg-emerald-500' : 'bg-nutri-rose'"
+                             [style.width.%]="percentageCompleted()"></div>
                     </div>
                 </div>
 
-                <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums shrink-0"
-                      [ngClass]="isPackageCompleted()
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-nutri-rose/10 text-nutri-rose'">
-                    {{ percentageCompleted() }}%
-                </span>
-            </div>
-
-            <!-- Smooth Progress Bar -->
-            <div class="h-2 w-full bg-nutri-surface-elevated rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-500 ease-out"
-                     [ngClass]="isPackageCompleted() ? 'bg-emerald-500' : 'bg-nutri-rose'"
-                     [style.width.%]="percentageCompleted()"></div>
+                <img [src]="citasIllustration"
+                     alt=""
+                     aria-hidden="true"
+                     width="64"
+                     height="64"
+                     class="w-16 h-16 object-contain shrink-0 pointer-events-none select-none drop-shadow-[0_4px_10px_rgba(216,27,96,0.12)] dark:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
             </div>
 
             <!-- Next Pending Session Highlight Pill (Visible While Collapsed) -->

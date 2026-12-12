@@ -10,6 +10,7 @@ import { IconComponent } from '../../shared/components/atoms/icon/icon';
 import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
 import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
 import { NutrilevCardWatermarkComponent } from '../../shared/components/atoms/card-watermark/nutrilev-card-watermark';
+import { NUTRI_ILLUSTRATIONS } from '../../shared/constants/nutri-illustrations';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -94,6 +95,14 @@ export class PortalPage implements OnInit, OnDestroy {
   activeTab = this.state.activeTab;
   selectedAvatar = this.state.selectedAvatar;
   readonly avatarCatalog = NUTRI_AVATAR_CATALOG;
+  readonly illustrations = NUTRI_ILLUSTRATIONS;
+
+  greetingIllustration = computed<string>(() => {
+    const icon = this.greetingPortalIcon();
+    if (icon === 'greeting-morning') return NUTRI_ILLUSTRATIONS['saludo-manana'];
+    if (icon === 'greeting-evening') return NUTRI_ILLUSTRATIONS['saludo-noche'];
+    return NUTRI_ILLUSTRATIONS['saludo-tarde'];
+  });
 
   patientInitial = computed<string>(() => {
     const name = this.patient()?.nombre?.trim();
