@@ -3,6 +3,11 @@
   width: auto;
 }
 
+:host(.w-full) {
+  display: block;
+  width: 100%;
+}
+
 button {
   width: 100%;
   height: 100%;

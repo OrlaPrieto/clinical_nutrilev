@@ -31,7 +31,16 @@
   25%, 100% { transform: translateX(200%) translateY(200%) rotate(45deg); }
 }
 
+app-a-button.w-full {
+  display: block !important;
+  width: 100% !important;
+}
+
 .login-primary-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
   background: linear-gradient(135deg, var(--nutri-rose) 0%, var(--nutri-rose-light) 100%) !important;
   color: #ffffff !important;
   border: none !important;
