@@ -435,10 +435,18 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     
     const enriched = {
       ...ingredient,
+      nombre: this.formatIngredientName(ingredient.nombre),
       reemplazos: reps
     };
     
     this.selectedIngredientForReplacement.set(enriched);
+  }
+
+  formatIngredientName(name?: string | null): string {
+    if (!name) return '';
+    const trimmed = name.trim();
+    if (!trimmed) return '';
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   }
 
   canReplace(ing: any): boolean {

@@ -127,18 +127,21 @@
          [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-nutri-bg border-b border-nutri-border/[0.08] !mt-0' : '-mx-4 px-4 pt-2.5 pb-2.5 bg-nutri-bg/95 border-b border-nutri-border/[0.06] !mt-2'">
       
       <div class="relative w-full">
-        <!-- Dropdown trigger button (Vibrant Hero Gradient Card) -->
-        <button (click)="toggleDayDropdown()" 
-                [ngClass]="getHeroGradientClass()"
-                class="w-full flex items-center justify-between text-white rounded-2xl px-5 py-3 text-xs font-bold tracking-wider uppercase transition-all hover:shadow-xl active:scale-[0.99] cursor-pointer">
-          <div class="flex items-center gap-3">
-            <app-a-icon name="calendar_today" customClass="text-white text-lg"></app-a-icon>
-            <div class="text-left">
-              <span class="block text-[8px] font-black uppercase tracking-widest text-white/70 mb-0.5">Menú Activo</span>
-              <span class="text-white font-sans font-bold leading-tight">{{ activeSection?.nombre }}</span>
+        <!-- Dropdown trigger button (Clean Light Surface) -->
+        <button type="button"
+                (click)="toggleDayDropdown()"
+                [attr.aria-expanded]="showDayDropdown()"
+                class="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-rose/20 dark:border-white/10 shadow-card-mobile hover:border-nutri-rose/40 active:scale-[0.99] transition-all cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+              <app-a-icon name="calendar_today" size="18px"></app-a-icon>
+            </div>
+            <div class="text-left min-w-0">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-nutri-muted leading-none mb-1">Menú activo</span>
+              <span class="block text-sm font-bold text-nutri-text leading-tight truncate">{{ activeSection?.nombre }}</span>
             </div>
           </div>
-          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" customClass="text-white/80 text-lg"></app-a-icon>
+          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" size="20px" class="text-nutri-rose shrink-0"></app-a-icon>
         </button>
 
         <!-- Dropdown Options List -->
@@ -167,13 +170,13 @@
     </div>
 
     <!-- 3. Timeline / Meal Cards -->
-    <div class="relative pl-6 sm:pl-8 space-y-8 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-nutri-rose before:to-nutri-rose/20">
+    <div class="relative pl-4 sm:pl-6 space-y-6 before:absolute before:left-[7px] sm:before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-nutri-rose before:to-nutri-rose/20">
       
       @for (meal of activeSection?.tiempos_comida; track meal.tiempo; let idx = $index) {
         <div [id]="'meal-card-' + idx" class="relative group/timeline animate-fade-up">
            <!-- Chronology Dot (Dynamic meal color) -->
-          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[23px] sm:-left-[33px] top-4 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white dark:bg-[#080808] border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
-            <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[16px] sm:-left-[22px] top-4 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-[#080808] border-[3px] sm:border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
+            <div class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-white"></div>
           </div>
 
           <!-- Premium Meal Card -->
@@ -236,13 +239,14 @@
 
                 <!-- Meal completion check-in button -->
                 @if (!isPreview()) {
-                  <button (click)="toggleMealCompleted(activeSection?.nombre || '', meal.tiempo, $event)"
-                          class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider border transition-all active:scale-95 cursor-pointer"
+                  <button type="button"
+                          (click)="toggleMealCompleted(activeSection?.nombre || '', meal.tiempo, $event)"
+                          class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer"
                           [ngClass]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)
                             ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/20'
-                            : 'bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-white/10 hover:border-emerald-500/40 hover:text-emerald-600'">
-                    <app-a-icon [name]="isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'check_circle' : 'radio_button_unchecked'" size="14px"></app-a-icon>
-                    <span class="hidden sm:inline">{{ isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'Completada' : 'Marcar' }}</span>
+                            : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 hover:text-emerald-600'">
+                    <app-a-icon [name]="isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'check_circle' : 'radio_button_unchecked'" size="15px"></app-a-icon>
+                    <span>{{ isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'Comido' : 'Comido' }}</span>
                   </button>
                 }
               </div>
@@ -260,27 +264,41 @@
 
 
               <!-- Ingredients section -->
-              <div class="space-y-3">
-                <p class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-300 dark:text-white/20">Ingredientes y Porciones</p>
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                  <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-nutri-muted">Ingredientes y porciones</p>
+                  <span class="text-[11px] font-medium text-nutri-muted/80">Toca un ingrediente para ver equivalentes</span>
+                </div>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   @for (ing of meal.ingredientes; track ing.nombre) {
-                    <div class="bg-nutri-bg/25 dark:bg-white/[0.02] border-y border-r border-nutri-rose/[0.03] dark:border-white/[0.02] rounded-xl sm:rounded-2xl py-2 px-3 sm:py-3 sm:px-4 flex items-center justify-between gap-2.5 group/ing hover:bg-white dark:hover:bg-[#111111] hover:border-nutri-rose/10 dark:hover:border-white/5 transition-all duration-300 border-l-[4px]"
-                         [class]="getIngredientIcon(ing.grupo, ing.nombre).borderClass">
+                    <div (click)="canReplace(ing) && openReplacements(ing, $event)"
+                         (keydown.enter)="canReplace(ing) && openReplacements(ing, $event)"
+                         (keydown.space)="canReplace(ing) && openReplacements(ing, $event)"
+                         [attr.role]="canReplace(ing) ? 'button' : null"
+                         [attr.tabindex]="canReplace(ing) ? 0 : null"
+                         [attr.aria-label]="canReplace(ing) ? 'Ver equivalentes de ' + formatIngredientName(ing.nombre) : null"
+                         class="bg-nutri-bg/35 dark:bg-white/[0.025] border-y border-r border-nutri-border/[0.08] dark:border-white/[0.06] rounded-xl sm:rounded-2xl py-2.5 px-3 sm:py-3 sm:px-3.5 flex items-center justify-between gap-2.5 group/ing transition-all duration-200 border-l-[4px]"
+                         [ngClass]="[
+                           getIngredientIcon(ing.grupo, ing.nombre).borderClass,
+                           canReplace(ing)
+                             ? 'cursor-pointer hover:bg-white dark:hover:bg-[#141414] hover:border-nutri-rose/25 dark:hover:border-white/15 hover:shadow-sm active:scale-[0.99]'
+                             : ''
+                         ]">
                       <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
-                          <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="14px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
+                          <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="15px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
                         </div>
                         <div class="min-w-0">
-                          <p class="text-[10px] font-bold text-nutri-text dark:text-slate-300 leading-snug break-words">{{ ing.nombre }}</p>
-                          <p class="text-[9px] font-bold text-nutri-rose/70 mt-0.5">{{ ing.cantidad }}</p>
+                          <p class="text-xs font-bold text-nutri-text dark:text-slate-100 leading-snug break-words">{{ formatIngredientName(ing.nombre) }}</p>
+                          <p class="text-[11px] font-semibold text-nutri-rose/85 mt-0.5">{{ ing.cantidad }}</p>
                           @if (ing.grupo) {
-                            <span class="inline-block text-[8px] font-black tracking-wider uppercase text-slate-400 dark:text-slate-600 mt-1 truncate max-w-full">
+                            <span class="inline-block text-[9px] font-bold tracking-wider uppercase text-nutri-muted/80 mt-0.5 truncate max-w-full">
                               {{ ing.grupo }}
                             </span>
                           }
                           @if (ing.peso_cocido_crudo) {
-                            <p class="text-[8px] font-medium text-emerald-600/90 dark:text-emerald-400/90 mt-1 flex items-center gap-0.5">
+                            <p class="text-[9px] font-medium text-emerald-600/90 dark:text-emerald-400/90 mt-1 flex items-center gap-0.5">
                               <app-a-icon name="restaurant" size="10px"></app-a-icon>
                               {{ ing.peso_cocido_crudo }}
                             </p>
@@ -288,12 +306,14 @@
                         </div>
                       </div>
 
-                      <!-- Sustitutos button -->
+                      <!-- High-contrast Sustitutos Pill Button -->
                       @if (canReplace(ing)) {
-                        <button (click)="openReplacements(ing, $event)"
-                                class="w-7 h-7 rounded-md flex items-center justify-center text-slate-300 dark:text-slate-700 hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-emerald-500/5 dark:hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
-                                title="Ver sustitutos autorizados">
+                        <button type="button"
+                                (click)="openReplacements(ing, $event)"
+                                class="shrink-0 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:p-0 sm:w-8 sm:h-8 rounded-full bg-nutri-surface dark:bg-white/10 border border-nutri-border/[0.15] dark:border-white/15 text-nutri-text/80 dark:text-slate-100 shadow-sm group-hover/ing:border-nutri-rose/35 group-hover/ing:bg-nutri-rose/10 group-hover/ing:text-nutri-rose active:scale-95 transition-all cursor-pointer"
+                                title="Ver equivalentes autorizados">
                           <app-a-icon name="swap_horiz" size="16px"></app-a-icon>
+                          <span class="text-[11px] font-semibold leading-none sm:hidden">Cambiar</span>
                         </button>
                       }
                     </div>
