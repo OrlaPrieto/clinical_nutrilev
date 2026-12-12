@@ -116,55 +116,53 @@
                                 </div>
                             </section>
 
-                            <!-- 2. Quick Actions (Editorial Peeking-Corner Watercolor Cards: Menú de hoy & Lista de súper) -->
+                            <!-- 2. Quick Actions (Samsung-Health-Inspired Cropped Corner Cards: Menú de hoy & Lista de súper) -->
                             @if (isMenuValid()) {
                                 <section class="grid grid-cols-2 gap-3">
                                     <!-- Menú de hoy -->
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
-                                            class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[144px] text-left flex flex-col justify-end bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
-                                        <!-- Peeking Top-Right Cropped Illustration -->
+                                            class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[140px] text-left flex flex-col justify-between bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
+                                        <!-- Boldly Cropped Top-Right Watercolor Bowl -->
                                         <img [src]="illustrations.menu"
                                              alt=""
                                              aria-hidden="true"
-                                             width="128"
-                                             height="128"
-                                             class="absolute -top-3 -right-3 w-28 h-28 sm:w-32 sm:h-32 -rotate-3 object-contain pointer-events-none select-none z-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_14px_rgba(216,27,96,0.14)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
-                                        <!-- Subtle Bottom Legibility Scrim -->
-                                        <div class="absolute inset-x-0 bottom-0 h-20 pointer-events-none z-[5] bg-gradient-to-t from-white/90 via-white/45 to-transparent dark:from-[#1a1a1e]/95 dark:via-[#1a1a1e]/55 dark:to-transparent"></div>
-                                        <!-- Bottom-Left Text + Bottom-Right Chevron -->
-                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full pt-12">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-bold text-nutri-text leading-tight">Menú de hoy</p>
-                                                <p class="text-[11px] font-medium text-nutri-muted mt-0.5 truncate">{{ shortExpirationMessage() }}</p>
-                                            </div>
-                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 mb-0.5"></app-a-icon>
+                                             width="144"
+                                             height="144"
+                                             class="absolute -top-6 -right-6 w-32 h-32 sm:w-36 sm:h-36 -rotate-3 object-contain pointer-events-none select-none z-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_14px_rgba(216,27,96,0.14)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                        <!-- Top-Left Title -->
+                                        <div class="relative z-10 max-w-[65%]">
+                                            <p class="text-[15px] font-extrabold text-nutri-text leading-snug">Menú de hoy</p>
+                                        </div>
+                                        <!-- Bottom Row: Subtitle Left + Chevron Right -->
+                                        <div class="relative z-10 flex items-center justify-between gap-1.5 w-full pt-4">
+                                            <p class="text-[11px] font-semibold text-nutri-muted truncate">{{ shortExpirationMessage() }}</p>
+                                            <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0"></app-a-icon>
                                         </div>
                                     </button>
 
                                     <!-- Lista de súper -->
                                     <button type="button"
                                             (click)="openShoppingList()"
-                                            class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[144px] text-left flex flex-col justify-end bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
-                                        <!-- Peeking Top-Right Cropped Illustration -->
+                                            class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[140px] text-left flex flex-col justify-between bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
+                                        <!-- Boldly Cropped Top-Right Watercolor Grocery Bag -->
                                         <img [src]="illustrations.super"
                                              alt=""
                                              aria-hidden="true"
-                                             width="128"
-                                             height="128"
-                                             class="absolute -top-3 -right-3 w-28 h-28 sm:w-32 sm:h-32 rotate-3 object-contain pointer-events-none select-none z-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_14px_rgba(16,185,129,0.14)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
-                                        <!-- Subtle Bottom Legibility Scrim -->
-                                        <div class="absolute inset-x-0 bottom-0 h-20 pointer-events-none z-[5] bg-gradient-to-t from-white/90 via-white/45 to-transparent dark:from-[#1a1a1e]/95 dark:via-[#1a1a1e]/55 dark:to-transparent"></div>
-                                        <!-- Bottom-Left Text + Bottom-Right Chevron -->
-                                        <div class="relative z-10 flex items-end justify-between gap-1.5 w-full pt-12">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-bold text-nutri-text leading-tight">Lista de súper</p>
-                                                <p class="text-[11px] font-medium text-nutri-muted mt-0.5 truncate">Asistente IA</p>
-                                            </div>
+                                             width="144"
+                                             height="144"
+                                             class="absolute -top-6 -right-6 w-32 h-32 sm:w-36 sm:h-36 rotate-3 object-contain pointer-events-none select-none z-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_6px_14px_rgba(16,185,129,0.14)] dark:drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                        <!-- Top-Left Title -->
+                                        <div class="relative z-10 max-w-[65%]">
+                                            <p class="text-[15px] font-extrabold text-nutri-text leading-snug">Lista de súper</p>
+                                        </div>
+                                        <!-- Bottom Row: Subtitle Left + Chevron / Spinner Right -->
+                                        <div class="relative z-10 flex items-center justify-between gap-1.5 w-full pt-4">
+                                            <p class="text-[11px] font-semibold text-nutri-muted truncate">Asistente IA</p>
                                             @if (loadingShoppingList()) {
-                                                <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0 mb-0.5"></div>
+                                                <div class="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
                                             } @else {
-                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0 mb-0.5"></app-a-icon>
+                                                <app-a-icon name="chevron_right" size="18px" class="text-nutri-muted shrink-0"></app-a-icon>
                                             }
                                         </div>
                                     </button>
