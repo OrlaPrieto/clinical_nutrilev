@@ -50,6 +50,19 @@
         "timeout": "5s",
         "strategy": "freshness"
       }
+    },
+    {
+      "name": "dish-images-r2",
+      "urls": [
+        "https://pub-8e3ead955e824751aea36dba45c5f50b.r2.dev/dishes/**",
+        "https://*.r2.dev/dishes/**"
+      ],
+      "cacheConfig": {
+        "maxSize": 250,
+        "maxAge": "30d",
+        "timeout": "10s",
+        "strategy": "performance"
+      }
     }
   ]
 }

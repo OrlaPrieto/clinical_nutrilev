@@ -80,39 +80,29 @@
                     @if (activeTab() === 'today') {
                         <div [@tabAnimation] class="space-y-4">
 
-                            <!-- 1. Hero Editorial Wellness Greeting Card (Soft Mesh Gradient + Watercolor Time-of-Day Illustration) -->
+                            <!-- 1. Hero Editorial Wellness Greeting Card -->
                             <section class="card-mobile card-hero-mesh px-4 py-4 relative overflow-hidden">
-                                <div class="relative z-10 flex items-center justify-between gap-3">
-                                    <div class="min-w-0 space-y-1 flex-1">
-                                        <!-- Time & Date Eyebrow -->
-                                        <p class="text-[11px] font-semibold text-nutri-muted flex items-center gap-1.5">
-                                            <span>{{ greetingPrefix() }}</span>
-                                            <span class="opacity-40">·</span>
-                                            <span>{{ todayDateLabel() }}</span>
-                                        </p>
+                                <div class="relative z-10 min-w-0 space-y-1">
+                                    <!-- Time & Date Eyebrow -->
+                                    <p class="text-[11px] font-semibold text-nutri-muted flex items-center gap-1.5">
+                                        <span>{{ greetingPrefix() }}</span>
+                                        <span class="opacity-40">·</span>
+                                        <span>{{ todayDateLabel() }}</span>
+                                    </p>
 
-                                        <!-- Main Personalized Headline -->
-                                        <h1 class="text-xl font-extrabold text-nutri-text tracking-tight leading-tight">
-                                            ¡Hola, <span [ngClass]="getHeroTextGradientClass()" class="text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>!
-                                        </h1>
+                                    <!-- Main Personalized Headline -->
+                                    <h1 class="text-xl font-extrabold text-nutri-text tracking-tight leading-tight">
+                                        ¡Hola, <span [ngClass]="getHeroTextGradientClass()" class="text-transparent bg-clip-text bg-gradient-to-r">{{ firstName() }}</span>!
+                                    </h1>
 
-                                        <!-- Goal Focus Line (Natural Wrap) -->
-                                        <div class="flex items-start gap-1.5 pr-1">
-                                            <span class="relative flex h-1.5 w-1.5 shrink-0 mt-1.5">
-                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-60"></span>
-                                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-nutri-rose"></span>
-                                            </span>
-                                            <p class="text-xs text-nutri-muted leading-relaxed">{{ goalSubtitle() }}</p>
-                                        </div>
+                                    <!-- Goal Focus Line (Natural Wrap) -->
+                                    <div class="flex items-start gap-1.5 pr-1">
+                                        <span class="relative flex h-1.5 w-1.5 shrink-0 mt-1.5">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-60"></span>
+                                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-nutri-rose"></span>
+                                        </span>
+                                        <p class="text-xs text-nutri-muted leading-relaxed">{{ goalSubtitle() }}</p>
                                     </div>
-
-                                    <!-- Free-Floating Watercolor Time-of-Day Illustration -->
-                                    <img [src]="greetingIllustration()"
-                                         alt=""
-                                         aria-hidden="true"
-                                         width="80"
-                                         height="80"
-                                         class="w-[4.75rem] h-[4.75rem] sm:w-20 sm:h-20 object-contain shrink-0 pointer-events-none select-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.08)] dark:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
                                 </div>
                             </section>
 

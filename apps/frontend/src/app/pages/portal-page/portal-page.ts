@@ -96,13 +96,6 @@ export class PortalPage implements OnInit, OnDestroy {
   readonly illustrations = NUTRI_ILLUSTRATIONS;
   readonly getMilestoneIllustration = getMilestoneIllustration;
 
-  greetingIllustration = computed<string>(() => {
-    const icon = this.greetingPortalIcon();
-    if (icon === 'greeting-morning') return NUTRI_ILLUSTRATIONS['saludo-manana'];
-    if (icon === 'greeting-evening') return NUTRI_ILLUSTRATIONS['saludo-noche'];
-    return NUTRI_ILLUSTRATIONS['saludo-tarde'];
-  });
-
   patientInitial = computed<string>(() => {
     const name = this.patient()?.nombre?.trim();
     return name ? name.charAt(0).toUpperCase() : 'P';
@@ -129,12 +122,6 @@ export class PortalPage implements OnInit, OnDestroy {
   firstName = this.state.firstName;
   greetingPrefix = this.state.greetingPrefix;
   greetingIcon = this.state.greetingIcon;
-  greetingPortalIcon = computed<PortalIconName>(() => {
-    const hours = new Date().getHours();
-    if (hours < 12) return 'greeting-morning';
-    if (hours < 19) return 'greeting-afternoon';
-    return 'greeting-evening';
-  });
   todayDateLabel = computed(() => {
     const formatted = new Intl.DateTimeFormat('es-MX', {
       weekday: 'short',

@@ -305,31 +305,6 @@ def parse_menu_worker(task_id, menu_url, gemini_key):
     try:
         from services.ai_service import parse_menu_document_to_json
         parsed_json = parse_menu_document_to_json(menu_url, gemini_key)
-        
-        # Enriquecer con imágenes hiper-precisas (Unsplash + Pexels + Fallback Mexicano)
-        import os
-        unsplash_key = os.getenv("UNSPLASH_ACCESS_KEY") or os.getenv("UNSPLASH_KEY") or ""
-        pexels_key = os.getenv("PEXELS_API_KEY") or ""
-        
-        def enrich_meal(meal):
-            dish_name = meal.get("platillo", "")
-            search_term = meal.get("termino_busqueda_imagen", "")
-            from services.ai_service import fetch_dish_image_url
-            meal["platillo_imagen_url"] = fetch_dish_image_url(
-                dish_name=dish_name, 
-                search_term=search_term, 
-                unsplash_key=unsplash_key, 
-                pexels_key=pexels_key
-            )
-
-        meals_to_enrich = []
-        for sec in parsed_json.get("secciones", []):
-            for meal in sec.get("tiempos_comida", []):
-                meals_to_enrich.append(meal)
-                
-        if meals_to_enrich:
-            with ThreadPoolExecutor(max_workers=10) as executor:
-                executor.map(enrich_meal, meals_to_enrich)
                 
         with tasks_lock:
             if task_id in tasks:
@@ -374,32 +349,6 @@ def get_parsed_menu():
     try:
         from services.ai_service import parse_menu_document_to_json
         parsed_json = parse_menu_document_to_json(menu_url, gemini_key)
-        
-        # Enriquecer con imágenes hiper-precisas (Unsplash + Pexels + Fallback Mexicano)
-        import os
-        unsplash_key = os.getenv("UNSPLASH_ACCESS_KEY") or os.getenv("UNSPLASH_KEY") or ""
-        pexels_key = os.getenv("PEXELS_API_KEY") or ""
-        
-        def enrich_meal(meal):
-            dish_name = meal.get("platillo", "")
-            search_term = meal.get("termino_busqueda_imagen", "")
-            from services.ai_service import fetch_dish_image_url
-            meal["platillo_imagen_url"] = fetch_dish_image_url(
-                dish_name=dish_name, 
-                search_term=search_term, 
-                unsplash_key=unsplash_key, 
-                pexels_key=pexels_key
-            )
-
-        meals_to_enrich = []
-        for sec in parsed_json.get("secciones", []):
-            for meal in sec.get("tiempos_comida", []):
-                meals_to_enrich.append(meal)
-                
-        if meals_to_enrich:
-            with ThreadPoolExecutor(max_workers=10) as executor:
-                # Convertir a lista para forzar la evaluación sincrónica de map
-                list(executor.map(enrich_meal, meals_to_enrich))
                 
         duration = time.time() - start_time
         print(f"[ParsedMenu] Parse completed in {duration:.2f} seconds for URL: {menu_url}")

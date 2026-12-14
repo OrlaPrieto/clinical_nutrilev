@@ -4,9 +4,6 @@ export type NutriIllustrationKey =
   | 'habitos'
   | 'meta'
   | 'citas'
-  | 'saludo-manana'
-  | 'saludo-tarde'
-  | 'saludo-noche'
   | 'logro-primer-paso'
   | 'logro-medio-camino'
   | 'logro-meta-lograda';
@@ -20,9 +17,6 @@ export const NUTRI_ILLUSTRATIONS: Readonly<Record<NutriIllustrationKey, string>>
   habitos: 'images/illustrations/habitos.png',
   meta: 'images/illustrations/meta.png',
   citas: 'images/illustrations/citas.png',
-  'saludo-manana': 'images/illustrations/saludo-manana.png',
-  'saludo-tarde': 'images/illustrations/saludo-tarde.png',
-  'saludo-noche': 'images/illustrations/saludo-noche.png',
   'logro-primer-paso': 'images/illustrations/logro-primer-paso.png',
   'logro-medio-camino': 'images/illustrations/logro-medio-camino.png',
   'logro-meta-lograda': 'images/illustrations/logro-meta-lograda.png',
