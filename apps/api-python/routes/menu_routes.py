@@ -1,3 +1,4 @@
+import hmac
 import io
 import json
 import traceback
@@ -36,25 +37,33 @@ def is_safe_url(url: str) -> bool:
             return False
             
         hostname_lower = hostname.lower()
-        # Allow official Supabase domains
-        if hostname_lower.endswith('.supabase.co'):
-            return True
-        # Allow Cloudflare R2 domains
-        if hostname_lower.endswith('.r2.dev'):
-            return True
 
-        # Allow user's configured R2 Public URL custom domain if available
+        # Prefer exact configured hosts when present
         r2_public_url = os.getenv('CLOUDFLARE_R2_PUBLIC_URL')
-        if r2_public_url:
-            try:
-                r2_parsed = urlparse(r2_public_url)
-                if r2_parsed.hostname and hostname_lower == r2_parsed.hostname.lower():
-                    return True
-            except Exception:
-                pass
+        supabase_url = os.getenv('VITE_SUPABASE_URL') or os.getenv('SUPABASE_URL')
 
-        # Allow local development hostnames
-        if hostname_lower in ('localhost', '127.0.0.1', '::1'):
+        configured_hosts = set()
+        for raw_url in (r2_public_url, supabase_url):
+            if raw_url:
+                try:
+                    parsed_cfg = urlparse(raw_url)
+                    if parsed_cfg.hostname:
+                        configured_hosts.add(parsed_cfg.hostname.lower())
+                except Exception:
+                    pass
+
+        if hostname_lower in configured_hosts:
+            return True
+
+        # Fallback to official Supabase / R2 domains only if exact env host wasn't configured
+        if not supabase_url and hostname_lower.endswith('.supabase.co'):
+            return True
+        if not r2_public_url and hostname_lower.endswith('.r2.dev'):
+            return True
+
+        # Allow local development hostnames ONLY in dev/debug mode
+        is_dev = os.getenv('FLASK_DEBUG') == '1' or os.getenv('DEV_MODE', '').lower() == 'true'
+        if is_dev and hostname_lower in ('localhost', '127.0.0.1', '::1'):
             return True
             
         return False
@@ -67,9 +76,9 @@ menu_bp = Blueprint('menu_routes', __name__)
 def check_internal_key():
     if request.method == 'OPTIONS':
         return
-    key = request.headers.get('x-internal-key')
-    # Enforce strictly: key must match and cannot be missing or empty
-    if not INTERNAL_API_KEY or key != INTERNAL_API_KEY:
+    key = request.headers.get('x-internal-key') or ''
+    # Enforce strictly with constant-time comparison
+    if not INTERNAL_API_KEY or not hmac.compare_digest(key, INTERNAL_API_KEY):
         return jsonify({"error": "Unauthorized inter-service request"}), 401
 
 @menu_bp.route('/generate-ai-menu', methods=['POST', 'OPTIONS'])
@@ -338,7 +347,9 @@ def get_parsed_menu():
     import time
     start_time = time.time()
 
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON body"}), 400
     menu_url = data.get('menu_url')
 
     if not menu_url or not is_safe_url(menu_url):
