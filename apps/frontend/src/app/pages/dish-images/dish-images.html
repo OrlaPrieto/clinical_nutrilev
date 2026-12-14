@@ -183,14 +183,25 @@
               Detecta automáticamente platillos nuevos que aparecieron en los menús IA y aún no tienen imagen asignada.
             </p>
           </div>
-          <button
-            type="button"
-            (click)="loadMissingDishes()"
-            [disabled]="loadingMissing()"
-            class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-nutri-rose/10 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-nutri-rose flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50">
-            <app-a-icon name="refresh" size="15px" [customClass]="loadingMissing() ? 'animate-spin' : ''"></app-a-icon>
-            <span>Re-escanear</span>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            @if (missingDishes().length > 0) {
+              <button
+                type="button"
+                (click)="copyMissingDishesList()"
+                class="h-9 px-3.5 rounded-xl bg-nutri-rose/10 hover:bg-nutri-rose text-nutri-rose hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95">
+                <app-a-icon [name]="copiedMissingList() ? 'check' : 'content_copy'" size="15px"></app-a-icon>
+                <span>{{ copiedMissingList() ? 'Lista copiada' : 'Copiar lista' }}</span>
+              </button>
+            }
+            <button
+              type="button"
+              (click)="loadMissingDishes()"
+              [disabled]="loadingMissing()"
+              class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-nutri-rose/10 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-nutri-rose flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50">
+              <app-a-icon name="refresh" size="15px" [customClass]="loadingMissing() ? 'animate-spin' : ''"></app-a-icon>
+              <span>Re-escanear</span>
+            </button>
+          </div>
         </div>
 
         @if (loadingMissing()) {

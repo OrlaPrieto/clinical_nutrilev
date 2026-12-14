@@ -52,6 +52,7 @@ export class DishImagesPage implements OnInit {
   isSaving = signal<boolean>(false);
   isDragging = signal<boolean>(false);
   copiedTitle = signal<boolean>(false);
+  copiedMissingList = signal<boolean>(false);
 
   // Delete confirmation modal state
   deletingEntry = signal<DishImageManifestEntry | null>(null);
@@ -194,6 +195,23 @@ export class DishImagesPage implements OnInit {
     this.isOptimizing.set(false);
     this.isDragging.set(false);
     this.copiedTitle.set(false);
+  }
+
+  async copyMissingDishesList(): Promise<void> {
+    const items = this.missingDishes();
+    if (items.length === 0) return;
+    const plainList = items.map((item) => item.platillo).join('\n');
+    try {
+      await navigator.clipboard.writeText(plainList);
+      this.copiedMissingList.set(true);
+      this.toastService.show(
+        `${items.length} ${items.length === 1 ? 'platillo copiado' : 'platillos copiados'} al portapapeles`,
+        'success'
+      );
+      setTimeout(() => this.copiedMissingList.set(false), 1800);
+    } catch {
+      this.toastService.show('No se pudo copiar la lista de platillos', 'error');
+    }
   }
 
   async copyDishTitle(): Promise<void> {
