@@ -208,7 +208,7 @@ def sanitize_copilot_response(data: dict) -> dict:
 def get_base_menu_text() -> str:
     try:
         import os
-        base_path = "/Users/orla09i/Desktop/Projects/clinical_nutrilev/apps/api-python/utils/menu_examples/menu edited.docx"
+        base_path = os.path.join(os.path.dirname(__file__), "..", "utils", "menu_examples", "menu edited.docx")
         if not os.path.exists(base_path): return "Standard Nutrilev Structure"
         doc = Document(base_path)
         text = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])

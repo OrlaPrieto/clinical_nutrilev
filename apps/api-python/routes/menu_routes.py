@@ -2,10 +2,7 @@ import hmac
 import io
 import json
 import traceback
-import threading
-import uuid
 from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor
 from flask import Blueprint, request, send_file, jsonify
 from docx import Document
 from urllib.parse import urlparse
@@ -307,38 +304,6 @@ def get_shopping_list():
         return jsonify({"error": str(e)}), 500
 
 
-tasks = {}
-tasks_lock = threading.Lock()
-
-def parse_menu_worker(task_id, menu_url, gemini_key):
-    try:
-        from services.ai_service import parse_menu_document_to_json
-        parsed_json = parse_menu_document_to_json(menu_url, gemini_key)
-                
-        with tasks_lock:
-            if task_id in tasks:
-                tasks[task_id].update({
-                    "status": "completed",
-                    "result": parsed_json,
-                    "error": None
-                })
-    except Exception as e:
-        import traceback
-        print(f"Error in parse_menu_worker: {e}")
-        traceback.print_exc()
-        
-        err_msg = str(e)
-        is_transient = any(kw in err_msg for kw in ["429", "RESOURCE_EXHAUSTED", "quota", "503", "UNAVAILABLE", "high demand"])
-        
-        with tasks_lock:
-            if task_id in tasks:
-                tasks[task_id].update({
-                    "status": "failed",
-                    "result": None,
-                    "error": err_msg,
-                    "is_transient": is_transient
-                })
-
 @menu_bp.route('/parsed-menu', methods=['POST', 'OPTIONS'])
 def get_parsed_menu():
     if request.method == 'OPTIONS':
@@ -381,27 +346,5 @@ def get_parsed_menu():
             }), 429
             
         return jsonify({"error": err_msg}), 500
-
-@menu_bp.route('/tasks/<task_id>', methods=['GET', 'OPTIONS'])
-def get_task_status(task_id):
-    if request.method == 'OPTIONS':
-        return '', 200
-        
-    with tasks_lock:
-        task = tasks.get(task_id)
-        
-    if not task:
-        return jsonify({"error": "Task not found"}), 404
-        
-    if task["status"] == "failed":
-        if task.get("is_transient"):
-            return jsonify({
-                "error": "AI_SERVICE_TEMPORARILY_UNAVAILABLE",
-                "message": "El servicio de IA de Gemini está experimentando alta demanda o límites de cuota. Por favor, espera unos segundos e intenta nuevamente.",
-                "details": task["error"]
-            }), 429
-        return jsonify({"error": task["error"]}), 500
-        
-    return jsonify(task)
 
 
