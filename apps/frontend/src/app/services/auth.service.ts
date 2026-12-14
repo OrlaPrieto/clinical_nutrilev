@@ -367,8 +367,32 @@ export class AuthService {
 
   private clearLocalSession() {
     this.storage.removeItem('nutrilev_role');
+    this.storage.removeItem('google_calendar_access_token');
+    this.storage.removeItem('google_calendar_token_expiry');
+    this.storage.removeItem('nutrilev_dev_mode');
+
+    // Purge user-scoped clinical PHI caches on logout
+    if (typeof localStorage !== 'undefined') {
+      const phiPrefixes = [
+        'portal_patient_',
+        'portal_progress_',
+        'portal_next_appointment_',
+        'parsed_menu_',
+        'nutri_shop_',
+        'nutri_meals_done_',
+      ];
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && phiPrefixes.some((prefix) => key.startsWith(prefix))) {
+          localStorage.removeItem(key);
+        }
+      }
+    }
+
+    this._accessToken.set(null);
     this.currentUser.set(null);
     this.userRole.set(null);
+    this.roleReady.set(false);
   }
 
   isLoggedIn(): boolean {
@@ -379,13 +403,6 @@ export class AuthService {
     if (this.roleReady()) return;
     
     return new Promise((resolve) => {
-      const timeout = setTimeout(() => {
-        console.warn('Auth: waitForRole timed out after 15s');
-        resolve();
-      }, 15000);
-
-      // Re-use check interval or use a more reactive approach if preferred
-      // For now, simple polling of the signal is very reliable in guards
       const interval = setInterval(() => {
         if (this.roleReady()) {
           clearTimeout(timeout);
@@ -393,6 +410,12 @@ export class AuthService {
           resolve();
         }
       }, 100);
+
+      const timeout = setTimeout(() => {
+        clearInterval(interval);
+        console.warn('Auth: waitForRole timed out after 15s');
+        resolve();
+      }, 15000);
     });
   }
 

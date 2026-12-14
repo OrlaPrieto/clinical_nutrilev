@@ -265,7 +265,7 @@ export class PortalPage implements OnInit, OnDestroy {
         this.isRefreshing.set(true);
         this.pullDistance.set(40);
         try {
-          await this.ngOnInit();
+          await this.refreshPortalData();
           if (typeof window !== 'undefined' && 'vibrate' in navigator) {
             navigator.vibrate(30);
           }
@@ -705,22 +705,29 @@ export class PortalPage implements OnInit, OnDestroy {
     const user = this.authService.user;
     if (user && user.email) {
       const userEmail = user.email.toLowerCase();
-      try {
-        this.state.loadPortalDataFromCache(userEmail);
-        await this.state.loadPortalData(userEmail, true); 
-        this.handleUrlActions();
+      await this.refreshPortalData();
+      this.handleUrlActions();
 
-        if (typeof window !== 'undefined') {
-          this.focusListener = () => this.refreshDataIfVisible(userEmail);
-          this.visibilityListener = () => this.refreshDataIfVisible(userEmail);
-          window.addEventListener('focus', this.focusListener);
-          document.addEventListener('visibilitychange', this.visibilityListener);
-        }
-      } catch (err) {
-        console.error('Error in ngOnInit:', err);
-      } finally {
-        this.loading.set(false);
+      if (typeof window !== 'undefined' && !this.focusListener) {
+        this.focusListener = () => this.refreshDataIfVisible(userEmail);
+        this.visibilityListener = () => this.refreshDataIfVisible(userEmail);
+        window.addEventListener('focus', this.focusListener);
+        document.addEventListener('visibilitychange', this.visibilityListener);
       }
+    }
+  }
+
+  private async refreshPortalData() {
+    const user = this.authService.user;
+    if (!user?.email) return;
+    const userEmail = user.email.toLowerCase();
+    try {
+      this.state.loadPortalDataFromCache(userEmail);
+      await this.state.loadPortalData(userEmail, true);
+    } catch (err) {
+      console.error('Error loading portal data:', err);
+    } finally {
+      this.loading.set(false);
     }
   }
 

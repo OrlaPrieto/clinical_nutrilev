@@ -328,6 +328,14 @@ export class ShoppingListModalComponent {
         return { dataUrl, heightMm };
       };
 
+      const escapeHtml = (val: unknown): string =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
       // 1. Capture Header
       const headerHtml = `
         <div class="header">
@@ -336,8 +344,8 @@ export class ShoppingListModalComponent {
             <div class="subtitle">Nutrilev · Nutrición Especializada</div>
           </div>
           <div class="meta-info">
-            <div>Paciente: <strong>${p.nombre}</strong></div>
-            <div>Fecha: <strong>${formattedDate}</strong></div>
+            <div>Paciente: <strong>${escapeHtml(p.nombre || 'Paciente')}</strong></div>
+            <div>Fecha: <strong>${escapeHtml(formattedDate)}</strong></div>
           </div>
         </div>
       `;
@@ -351,17 +359,17 @@ export class ShoppingListModalComponent {
             <div class="checkbox"></div>
             <div class="item-content">
               <div class="item-header">
-                <span class="item-name">${item.icon} ${item.name}</span>
-                ${item.amount ? `<span class="item-amount">${item.amount}</span>` : ''}
+                <span class="item-name">${escapeHtml(item.icon)} ${escapeHtml(item.name)}</span>
+                ${item.amount ? `<span class="item-amount">${escapeHtml(item.amount)}</span>` : ''}
               </div>
-              ${item.tip ? `<div class="item-tip">${item.tip}</div>` : ''}
+              ${item.tip ? `<div class="item-tip">${escapeHtml(item.tip)}</div>` : ''}
             </div>
           </div>
         `).join('');
 
         const categoryHtml = `
           <div class="category-group">
-            <div class="category-title">${cat.category}</div>
+            <div class="category-title">${escapeHtml(cat.category)}</div>
             <div class="items-list">
               ${itemsHTML}
             </div>

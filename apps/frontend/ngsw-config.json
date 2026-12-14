@@ -40,25 +40,13 @@
       }
     },
     {
-      "name": "supabase-api",
-      "urls": [
-        "https://*.supabase.co/rest/v1/**"
-      ],
-      "cacheConfig": {
-        "maxSize": 100,
-        "maxAge": "1d",
-        "timeout": "5s",
-        "strategy": "freshness"
-      }
-    },
-    {
       "name": "dish-images-r2",
       "urls": [
-        "https://pub-8e3ead955e824751aea36dba45c5f50b.r2.dev/dishes/**",
-        "https://*.r2.dev/dishes/**"
+        "https://pub-8e3ead955e824751aea36dba45c5f50b.r2.dev/dishes/*.webp*",
+        "https://*.r2.dev/dishes/*.webp*"
       ],
       "cacheConfig": {
-        "maxSize": 250,
+        "maxSize": 350,
         "maxAge": "30d",
         "timeout": "10s",
         "strategy": "performance"
