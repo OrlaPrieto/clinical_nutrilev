@@ -167,7 +167,12 @@ export class StorageService {
           const contents = listResponse.Contents || [];
 
           for (const item of contents) {
-            if (item.Key && item.Key !== '.emptyFolderPlaceholder' && item.LastModified) {
+            if (
+              item.Key &&
+              item.Key !== '.emptyFolderPlaceholder' &&
+              !item.Key.startsWith('dishes/') &&
+              item.LastModified
+            ) {
               if (isFileExpired(item.Key, new Date(item.LastModified))) {
                 filesToDelete.push(item.Key);
               }

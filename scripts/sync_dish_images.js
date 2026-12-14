@@ -274,6 +274,23 @@ async function main() {
   if (!args.dryRun && manifestEntries.length > 0) {
     writeManifest(manifestEntries);
     console.log(`Manifest written to ${MANIFEST_PATH} (${manifestEntries.length} entries).`);
+
+    // Publish live dishes/manifest.json to Cloudflare R2 for dynamic frontend updates
+    const sortedForJson = [...manifestEntries].sort((a, b) => a.slug.localeCompare(b.slug));
+    const jsonPayload = JSON.stringify({
+      updatedAt: new Date().toISOString(),
+      entries: sortedForJson,
+    });
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: r2Bucket,
+        Key: 'dishes/manifest.json',
+        Body: Buffer.from(jsonPayload, 'utf8'),
+        ContentType: 'application/json; charset=utf-8',
+        CacheControl: 'public, max-age=60, stale-while-revalidate=300',
+      })
+    );
+    console.log(`Published live manifest to R2: dishes/manifest.json (${sortedForJson.length} entries).`);
   }
 
   const origMB = (totalOriginalBytes / (1024 * 1024)).toFixed(2);

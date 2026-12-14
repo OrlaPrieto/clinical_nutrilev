@@ -1,7 +1,27 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DISH_IMAGES_MANIFEST, DishImageManifestEntry } from '../data/dish-images-manifest';
 import { DISH_ALIASES } from '../data/dish-aliases';
+
+export interface DishImagesCatalogResponse {
+  updatedAt: string;
+  publicUrl: string;
+  entries: DishImageManifestEntry[];
+}
+
+export interface MissingDishItem {
+  platillo: string;
+  count: number;
+  tiempos: string[];
+  suggestedSlug: string;
+}
+
+export interface MissingDishesResponse {
+  menusAnalyzed: number;
+  missing: MissingDishItem[];
+}
 
 const SPANISH_STOP_WORDS = new Set([
   'de', 'del', 'la', 'las', 'el', 'los', 'con', 'sin', 'en',
@@ -32,11 +52,6 @@ const TOKEN_SYNONYMS: Readonly<Record<string, string>> = {
   tostado: 'toast',
 };
 
-/**
- * Canonical dish-type anchors used to prevent cross-category false positives
- * (e.g. a "Sándwich de huevo" must never match "huevo-cocido" or "tostadas-*",
- * and "Manzana con almendras" must never match "avena-manzana-y-almendras").
- */
 const DISH_TYPE_ANCHORS = new Set([
   'sandwich', 'tostada', 'taco', 'quesadilla', 'mollete', 'burrito', 'wrap',
   'pizzerola', 'hamburguesa', 'enchilada', 'chilaquil', 'flauta', 'licuado',
@@ -46,7 +61,6 @@ const DISH_TYPE_ANCHORS = new Set([
   'albondiga', 'tinga', 'huevo', 'pescado', 'salmon'
 ]);
 
-/** Single-token dishes that are specific enough to match by anchored containment. */
 const STANDALONE_CONTAINMENT_SLUGS = new Set([
   'quesadilla', 'cereal', 'picadillo', 'yogurt', 'lentejas', 'garbanzos'
 ]);
@@ -63,17 +77,32 @@ interface IndexedManifestEntry {
   providedIn: 'root'
 })
 export class DishImageService {
-  private readonly baseUrl: string;
-  private readonly bySlug = new Map<string, DishImageManifestEntry>();
-  private readonly byCanonicalKey = new Map<string, DishImageManifestEntry>();
-  private readonly indexedEntries: IndexedManifestEntry[] = [];
-  private readonly resolutionCache = new Map<string, string | null>();
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = `${(environment.apiUrl || '/api').replace(/\/+$/, '')}/dish-images`;
+
+  private baseUrl = (environment.r2PublicUrl || '').replace(/\/+$/, '');
+  private bySlug = new Map<string, DishImageManifestEntry>();
+  private byCanonicalKey = new Map<string, DishImageManifestEntry>();
+  private indexedEntries: IndexedManifestEntry[] = [];
+  private resolutionCache = new Map<string, string | null>();
+  private hasSyncedLive = false;
+
+  readonly entries = signal<readonly DishImageManifestEntry[]>(DISH_IMAGES_MANIFEST);
+  readonly catalogVersion = signal<number>(0);
 
   constructor() {
-    const rawBase = (environment.r2PublicUrl || '').replace(/\/+$/, '');
-    this.baseUrl = rawBase;
+    this.rebuildIndex(DISH_IMAGES_MANIFEST);
+    // Silently hydrate live manifest from R2 via api-main so newly uploaded photos appear without re-deploy
+    this.refreshCatalog(false).catch(() => {});
+  }
 
-    for (const entry of DISH_IMAGES_MANIFEST) {
+  private rebuildIndex(list: readonly DishImageManifestEntry[]): void {
+    this.bySlug = new Map();
+    this.byCanonicalKey = new Map();
+    this.indexedEntries = [];
+    this.resolutionCache.clear();
+
+    for (const entry of list) {
       this.bySlug.set(entry.slug, entry);
 
       const normalizedTokens = this.tokenize(entry.slug.replace(/-/g, ' '));
@@ -87,6 +116,146 @@ export class DishImageService {
 
       this.indexedEntries.push({ entry, tokenSet, anchors });
     }
+
+    this.entries.set(list);
+    this.catalogVersion.update((v) => v + 1);
+  }
+
+  async refreshCatalog(force = false): Promise<readonly DishImageManifestEntry[]> {
+    if (!force && this.hasSyncedLive) {
+      return this.entries();
+    }
+    const url = force ? `${this.apiBase}?refresh=true` : this.apiBase;
+    const response = await firstValueFrom(this.http.get<DishImagesCatalogResponse>(url));
+    if (response?.publicUrl) {
+      this.baseUrl = response.publicUrl.replace(/\/+$/, '');
+    }
+    if (Array.isArray(response?.entries) && response.entries.length > 0) {
+      this.rebuildIndex(response.entries);
+      this.hasSyncedLive = true;
+    }
+    return this.entries();
+  }
+
+  async upsertDishImage(
+    name: string,
+    file: Blob,
+    slug?: string,
+    previousSlug?: string
+  ): Promise<{ entry: DishImageManifestEntry; url: string }> {
+    const formData = new FormData();
+    formData.append('name', name.trim());
+    if (slug) {
+      formData.append('slug', slug);
+    }
+    if (previousSlug) {
+      formData.append('previousSlug', previousSlug);
+    }
+    formData.append('file', file, `${this.toSlug(slug || name) || 'dish'}.webp`);
+
+    const response = await firstValueFrom(
+      this.http.post<{
+        entry: DishImageManifestEntry;
+        url: string;
+        manifest: DishImagesCatalogResponse;
+      }>(this.apiBase, formData)
+    );
+
+    if (response?.manifest?.publicUrl) {
+      this.baseUrl = response.manifest.publicUrl.replace(/\/+$/, '');
+    }
+    if (Array.isArray(response?.manifest?.entries)) {
+      this.rebuildIndex(response.manifest.entries);
+      this.hasSyncedLive = true;
+    }
+    return { entry: response.entry, url: response.url };
+  }
+
+  async renameDishImage(
+    oldSlug: string,
+    newName: string
+  ): Promise<{ entry: DishImageManifestEntry; url: string }> {
+    const response = await firstValueFrom(
+      this.http.patch<{
+        entry: DishImageManifestEntry;
+        url: string;
+        manifest: DishImagesCatalogResponse;
+      }>(`${this.apiBase}/${encodeURIComponent(oldSlug)}`, { name: newName.trim() })
+    );
+
+    if (response?.manifest?.publicUrl) {
+      this.baseUrl = response.manifest.publicUrl.replace(/\/+$/, '');
+    }
+    if (Array.isArray(response?.manifest?.entries)) {
+      this.rebuildIndex(response.manifest.entries);
+      this.hasSyncedLive = true;
+    }
+    return { entry: response.entry, url: response.url };
+  }
+
+  async deleteDishImage(slug: string): Promise<void> {
+    const response = await firstValueFrom(
+      this.http.delete<{ deleted: string; manifest: DishImagesCatalogResponse }>(
+        `${this.apiBase}/${encodeURIComponent(slug)}`
+      )
+    );
+    if (Array.isArray(response?.manifest?.entries)) {
+      this.rebuildIndex(response.manifest.entries);
+      this.hasSyncedLive = true;
+    }
+  }
+
+  async getMissingDishes(): Promise<MissingDishesResponse> {
+    return firstValueFrom(this.http.get<MissingDishesResponse>(`${this.apiBase}/missing`));
+  }
+
+  buildImageUrl(entry: DishImageManifestEntry): string {
+    return `${this.baseUrl}/dishes/${entry.slug}.webp?v=${entry.hash}`;
+  }
+
+  toSlug(raw: string): string {
+    return this.normalizePhrase(raw).replace(/\s+/g, '-').slice(0, 100);
+  }
+
+  formatSlugLabel(slug: string): string {
+    if (!slug) return '';
+    const spaced = slug.replace(/-/g, ' ');
+    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  }
+
+  /**
+   * Finds exact or highly similar existing dishes to prevent accidental duplicates when creating.
+   */
+  findSimilarDishes(rawName: string): DishImageManifestEntry[] {
+    const cleaned = this.normalizePhrase(rawName);
+    if (!cleaned || cleaned.length < 3) return [];
+
+    const directSlug = cleaned.replace(/\s+/g, '-');
+    const exact = this.bySlug.get(directSlug);
+    if (exact) return [exact];
+
+    const qTokens = this.tokenize(cleaned);
+    if (qTokens.length === 0) return [];
+    const qSet = new Set(qTokens);
+
+    const scored: Array<{ entry: DishImageManifestEntry; score: number }> = [];
+    for (const cand of this.indexedEntries) {
+      if (cand.tokenSet.size === 0) continue;
+      let overlap = 0;
+      for (const t of qSet) {
+        if (cand.tokenSet.has(t)) overlap++;
+      }
+      if (overlap === 0) continue;
+      const dice = (2 * overlap) / (qSet.size + cand.tokenSet.size);
+      if (dice >= 0.65) {
+        scored.push({ entry: cand.entry, score: dice });
+      }
+    }
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((s) => s.entry);
   }
 
   /**
@@ -94,6 +263,9 @@ export class DishImageService {
    * with dish-type anchor guards to prevent cross-category false positives.
    */
   resolveImageUrl(dishName: string | null | undefined): string | null {
+    // Subscribe to catalogVersion so template bindings re-run if live manifest hydrates
+    this.catalogVersion();
+
     if (!dishName || !this.baseUrl) return null;
 
     const cacheKey = dishName.trim().toLowerCase();
@@ -108,10 +280,6 @@ export class DishImageService {
 
     this.resolutionCache.set(cacheKey, url);
     return url;
-  }
-
-  private buildImageUrl(entry: DishImageManifestEntry): string {
-    return `${this.baseUrl}/dishes/${entry.slug}.webp?v=${entry.hash}`;
   }
 
   private findBestMatch(rawDishName: string): DishImageManifestEntry | null {
@@ -152,8 +320,6 @@ export class DishImageService {
     }
 
     // Level 3a: Anchored subset containment
-    // Handles clinical dishes that match a base dish in R2 + extra sides/garnishes
-    // (e.g. "Sándwich de jamón de pavo con espinacas" -> "sandwich-de-jamon").
     let bestContainment: DishImageManifestEntry | null = null;
     let bestContainmentSize = 0;
 
@@ -176,7 +342,6 @@ export class DishImageService {
 
       if (!allContained) continue;
 
-      // Prefer the most specific dish (most tokens matched), breaking ties by shorter slug
       const isBetter =
         candSize > bestContainmentSize ||
         (candSize === bestContainmentSize &&
@@ -238,7 +403,6 @@ export class DishImageService {
     const found = new Set<string>();
     for (const token of tokenSet) {
       if (DISH_TYPE_ANCHORS.has(token)) {
-        // Unify pan/toast as equivalent bread anchors
         found.add(token === 'toast' ? 'pan' : token);
       }
     }
@@ -252,21 +416,14 @@ export class DishImageService {
     candidateAnchors: ReadonlySet<string>
   ): boolean {
     const normalizedHead = queryHead === 'toast' ? 'pan' : queryHead;
-
-    // If the query starts with a dish-type anchor (e.g. "sandwich", "quesadilla", "tostada"),
-    // the candidate MUST belong to that same dish type.
     if (queryHeadIsAnchor && !candidateAnchors.has(normalizedHead)) {
       return false;
     }
-
-    // Never match a candidate that introduces a dish-type anchor absent from the query
-    // (e.g. "manzana con almendras" must not match "avena-manzana-y-almendras" or "licuado-de-manzana").
     for (const candAnchor of candidateAnchors) {
       if (!queryAnchors.has(candAnchor)) {
         return false;
       }
     }
-
     return true;
   }
 

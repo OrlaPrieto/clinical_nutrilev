@@ -35,4 +35,5 @@ export class DashboardHeaderComponent {
   openAi = output<void>();
   openAnalytics = output<void>();
   openNotifications = output<void>();
+  openDishImages = output<void>();
 }

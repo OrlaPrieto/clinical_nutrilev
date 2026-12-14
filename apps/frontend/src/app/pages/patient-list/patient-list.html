@@ -5,9 +5,9 @@
         (search)="searchTerm.set($event); onSearch()"
         (sync)="loadPatients(true)"
         (logout)="openLogoutConfirm()"
-        (openAi)="navigateToAutomation()"
         (openAnalytics)="navigateToAnalytics()"
-        (openNotifications)="navigateToNotifications()">
+        (openNotifications)="navigateToNotifications()"
+        (openDishImages)="navigateToDishImages()">
     </app-o-dashboard-header>
 
     <!-- Main Content Area -->
@@ -246,11 +246,11 @@
             <span class="text-[8px] font-black uppercase tracking-wider">Avisos</span>
         </button>
 
-        <button (click)="navigateToAutomation()" 
-                aria-label="IA Menús"
+        <button (click)="navigateToDishImages()" 
+                aria-label="Catálogo de Platillos"
                 class="flex flex-col items-center gap-0.5 text-nutri-text/50 dark:text-slate-400 hover:text-nutri-rose px-3 py-1 rounded-xl transition-all active:scale-95 cursor-pointer">
-            <app-a-icon name="auto_awesome" size="20px" customClass="text-nutri-rose animate-pulse"></app-a-icon>
-            <span class="text-[8px] font-black uppercase tracking-wider">IA Menús</span>
+            <app-a-icon name="photo_library" size="20px" customClass="text-nutri-rose"></app-a-icon>
+            <span class="text-[8px] font-black uppercase tracking-wider">Platillos</span>
         </button>
 
         <button (click)="loadPatients(true)" 

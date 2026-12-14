@@ -1,0 +1,414 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { IconComponent } from '../../shared/components/atoms/icon/icon';
+import { ButtonComponent } from '../../shared/components/atoms/button/button';
+import {
+  DishImageService,
+  MissingDishItem,
+} from '../../shared/services/dish-image.service';
+import { ToastService } from '../../shared/services/toast.service';
+import { DishImageManifestEntry } from '../../shared/data/dish-images-manifest';
+
+@Component({
+  selector: 'app-dish-images-page',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IconComponent, ButtonComponent],
+  templateUrl: './dish-images.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DishImagesPage implements OnInit {
+  private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
+  readonly dishImageService = inject(DishImageService);
+
+  activeTab = signal<'catalog' | 'missing'>('catalog');
+  searchQuery = signal<string>('');
+  loadingCatalog = signal<boolean>(false);
+
+  // Missing dishes state
+  loadingMissing = signal<boolean>(false);
+  missingDishes = signal<MissingDishItem[]>([]);
+  menusAnalyzed = signal<number>(0);
+  hasLoadedMissing = signal<boolean>(false);
+
+  // Upload / Edit modal state
+  showModal = signal<boolean>(false);
+  modalMode = signal<'create' | 'edit'>('create');
+  editingSlug = signal<string | null>(null);
+  dishNameInput = signal<string>('');
+  previewUrl = signal<string | null>(null);
+  optimizedBlob = signal<Blob | null>(null);
+  optimizedSizeKB = signal<number | null>(null);
+  isOptimizing = signal<boolean>(false);
+  isSaving = signal<boolean>(false);
+  isDragging = signal<boolean>(false);
+  copiedTitle = signal<boolean>(false);
+
+  // Delete confirmation modal state
+  deletingEntry = signal<DishImageManifestEntry | null>(null);
+  isDeleting = signal<boolean>(false);
+
+  readonly allEntries = this.dishImageService.entries;
+
+  readonly filteredEntries = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.allEntries();
+    if (!q) return list;
+
+    const normQ = q
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .trim();
+
+    return list.filter((entry) => {
+      const label = entry.slug.replace(/-/g, ' ');
+      return label.includes(normQ) || entry.slug.includes(normQ);
+    });
+  });
+
+  readonly liveSlugPreview = computed(() => {
+    const fromInput = this.dishImageService.toSlug(this.dishNameInput());
+    if (fromInput) return fromInput;
+    return this.editingSlug() || '';
+  });
+
+  readonly hasSlugChanged = computed(() => {
+    const oldSlug = this.editingSlug();
+    const newSlug = this.liveSlugPreview();
+    return Boolean(this.modalMode() === 'edit' && oldSlug && newSlug && oldSlug !== newSlug);
+  });
+
+  readonly canSave = computed(() => {
+    if (this.isSaving() || this.isOptimizing() || !this.liveSlugPreview()) return false;
+    if (this.modalMode() === 'create') {
+      return Boolean(this.optimizedBlob());
+    }
+    return Boolean(this.optimizedBlob() || this.hasSlugChanged());
+  });
+
+  readonly similarExisting = computed(() => {
+    const name = this.dishNameInput().trim();
+    if (name.length < 3) return [];
+    const currentEditSlug = this.editingSlug();
+    return this.dishImageService
+      .findSimilarDishes(name)
+      .filter((item) => item.slug !== currentEditSlug);
+  });
+
+  ngOnInit(): void {
+    this.refreshCatalog(true);
+  }
+
+  goBack(): void {
+    this.router.navigate(['/dashboard']);
+  }
+
+  async refreshCatalog(silent = false): Promise<void> {
+    this.loadingCatalog.set(true);
+    try {
+      await this.dishImageService.refreshCatalog(true);
+      if (!silent) {
+        this.toastService.show('Catálogo sincronizado con Cloudflare R2', 'success');
+      }
+    } catch {
+      if (!silent) {
+        this.toastService.show('No se pudo sincronizar el catálogo en vivo', 'error');
+      }
+    } finally {
+      this.loadingCatalog.set(false);
+    }
+  }
+
+  selectTab(tab: 'catalog' | 'missing'): void {
+    this.activeTab.set(tab);
+    if (tab === 'missing' && !this.hasLoadedMissing()) {
+      this.loadMissingDishes();
+    }
+  }
+
+  async loadMissingDishes(): Promise<void> {
+    this.loadingMissing.set(true);
+    try {
+      const res = await this.dishImageService.getMissingDishes();
+      this.missingDishes.set(res.missing || []);
+      this.menusAnalyzed.set(res.menusAnalyzed || 0);
+      this.hasLoadedMissing.set(true);
+    } catch {
+      this.toastService.show('Error al analizar los menús recientes', 'error');
+    } finally {
+      this.loadingMissing.set(false);
+    }
+  }
+
+  openCreateModal(prefillName = ''): void {
+    this.resetModalState();
+    this.modalMode.set('create');
+    this.dishNameInput.set(prefillName);
+    this.showModal.set(true);
+  }
+
+  openEditModal(entry: DishImageManifestEntry): void {
+    this.resetModalState();
+    this.modalMode.set('edit');
+    this.editingSlug.set(entry.slug);
+    this.dishNameInput.set(this.dishImageService.formatSlugLabel(entry.slug));
+    this.previewUrl.set(this.dishImageService.buildImageUrl(entry));
+    this.showModal.set(true);
+  }
+
+  switchToReplaceExisting(entry: DishImageManifestEntry): void {
+    this.modalMode.set('edit');
+    this.editingSlug.set(entry.slug);
+    this.dishNameInput.set(this.dishImageService.formatSlugLabel(entry.slug));
+    if (!this.optimizedBlob()) {
+      this.previewUrl.set(this.dishImageService.buildImageUrl(entry));
+    }
+  }
+
+  closeModal(): void {
+    if (this.isSaving()) return;
+    this.showModal.set(false);
+    this.resetModalState();
+  }
+
+  private resetModalState(): void {
+    const currentPreview = this.previewUrl();
+    if (currentPreview && currentPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(currentPreview);
+    }
+    this.editingSlug.set(null);
+    this.dishNameInput.set('');
+    this.previewUrl.set(null);
+    this.optimizedBlob.set(null);
+    this.optimizedSizeKB.set(null);
+    this.isOptimizing.set(false);
+    this.isDragging.set(false);
+    this.copiedTitle.set(false);
+  }
+
+  async copyDishTitle(): Promise<void> {
+    const text = this.dishNameInput().trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      this.copiedTitle.set(true);
+      this.toastService.show('Título copiado al portapapeles', 'success');
+      setTimeout(() => this.copiedTitle.set(false), 1800);
+    } catch {
+      this.toastService.show('No se pudo copiar el título', 'error');
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.handleFileSelection(file);
+    }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      this.handleFileSelection(file);
+    }
+    input.value = '';
+  }
+
+  private async handleFileSelection(file: File): Promise<void> {
+    if (!file.type.startsWith('image/')) {
+      this.toastService.show('Por favor selecciona un archivo de imagen válido (JPG, PNG o WebP)', 'error');
+      return;
+    }
+
+    this.isOptimizing.set(true);
+    try {
+      const webpBlob = await this.optimizeToWebP(file, 800, 500, 0.84);
+      const oldPreview = this.previewUrl();
+      if (oldPreview && oldPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(oldPreview);
+      }
+
+      this.optimizedBlob.set(webpBlob);
+      this.optimizedSizeKB.set(Math.round(webpBlob.size / 1024));
+      this.previewUrl.set(URL.createObjectURL(webpBlob));
+    } catch {
+      this.toastService.show('No se pudo procesar la imagen seleccionada', 'error');
+    } finally {
+      this.isOptimizing.set(false);
+    }
+  }
+
+  /**
+   * Center-crops and converts any browser-readable image to an 800x500 WebP blob
+   * before uploading, keeping payload size ~35-65 KB.
+   */
+  private optimizeToWebP(
+    file: File,
+    targetW: number,
+    targetH: number,
+    quality: number
+  ): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context unavailable'));
+            return;
+          }
+
+          const srcRatio = img.width / img.height;
+          const dstRatio = targetW / targetH;
+          let sx = 0;
+          let sy = 0;
+          let sw = img.width;
+          let sh = img.height;
+
+          if (srcRatio > dstRatio) {
+            sw = img.height * dstRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / dstRatio;
+            sy = (img.height - sh) / 2;
+          }
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                resolve(blob);
+              } else {
+                // Fallback to original file if WebP encoding is unsupported
+                resolve(file);
+              }
+            },
+            'image/webp',
+            quality
+          );
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      img.onerror = (err) => {
+        URL.revokeObjectURL(objUrl);
+        reject(err);
+      };
+
+      img.src = objUrl;
+    });
+  }
+
+  async saveDishImage(): Promise<void> {
+    const name = this.dishNameInput().trim();
+    const blob = this.optimizedBlob();
+    const oldSlug = this.editingSlug() || undefined;
+    const newSlug = this.liveSlugPreview();
+
+    if (!newSlug || newSlug.length < 2) {
+      this.toastService.show('Escribe un nombre válido para el platillo', 'error');
+      return;
+    }
+
+    if (this.modalMode() === 'create' && !blob) {
+      this.toastService.show('Selecciona una imagen nueva para guardar', 'error');
+      return;
+    }
+
+    if (this.modalMode() === 'edit' && !blob && !this.hasSlugChanged()) {
+      this.toastService.show('Cambia el nombre o selecciona una foto nueva', 'info');
+      return;
+    }
+
+    this.isSaving.set(true);
+    try {
+      if (this.modalMode() === 'edit' && !blob && oldSlug) {
+        await this.dishImageService.renameDishImage(oldSlug, name);
+        this.toastService.show('Título actualizado en Cloudflare R2', 'success');
+      } else if (blob) {
+        const previousSlug = this.modalMode() === 'edit' && oldSlug && oldSlug !== newSlug ? oldSlug : undefined;
+        await this.dishImageService.upsertDishImage(name, blob, newSlug, previousSlug);
+        this.toastService.show(
+          this.modalMode() === 'edit'
+            ? previousSlug
+              ? 'Título e imagen actualizados en Cloudflare R2'
+              : 'Imagen actualizada en Cloudflare R2'
+            : 'Platillo agregado al catálogo',
+          'success'
+        );
+      }
+
+      this.showModal.set(false);
+      this.resetModalState();
+
+      if (this.hasLoadedMissing()) {
+        this.loadMissingDishes();
+      }
+    } catch (err: any) {
+      this.toastService.show(
+        err?.error?.message || 'Error al guardar los cambios en Cloudflare R2',
+        'error'
+      );
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  confirmDelete(entry: DishImageManifestEntry): void {
+    this.deletingEntry.set(entry);
+  }
+
+  cancelDelete(): void {
+    if (this.isDeleting()) return;
+    this.deletingEntry.set(null);
+  }
+
+  async executeDelete(): Promise<void> {
+    const entry = this.deletingEntry();
+    if (!entry) return;
+
+    this.isDeleting.set(true);
+    try {
+      await this.dishImageService.deleteDishImage(entry.slug);
+      this.toastService.show('Platillo eliminado del catálogo', 'success');
+      this.deletingEntry.set(null);
+      if (this.hasLoadedMissing()) {
+        this.loadMissingDishes();
+      }
+    } catch {
+      this.toastService.show('No se pudo eliminar la imagen', 'error');
+    } finally {
+      this.isDeleting.set(false);
+    }
+  }
+}

@@ -175,6 +175,10 @@ export class PatientListPage implements OnInit {
     this.router.navigate(['/notifications']);
   }
 
+  navigateToDishImages() {
+    this.router.navigate(['/dish-images']);
+  }
+
   private processPatients(data: Patient[]) {
     const grouped = data.reduce<Record<string, Patient>>((acc, curr) => {
       const key = curr.email || curr.nombre;

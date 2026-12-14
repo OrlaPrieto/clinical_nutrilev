@@ -1,0 +1,475 @@
+<div class="min-h-screen bg-nutri-bg dark:bg-[#080808] text-nutri-text dark:text-slate-100 pb-20 transition-colors">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#0d0d0d]/85 backdrop-blur-xl border-b border-nutri-rose/10 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          (click)="goBack()"
+          aria-label="Volver al panel"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-nutri-bg dark:bg-white/5 border border-nutri-rose/15 dark:border-white/10 flex items-center justify-center text-nutri-text/70 dark:text-slate-300 hover:text-nutri-rose hover:border-nutri-rose/40 transition-all cursor-pointer active:scale-95 shrink-0">
+          <app-a-icon name="arrow_back" size="18px"></app-a-icon>
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-bold serif text-nutri-text dark:text-white truncate">
+              Catálogo de Platillos
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-nutri-rose/10 text-nutri-rose border border-nutri-rose/20 shrink-0">
+              {{ allEntries().length }}
+            </span>
+          </div>
+          <p class="text-[11px] text-nutri-muted hidden sm:block">
+            Sube, reemplaza o administra las fotos de los platillos en Cloudflare R2
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          (click)="refreshCatalog(false)"
+          [disabled]="loadingCatalog()"
+          title="Sincronizar catálogo con Cloudflare R2"
+          class="h-9 sm:h-10 px-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-nutri-rose/40 hover:text-nutri-rose flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50">
+          <app-a-icon name="sync" size="16px" [customClass]="loadingCatalog() ? 'animate-spin' : ''"></app-a-icon>
+          <span class="hidden sm:inline">Sincronizar</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="openCreateModal()"
+          class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-nutri-rose hover:bg-nutri-rose/90 text-white text-xs font-bold shadow-sm shadow-nutri-rose/25 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95">
+          <app-a-icon name="add_photo_alternate" size="17px"></app-a-icon>
+          <span>Nuevo platillo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <!-- Tabs + Search Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="inline-flex p-1 rounded-2xl bg-white dark:bg-[#121212] border border-nutri-rose/10 dark:border-white/5 self-start">
+        <button
+          type="button"
+          (click)="selectTab('catalog')"
+          class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+          [ngClass]="activeTab() === 'catalog'
+            ? 'bg-nutri-rose text-white shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-nutri-text dark:hover:text-white'">
+          <app-a-icon name="photo_library" size="15px"></app-a-icon>
+          <span>Catálogo ({{ allEntries().length }})</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectTab('missing')"
+          class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+          [ngClass]="activeTab() === 'missing'
+            ? 'bg-nutri-rose text-white shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-nutri-text dark:hover:text-white'">
+          <app-a-icon name="image_search" size="15px"></app-a-icon>
+          <span>Faltantes en menús</span>
+          @if (hasLoadedMissing() && missingDishes().length > 0) {
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-600 dark:text-amber-300">
+              {{ missingDishes().length }}
+            </span>
+          }
+        </button>
+      </div>
+
+      @if (activeTab() === 'catalog') {
+        <div class="relative w-full sm:w-80">
+          <app-a-icon
+            name="search"
+            size="18px"
+            customClass="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+          </app-a-icon>
+          <input
+            type="text"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            placeholder="Buscar platillo (ej. chilaquiles, bowl...)"
+            class="w-full h-10 pl-10 pr-9 rounded-xl bg-white dark:bg-[#121212] border border-slate-200/80 dark:border-white/10 text-xs font-medium text-nutri-text dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-nutri-rose/50 focus:ring-2 focus:ring-nutri-rose/15 transition-all" />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              (click)="searchQuery.set('')"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <app-a-icon name="close" size="16px"></app-a-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- TAB 1: CATALOG GRID -->
+    @if (activeTab() === 'catalog') {
+      @if (filteredEntries().length === 0) {
+        <div class="bg-white dark:bg-[#111111] border border-nutri-rose/10 dark:border-white/5 rounded-3xl p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center mx-auto">
+            <app-a-icon name="search_off" size="24px"></app-a-icon>
+          </div>
+          <h2 class="text-base font-bold serif">No se encontraron platillos</h2>
+          <p class="text-xs text-nutri-muted max-w-md mx-auto">
+            No hay ningún platillo que coincida con "{{ searchQuery() }}". Puedes subirlo ahora mismo al catálogo.
+          </p>
+          <button
+            type="button"
+            (click)="openCreateModal(searchQuery())"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-nutri-rose text-white text-xs font-bold cursor-pointer hover:bg-nutri-rose/90 transition-all">
+            <app-a-icon name="add_photo_alternate" size="16px"></app-a-icon>
+            <span>Crear "{{ searchQuery() }}"</span>
+          </button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          @for (entry of filteredEntries(); track entry.slug) {
+            <article class="group bg-white dark:bg-[#111111] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl overflow-hidden flex flex-col shadow-xs hover:shadow-md hover:border-nutri-rose/30 transition-all">
+              <div class="relative aspect-[8/5] w-full bg-slate-100 dark:bg-white/[0.04] overflow-hidden">
+                <img
+                  [src]="dishImageService.buildImageUrl(entry)"
+                  [alt]="dishImageService.formatSlugLabel(entry.slug)"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+              </div>
+
+              <div class="p-3 flex flex-col justify-between flex-1 gap-2.5">
+                <div class="space-y-0.5 min-w-0">
+                  <h3 class="text-xs font-bold text-nutri-text dark:text-white leading-snug line-clamp-2">
+                    {{ dishImageService.formatSlugLabel(entry.slug) }}
+                  </h3>
+                  <p class="text-[10px] font-mono text-slate-400 truncate" [title]="entry.slug">
+                    {{ entry.slug }}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                  <button
+                    type="button"
+                    (click)="openEditModal(entry)"
+                    class="flex-1 h-8 rounded-lg bg-nutri-rose/8 hover:bg-nutri-rose text-nutri-rose hover:text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95">
+                    <app-a-icon name="edit" size="13px"></app-a-icon>
+                    <span>Cambiar</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="confirmDelete(entry)"
+                    aria-label="Eliminar platillo"
+                    title="Eliminar del catálogo"
+                    class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0">
+                    <app-a-icon name="delete_outline" size="15px"></app-a-icon>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+
+    <!-- TAB 2: MISSING DISHES FROM RECENT MENUS -->
+    @if (activeTab() === 'missing') {
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111111] border border-nutri-rose/10 dark:border-white/5 rounded-2xl p-4">
+          <div class="space-y-0.5">
+            <h2 class="text-sm font-bold text-nutri-text dark:text-white">
+              Platillos sin foto en los últimos {{ menusAnalyzed() || 25 }} menús
+            </h2>
+            <p class="text-xs text-nutri-muted">
+              Detecta automáticamente platillos nuevos que aparecieron en los menús IA y aún no tienen imagen asignada.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="loadMissingDishes()"
+            [disabled]="loadingMissing()"
+            class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-nutri-rose/10 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-nutri-rose flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50">
+            <app-a-icon name="refresh" size="15px" [customClass]="loadingMissing() ? 'animate-spin' : ''"></app-a-icon>
+            <span>Re-escanear</span>
+          </button>
+        </div>
+
+        @if (loadingMissing()) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+              <div class="h-24 rounded-2xl bg-white dark:bg-[#111111] border border-slate-200/60 dark:border-white/5 animate-pulse"></div>
+            }
+          </div>
+        } @else if (missingDishes().length === 0) {
+          <div class="bg-white dark:bg-[#111111] border border-emerald-500/20 rounded-3xl p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <app-a-icon name="check_circle" size="26px"></app-a-icon>
+            </div>
+            <h3 class="text-base font-bold serif text-nutri-text dark:text-white">
+              ¡Cobertura completa en menús recientes!
+            </h3>
+            <p class="text-xs text-nutri-muted max-w-md mx-auto">
+              Todos los platillos detectados en los últimos {{ menusAnalyzed() }} menús ya cuentan con una fotografía asignada en Cloudflare R2.
+            </p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @for (item of missingDishes(); track item.platillo) {
+              <div class="bg-white dark:bg-[#111111] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <p class="text-xs font-bold text-nutri-text dark:text-white leading-snug break-words">
+                    {{ item.platillo }}
+                  </p>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                      {{ item.count }} {{ item.count === 1 ? 'aparición' : 'apariciones' }}
+                    </span>
+                    @for (t of item.tiempos; track t) {
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[10px] font-semibold">
+                        {{ t }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="openCreateModal(item.platillo)"
+                  class="shrink-0 h-9 px-3 rounded-xl bg-nutri-rose hover:bg-nutri-rose/90 text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95">
+                  <app-a-icon name="add_photo_alternate" size="15px"></app-a-icon>
+                  <span>Subir</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: CREAR / EDITAR IMAGEN DE PLATILLO   -->
+<!-- ========================================== -->
+@if (showModal()) {
+  <div class="fixed inset-0 z-[150] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" (click)="closeModal()"></div>
+
+    <div class="relative z-10 w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white dark:bg-[#111111] border border-nutri-rose/15 dark:border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 animate-scale-up">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-nutri-rose">
+            {{ modalMode() === 'edit' ? 'Editar platillo' : 'Nuevo platillo en catálogo' }}
+          </span>
+          <h2 class="text-lg font-bold serif text-nutri-text dark:text-white mt-0.5">
+            {{ modalMode() === 'edit' ? (dishNameInput() || 'Editar platillo') : 'Agregar imagen de platillo' }}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
+          <app-a-icon name="close" size="18px"></app-a-icon>
+        </button>
+      </div>
+
+      <!-- Dish Name Input (Create & Edit Modes) + Copy Title Button -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="block text-xs font-bold text-nutri-text dark:text-slate-200">
+            Nombre del platillo
+          </label>
+          <button
+            type="button"
+            (click)="copyDishTitle()"
+            [disabled]="!dishNameInput().trim()"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-white/5 hover:bg-nutri-rose/10 text-slate-600 dark:text-slate-300 hover:text-nutri-rose transition-all cursor-pointer disabled:opacity-40 active:scale-95">
+            <app-a-icon [name]="copiedTitle() ? 'check' : 'content_copy'" size="13px"></app-a-icon>
+            <span>{{ copiedTitle() ? 'Copiado' : 'Copiar título' }}</span>
+          </button>
+        </div>
+
+        <input
+          type="text"
+          [ngModel]="dishNameInput()"
+          (ngModelChange)="dishNameInput.set($event)"
+          placeholder="Ej. Chilaquiles verdes con pollo"
+          class="w-full h-11 px-3.5 rounded-xl bg-nutri-bg/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm font-medium text-nutri-text dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-nutri-rose focus:ring-2 focus:ring-nutri-rose/15" />
+
+        @if (liveSlugPreview()) {
+          <p class="text-[11px] text-nutri-muted flex flex-wrap items-center gap-1.5">
+            <app-a-icon name="link" size="13px" customClass="text-nutri-rose"></app-a-icon>
+            <span>{{ hasSlugChanged() ? 'Nuevo archivo en R2:' : 'Archivo en R2:' }}</span>
+            <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+              dishes/{{ liveSlugPreview() }}.webp
+            </code>
+          </p>
+        }
+
+        <!-- Live Similar/Duplicate Detector -->
+        @if (similarExisting().length > 0 && (modalMode() === 'create' || hasSlugChanged())) {
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 space-y-2">
+            <p class="text-[11px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <app-a-icon name="info" size="15px"></app-a-icon>
+              <span>Ya existe un platillo igual o muy parecido:</span>
+            </p>
+            <div class="space-y-1.5">
+              @for (sim of similarExisting(); track sim.slug) {
+                <div class="flex items-center justify-between gap-2 bg-white/80 dark:bg-black/30 rounded-xl p-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <img
+                      [src]="dishImageService.buildImageUrl(sim)"
+                      [alt]="sim.slug"
+                      class="w-10 h-10 rounded-lg object-cover shrink-0" />
+                    <span class="text-xs font-bold text-nutri-text dark:text-white truncate">
+                      {{ dishImageService.formatSlugLabel(sim.slug) }}
+                    </span>
+                  </div>
+                  @if (modalMode() === 'create') {
+                    <button
+                      type="button"
+                      (click)="switchToReplaceExisting(sim)"
+                      class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer">
+                      Reemplazar esta
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Naming Guide -->
+        @if (modalMode() === 'create') {
+          <div class="rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5 p-3 space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Guía rápida de nombres
+            </p>
+            <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5 list-disc pl-4">
+              <li>Escríbelo natural tal como sale en los menús (sin preocuparte por acentos).</li>
+              <li><strong>Sin cantidades ni porciones</strong> (evita "150g de..." o "2 piezas de...").</li>
+              <li>Mantén el nombre conciso (ej. <em>Pollo con brócoli</em> en lugar de descripciones largas).</li>
+            </ul>
+          </div>
+        }
+      </div>
+
+      <!-- Drag & Drop Image Upload Area -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-nutri-text dark:text-slate-200">
+          Fotografía del platillo
+        </label>
+
+        <div
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          class="relative rounded-2xl border-2 border-dashed transition-all overflow-hidden"
+          [ngClass]="isDragging()
+            ? 'border-nutri-rose bg-nutri-rose/5'
+            : 'border-slate-200 dark:border-white/15 bg-slate-50/70 dark:bg-white/[0.02]'">
+
+          @if (previewUrl()) {
+            <div class="relative aspect-[8/5] w-full bg-black/5">
+              <img [src]="previewUrl()!" alt="Vista previa" class="w-full h-full object-cover object-center" />
+              @if (optimizedSizeKB()) {
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-bold backdrop-blur-sm">
+                  WebP 800×500 · {{ optimizedSizeKB() }} KB
+                </span>
+              }
+              <label class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-black/75 text-nutri-text dark:text-white text-[11px] font-bold shadow-sm cursor-pointer hover:bg-white transition-all flex items-center gap-1">
+                <app-a-icon name="upload" size="14px"></app-a-icon>
+                <span>Elegir otra</span>
+                <input type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
+              </label>
+            </div>
+          } @else {
+            <label class="flex flex-col items-center justify-center py-10 px-4 text-center cursor-pointer gap-2">
+              <div class="w-12 h-12 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center">
+                <app-a-icon [name]="isOptimizing() ? 'hourglass_top' : 'cloud_upload'" size="24px"></app-a-icon>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-nutri-text dark:text-white">
+                  {{ isOptimizing() ? 'Optimizando imagen a WebP...' : 'Arrastra una foto aquí o toca para seleccionar' }}
+                </p>
+                <p class="text-[11px] text-nutri-muted mt-0.5">
+                  JPG, PNG o WebP · Se optimiza automáticamente a 800×500 WebP
+                </p>
+              </div>
+              <input type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
+            </label>
+          }
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
+        <app-a-button
+          label="Cancelar"
+          variant="secondary"
+          size="sm"
+          [disabled]="isSaving()"
+          (onClick)="closeModal()">
+        </app-a-button>
+
+        <button
+          type="button"
+          (click)="saveDishImage()"
+          [disabled]="!canSave()"
+          class="h-9 px-5 rounded-xl bg-nutri-rose hover:bg-nutri-rose/90 text-white text-xs font-bold shadow-sm shadow-nutri-rose/25 flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+          <app-a-icon [name]="isSaving() ? 'sync' : 'save'" size="15px" [customClass]="isSaving() ? 'animate-spin' : ''"></app-a-icon>
+          <span>{{ isSaving() ? 'Guardando...' : (modalMode() === 'edit' ? 'Guardar cambios' : 'Crear platillo') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================== -->
+<!-- MODAL: CONFIRMAR ELIMINACIÓN               -->
+<!-- ========================================== -->
+@if (deletingEntry(); as del) {
+  <div class="fixed inset-0 z-[160] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" (click)="cancelDelete()"></div>
+
+    <div class="relative z-10 w-full max-w-sm bg-white dark:bg-[#111111] border border-rose-500/20 rounded-3xl p-6 shadow-2xl space-y-4 animate-scale-up">
+      <div class="flex items-center gap-3">
+        <img
+          [src]="dishImageService.buildImageUrl(del)"
+          [alt]="del.slug"
+          class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-nutri-text dark:text-white leading-snug">
+            ¿Eliminar imagen del catálogo?
+          </h3>
+          <p class="text-xs text-nutri-muted truncate mt-0.5">
+            {{ dishImageService.formatSlugLabel(del.slug) }}
+          </p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Se borrará el archivo <code class="font-mono text-[11px]">{{ del.slug }}.webp</code> de Cloudflare R2 y dejará de mostrarse en los menús de los pacientes.
+      </p>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <app-a-button
+          label="Cancelar"
+          variant="secondary"
+          size="sm"
+          [disabled]="isDeleting()"
+          (onClick)="cancelDelete()">
+        </app-a-button>
+
+        <button
+          type="button"
+          (click)="executeDelete()"
+          [disabled]="isDeleting()"
+          class="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50">
+          <app-a-icon name="delete" size="15px"></app-a-icon>
+          <span>{{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

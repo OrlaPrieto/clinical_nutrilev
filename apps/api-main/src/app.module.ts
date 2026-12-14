@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { AiModule } from './ai/ai.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AppointmentsModule } from './appointments/appointments.module';
+import { DishImagesModule } from './dish-images/dish-images.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AppointmentsModule } from './appointments/appointments.module';
     AiModule,
     NotificationsModule,
     AppointmentsModule,
+    DishImagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
