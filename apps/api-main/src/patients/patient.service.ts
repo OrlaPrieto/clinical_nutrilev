@@ -634,16 +634,130 @@ export class PatientService {
       subir_musculo: { label: 'Subir Músculo', total: 0, achieved: 0, almost: 0, progressSum: 0 },
     };
 
-    const monthlyMap = new Map<string, { monthKey: string; label: string; weightLostKg: number; muscleGainedKg: number; checkinsCount: number }>();
-    const monthFormatter = new Intl.DateTimeFormat('es-MX', { month: 'short' });
-    for (let i = 5; i >= 0; i--) {
+    interface MonthlyBucket {
+      monthKey: string;
+      label: string;
+      fullLabel: string;
+      weightLostKg: number;
+      fatLostKg: number;
+      muscleGainedKg: number;
+      waistLostCm: number;
+      checkinsCount: number;
+      patientIdsSeen: Set<string>;
+      newPatients: Array<{ id: string; nombre: string; email: string }>;
+      dropouts: Array<{ id: string; nombre: string; email: string }>;
+      patientWeightLossMap: Map<string, { id: string; nombre: string; email: string; weightLostKg: number }>;
+    }
+
+    const monthlyMap = new Map<string, MonthlyBucket>();
+    const shortMonthFmt = new Intl.DateTimeFormat('es-MX', { month: 'short' });
+    const fullMonthFmt = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' });
+    const toMonthKey = (dt: Date): string =>
+      `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+
+    for (let i = 11; i >= 0; i--) {
       const d = new Date();
       d.setDate(1);
       d.setMonth(d.getMonth() - i);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const rawLabel = monthFormatter.format(d).replace('.', '');
-      const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
-      monthlyMap.set(key, { monthKey: key, label, weightLostKg: 0, muscleGainedKg: 0, checkinsCount: 0 });
+      const key = toMonthKey(d);
+      const rawShort = shortMonthFmt.format(d).replace('.', '');
+      const label = rawShort.charAt(0).toUpperCase() + rawShort.slice(1);
+      const rawFull = fullMonthFmt.format(d);
+      const fullLabel = rawFull.charAt(0).toUpperCase() + rawFull.slice(1);
+      monthlyMap.set(key, {
+        monthKey: key,
+        label,
+        fullLabel,
+        weightLostKg: 0,
+        fatLostKg: 0,
+        muscleGainedKg: 0,
+        waistLostCm: 0,
+        checkinsCount: 0,
+        patientIdsSeen: new Set<string>(),
+        newPatients: [],
+        dropouts: [],
+        patientWeightLossMap: new Map(),
+      });
+    }
+
+    // Track new patient registrations, dropouts, and historical progress across ALL unique patients
+    for (const p of allUniquePatients) {
+      const regRaw = p.created_at || p.fecha_hoy;
+      if (regRaw) {
+        const regDt = new Date(regRaw);
+        if (!isNaN(regDt.getTime())) {
+          const b = monthlyMap.get(toMonthKey(regDt));
+          if (b) {
+            b.newPatients.push({ id: p.id, nombre: p.nombre || 'Paciente', email: p.email || '' });
+          }
+        }
+      }
+
+      if (p.dado_de_baja) {
+        const dropRaw = p.ultima_actualizacion || p.updated_at || p.fecha_hoy || p.created_at;
+        if (dropRaw) {
+          const dropDt = new Date(dropRaw);
+          if (!isNaN(dropDt.getTime())) {
+            const b = monthlyMap.get(toMonthKey(dropDt));
+            if (b) {
+              b.dropouts.push({ id: p.id, nombre: p.nombre || 'Paciente', email: p.email || '' });
+            }
+          }
+        }
+      }
+
+      const pEntries = progressByPatient.get(p.id) || [];
+      for (let idx = 0; idx < pEntries.length; idx++) {
+        const e = pEntries[idx];
+        const dt = new Date(e.date || e.created_at);
+        if (isNaN(dt.getTime())) continue;
+        const bucket = monthlyMap.get(toMonthKey(dt));
+        if (!bucket) continue;
+
+        bucket.checkinsCount++;
+        bucket.patientIdsSeen.add(p.id);
+
+        if (idx > 0) {
+          const prevEntry = pEntries[idx - 1];
+          const prevW = parseNum(prevEntry.weight);
+          const currW = parseNum(e.weight);
+          if (prevW !== null && currW !== null && prevW > currW) {
+            const lost = prevW - currW;
+            bucket.weightLostKg += lost;
+            const existingPerf = bucket.patientWeightLossMap.get(p.id);
+            if (existingPerf) {
+              existingPerf.weightLostKg += lost;
+            } else {
+              bucket.patientWeightLossMap.set(p.id, {
+                id: p.id,
+                nombre: p.nombre || 'Paciente',
+                email: p.email || '',
+                weightLostKg: lost,
+              });
+            }
+          }
+
+          const prevF = parseNum(prevEntry.pgc ?? prevEntry.body_fat);
+          const currF = parseNum(e.pgc ?? e.body_fat);
+          if (prevW !== null && currW !== null && prevF !== null && currF !== null) {
+            const fKg0 = prevW * (prevF / 100);
+            const fKg1 = currW * (currF / 100);
+            if (fKg0 > fKg1) bucket.fatLostKg += fKg0 - fKg1;
+          }
+
+          const prevM = parseNum(prevEntry.musculo_esqueletico ?? prevEntry.muscle_mass);
+          const currM = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
+          if (prevM !== null && currM !== null && currM > prevM) {
+            bucket.muscleGainedKg += currM - prevM;
+          }
+
+          const prevC = parseNum(prevEntry.cintura);
+          const currC = parseNum(e.cintura);
+          if (prevC !== null && currC !== null && prevC > currC) {
+            bucket.waistLostCm += prevC - currC;
+          }
+        }
+      }
     }
 
     const patientRows: any[] = [];
@@ -653,30 +767,6 @@ export class PatientService {
       const first = entries[0] || null;
       const latest = entries.length > 0 ? entries[entries.length - 1] : null;
       const prev = entries.length > 1 ? entries[entries.length - 2] : null;
-
-      for (let idx = 0; idx < entries.length; idx++) {
-        const e = entries[idx];
-        const dt = new Date(e.date || e.created_at);
-        if (!isNaN(dt.getTime())) {
-          const mKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-          const bucket = monthlyMap.get(mKey);
-          if (bucket) {
-            bucket.checkinsCount++;
-            if (idx > 0) {
-              const prevW = parseNum(entries[idx - 1].weight);
-              const currW = parseNum(e.weight);
-              if (prevW !== null && currW !== null && prevW > currW) {
-                bucket.weightLostKg += (prevW - currW);
-              }
-              const prevM = parseNum(entries[idx - 1].musculo_esqueletico ?? entries[idx - 1].muscle_mass);
-              const currM = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
-              if (prevM !== null && currM !== null && currM > prevM) {
-                bucket.muscleGainedKg += (currM - prevM);
-              }
-            }
-          }
-        }
-      }
 
       if (first && latest && entries.length >= 2) {
         const w0 = parseNum(first.weight);
@@ -918,11 +1008,49 @@ export class PatientService {
         almost: val.almost,
         avgProgressPct: val.total > 0 ? Math.round(val.progressSum / val.total) : 0,
       })),
-      monthlyTrend: Array.from(monthlyMap.values()).map((m) => ({
-        ...m,
-        weightLostKg: Number(m.weightLostKg.toFixed(1)),
-        muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
-      })),
+      monthlyTrend: Array.from(monthlyMap.values())
+        .slice(-6)
+        .map((m) => ({
+          monthKey: m.monthKey,
+          label: m.label,
+          fullLabel: m.fullLabel,
+          weightLostKg: Number(m.weightLostKg.toFixed(1)),
+          muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
+          checkinsCount: m.checkinsCount,
+          newPatientsCount: m.newPatients.length,
+          dropoutsCount: m.dropouts.length,
+        })),
+      monthlyBreakdown: Array.from(monthlyMap.values()).map((m) => {
+        const uniquePatientsSeen = m.patientIdsSeen.size;
+        const patientsWhoLost = m.patientWeightLossMap.size;
+        const topPerformers = Array.from(m.patientWeightLossMap.values())
+          .sort((a, b) => b.weightLostKg - a.weightLostKg)
+          .slice(0, 5)
+          .map((x) => ({
+            ...x,
+            weightLostKg: Number(x.weightLostKg.toFixed(1)),
+          }));
+
+        return {
+          monthKey: m.monthKey,
+          label: m.label,
+          fullLabel: m.fullLabel,
+          newPatientsCount: m.newPatients.length,
+          newPatients: m.newPatients,
+          dropoutsCount: m.dropouts.length,
+          dropouts: m.dropouts,
+          netGrowth: m.newPatients.length - m.dropouts.length,
+          weightLostKg: Number(m.weightLostKg.toFixed(1)),
+          fatLostKg: Number(m.fatLostKg.toFixed(1)),
+          muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
+          waistLostCm: Number(m.waistLostCm.toFixed(1)),
+          checkinsCount: m.checkinsCount,
+          uniquePatientsSeen,
+          avgWeightLostPerPatientKg:
+            patientsWhoLost > 0 ? Number((m.weightLostKg / patientsWhoLost).toFixed(2)) : 0,
+          topPerformers,
+        };
+      }),
       patients: patientRows.sort((a, b) => b.progressPct - a.progressPct),
     };
   }
