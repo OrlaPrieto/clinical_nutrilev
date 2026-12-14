@@ -73,6 +73,10 @@ export class AuthService {
   }
 
   private checkDevMode() {
+    if (environment.production) {
+      this.storage.removeItem('nutrilev_dev_mode');
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get('dev') === 'true' || this.storage.getItem('nutrilev_dev_mode') === 'true') {
       this.enableDevMode();
@@ -80,6 +84,9 @@ export class AuthService {
   }
 
   public enableDevMode() {
+    if (environment.production) {
+      return;
+    }
     console.log('Auth: ENABLING DEV MODE');
     this.isDevMode.set(true);
     this.storage.setItem('nutrilev_dev_mode', 'true');
