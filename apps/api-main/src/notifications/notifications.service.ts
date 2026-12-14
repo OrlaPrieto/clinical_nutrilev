@@ -522,7 +522,7 @@ export class NotificationsService {
 
   private normalizeTargetUrl(rawUrl?: string): string {
     const trimmed = (rawUrl || '/portal').trim();
-    if (!trimmed.startsWith('/')) {
+    if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
       return '/portal';
     }
     return trimmed;

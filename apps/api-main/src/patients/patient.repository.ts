@@ -84,15 +84,19 @@ export class PatientRepository {
 
   async remove(identifier: string): Promise<boolean> {
     const client: any = this.supabaseService.getClient();
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier) || identifier.startsWith('uuid-');
-    
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier) ||
+      identifier.startsWith('uuid-');
+
     let query = client.from('patients').delete();
     if (isUuid) {
       query = query.eq('id', identifier);
+    } else if (identifier.includes('@')) {
+      query = query.eq('email', identifier);
     } else {
-      query = query.or(`email.eq.${identifier},nombre.eq.${identifier}`);
+      query = query.eq('nombre', identifier);
     }
-    
+
     const { error } = await query;
     if (error) {
       console.error('[PatientRepository] Error in remove:', error);

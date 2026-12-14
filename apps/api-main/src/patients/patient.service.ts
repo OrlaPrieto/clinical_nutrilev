@@ -62,14 +62,19 @@ export class PatientService {
       const supabase = this.supabaseService.getClient() as any;
       const loginMap = new Map<string, string>();
 
-      // 1. Fetch real Supabase Auth users to get official last_sign_in_at timestamps
-      const { data: authData } = await supabase.auth.admin.listUsers();
-      if (authData && authData.users) {
-        authData.users.forEach((u: any) => {
+      // 1. Fetch real Supabase Auth users (paginated) to get official last_sign_in_at timestamps
+      let page = 1;
+      const perPage = 1000;
+      while (true) {
+        const { data: authData } = await supabase.auth.admin.listUsers({ page, perPage });
+        const users = authData?.users || [];
+        for (const u of users) {
           if (u.email && u.last_sign_in_at) {
             loginMap.set(u.email.toLowerCase(), u.last_sign_in_at);
           }
-        });
+        }
+        if (users.length < perPage) break;
+        page++;
       }
 
       // 2. Fetch push_subscriptions as secondary fallback/supplement

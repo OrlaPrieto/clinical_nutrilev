@@ -292,24 +292,74 @@ export class StorageService {
   }
 
   async deletePatientFiles(email: string): Promise<void> {
+    if (!email) return;
+    const cleanEmail = email.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const prefixLower = `menu_${cleanEmail.toLowerCase()}_`;
+
     try {
+      const r2AccessKey = this.configService.get<string>('CLOUDFLARE_R2_ACCESS_KEY_ID');
+      const r2SecretKey = this.configService.get<string>('CLOUDFLARE_R2_SECRET_ACCESS_KEY');
+      const r2Endpoint = this.configService.get<string>('CLOUDFLARE_R2_ENDPOINT');
+      const r2Bucket = this.configService.get<string>('CLOUDFLARE_R2_BUCKET_NAME');
+
+      if (r2AccessKey && r2SecretKey && r2Endpoint && r2Bucket) {
+        const { S3Client, ListObjectsV2Command, DeleteObjectsCommand } = require('@aws-sdk/client-s3');
+        const s3 = new S3Client({
+          region: 'auto',
+          endpoint: r2Endpoint,
+          credentials: { accessKeyId: r2AccessKey, secretAccessKey: r2SecretKey },
+        });
+
+        let continuationToken: string | undefined;
+        const keysToDelete: string[] = [];
+        do {
+          const listRes = await s3.send(
+            new ListObjectsV2Command({
+              Bucket: r2Bucket,
+              Prefix: 'menu_',
+              ContinuationToken: continuationToken,
+            }),
+          );
+          for (const item of listRes.Contents || []) {
+            if (item.Key && item.Key.toLowerCase().startsWith(prefixLower)) {
+              keysToDelete.push(item.Key);
+            }
+          }
+          continuationToken = listRes.NextContinuationToken;
+        } while (continuationToken);
+
+        for (let i = 0; i < keysToDelete.length; i += 1000) {
+          const chunk = keysToDelete.slice(i, i + 1000);
+          await s3.send(
+            new DeleteObjectsCommand({
+              Bucket: r2Bucket,
+              Delete: { Objects: chunk.map((Key) => ({ Key })), Quiet: true },
+            }),
+          );
+        }
+      }
+
       const client = this.supabaseService.getClient();
       if (client && client.storage) {
-        const { data: files } = await client.storage
-          .from('patient_menus')
-          .list();
-      
-        if (files && files.length > 0) {
-          const prefix = `menu_${email.toLowerCase().trim()}_`;
-          const filesToDelete = files
-            .filter((f) => f.name.startsWith(prefix))
-            .map((f) => f.name);
-          
-          if (filesToDelete.length > 0) {
-            await client.storage
-              .from('patient_menus')
-              .remove(filesToDelete);
+        let offset = 0;
+        const limit = 1000;
+        const filesToDelete: string[] = [];
+        while (true) {
+          const { data: files } = await client.storage
+            .from('patient_menus')
+            .list('', { limit, offset });
+          if (!files || files.length === 0) break;
+          for (const f of files) {
+            if (f.name.toLowerCase().startsWith(prefixLower)) {
+              filesToDelete.push(f.name);
+            }
           }
+          if (files.length < limit) break;
+          offset += limit;
+        }
+
+        for (let i = 0; i < filesToDelete.length; i += 100) {
+          await client.storage.from('patient_menus').remove(filesToDelete.slice(i, i + 100));
         }
       }
     } catch (storageErr) {

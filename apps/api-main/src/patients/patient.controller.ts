@@ -201,7 +201,11 @@ export class PatientController {
 
   @Post('upload-menu')
   @UseGuards(AdminGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
   async uploadMenu(
     @UploadedFile() file: any,
     @Body('email') email: string,
