@@ -77,15 +77,17 @@
         </div>
     </div>
 
-    <!-- Mobile Search Bar (Only visible on small screens) -->
-    <div class="md:hidden px-3 sm:px-6 pb-2.5 sm:pb-3 animate-fade-in">
-        <app-m-search-input 
-            [value]="searchTerm()" 
-            [loading]="loading()" 
-            placeholder="Buscar..."
-            (search)="search.emit($event)" 
-            (clear)="search.emit('')"
-            class="w-full">
-        </app-m-search-input>
-    </div>
+    <!-- Mobile Search Bar (Only visible on small screens when showSearch is enabled) -->
+    @if (showSearch()) {
+      <div class="md:hidden px-3 sm:px-6 pb-2.5 sm:pb-3 animate-fade-in">
+          <app-m-search-input 
+              [value]="searchTerm()" 
+              [loading]="loading()" 
+              placeholder="Buscar..."
+              (search)="search.emit($event)" 
+              (clear)="search.emit('')"
+              class="w-full">
+          </app-m-search-input>
+      </div>
+    }
 </header>

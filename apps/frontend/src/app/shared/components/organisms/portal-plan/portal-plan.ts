@@ -417,8 +417,8 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         
         // Guardar en caché local
         try {
-          // Limpiar cualquier menú antiguo en caché de este paciente para optimizar almacenamiento
-          for (let i = 0; i < localStorage.length; i++) {
+          // Limpiar cualquier menú antiguo en caché de este paciente (recorrido inverso para no saltar índices)
+          for (let i = localStorage.length - 1; i >= 0; i--) {
             const key = localStorage.key(i);
             if (key && key.startsWith(`parsed_menu_${p?.email}_`) && key !== cacheKey) {
               localStorage.removeItem(key);

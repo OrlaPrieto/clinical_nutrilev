@@ -197,7 +197,7 @@
 
                     <!-- Desktop page numbers -->
                     <div class="hidden sm:flex items-center gap-1 px-1">
-                        @for (p of pageNumbers(); track p) {
+                        @for (p of pageNumbers(); track $index) {
                             @if (p === '...') {
                                 <span class="w-9 h-9 flex items-center justify-center text-[11px] font-black text-nutri-text/30 dark:text-slate-500 select-none">
                                     ...

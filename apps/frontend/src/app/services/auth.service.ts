@@ -293,6 +293,10 @@ export class AuthService {
       
       if (error || !data.user) return 'denied';
 
+      // Set session state immediately so determineRole() and roleGuard never race with onAuthStateChange
+      this._accessToken.set(data.session?.access_token ?? null);
+      this.currentUser.set(data.user);
+
       // 2. Una vez autenticados, validamos el rol con permisos de usuario logueado
       const role = await this.determineRole(data.user.email!);
       this.userRole.set(role);

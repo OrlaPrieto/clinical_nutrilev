@@ -32,7 +32,6 @@ export class DashboardHeaderComponent {
   search = output<string>();
   sync = output<void>();
   logout = output<void>();
-  openAi = output<void>();
   openAnalytics = output<void>();
   openNotifications = output<void>();
   openDishImages = output<void>();

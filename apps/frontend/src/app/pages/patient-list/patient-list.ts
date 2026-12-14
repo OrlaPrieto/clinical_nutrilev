@@ -236,9 +236,12 @@ export class PatientListPage implements OnInit {
     }
   }
 
-  onPageSizeChange(event: any) {
-    this.pageSize.set(Number(event.target.value));
-    this.currentPage.set(1);
+  onPageSizeChange(size: number | string) {
+    const parsed = Number(size);
+    if (!isNaN(parsed) && parsed > 0) {
+      this.pageSize.set(parsed);
+      this.currentPage.set(1);
+    }
   }
 
   showDetail(patient: Patient) {
