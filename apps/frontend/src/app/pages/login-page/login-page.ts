@@ -39,7 +39,7 @@ export class LoginPage implements OnInit {
 
   constructor() {
     this.socialAuthService.authState.pipe(takeUntilDestroyed()).subscribe(async (user) => {
-      if (user) {
+      if (user && !this.authService.isLoggingOut()) {
         this.isLoggingIn = true;
         const status = await this.authService.login(user);
         this.isLoggingIn = false;

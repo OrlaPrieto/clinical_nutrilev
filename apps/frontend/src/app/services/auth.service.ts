@@ -27,6 +27,7 @@ export class AuthService {
   public currentUser = signal<User | null>(null);
   public userRole = signal<'admin' | 'patient' | 'pending' | 'denied' | null>(null);
   public isInitialLoading = signal<boolean>(true);
+  public isLoggingOut = signal<boolean>(false);
   public isRecoveryMode = signal<boolean>(false);
   private _accessToken = signal<string | null>(null);
   
@@ -354,19 +355,29 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    // Navigate immediately to improve perceived performance and avoid being stuck in an invalid state
-    this.router.navigate(['/login']);
-    
-    // Clear local state
+    this.isLoggingOut.set(true);
+
+    // 1. Clear local session state FIRST so LoginPage never sees stale user/role
     this.clearLocalSession();
 
-    // Perform background sign-outs without blocking the main thread
-    Promise.allSettled([
-      supabase.auth.signOut(),
-      this.socialAuthService.signOut().catch(() => {})
-    ]).catch(err => {
-      console.warn('Background sign-out handled errors:', err);
-    });
+    // 2. Await Supabase & Google SocialAuth sign-out (capped at 1.5s) BEFORE mounting LoginPage,
+    //    so SocialAuthService's ReplaySubject doesn't re-emit the previous Google user and auto-relogin.
+    try {
+      await Promise.race([
+        Promise.allSettled([
+          supabase.auth.signOut(),
+          this.socialAuthService.signOut().catch(() => {})
+        ]),
+        new Promise((resolve) => setTimeout(resolve, 1500))
+      ]);
+    } catch (err) {
+      console.warn('Sign-out handled errors:', err);
+    } finally {
+      this.isLoggingOut.set(false);
+    }
+
+    // 3. Navigate cleanly to /login replacing history
+    await this.router.navigate(['/login'], { replaceUrl: true });
   }
 
   private clearLocalSession() {
