@@ -62,6 +62,21 @@ const MANIFEST_KEY = 'dishes/manifest.json';
 export class DishImagesService {
   private readonly logger = new Logger(DishImagesService.name);
   private cachedManifest: { data: DishImagesManifestResponse; expiresAt: number } | null = null;
+  private manifestLock: Promise<void> = Promise.resolve();
+
+  private async withManifestLock<T>(fn: () => Promise<T>): Promise<T> {
+    const previous = this.manifestLock;
+    let release!: () => void;
+    this.manifestLock = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
+  }
 
   constructor(
     private readonly configService: ConfigService,
@@ -209,14 +224,15 @@ export class DishImagesService {
       );
     }
 
-    const current = await this.getManifest(true);
-    const filtered = current.entries.filter(
-      (e) => e.slug !== slug && (!cleanPrevSlug || e.slug !== cleanPrevSlug),
-    );
     const entry: DishImageEntry = { slug, tokens, hash };
-    filtered.push(entry);
-
-    const manifest = await this.saveManifest(filtered);
+    const manifest = await this.withManifestLock(async () => {
+      const current = await this.getManifest(true);
+      const filtered = current.entries.filter(
+        (e) => e.slug !== slug && (!cleanPrevSlug || e.slug !== cleanPrevSlug),
+      );
+      filtered.push(entry);
+      return this.saveManifest(filtered);
+    });
     const url = `${publicUrl}/dishes/${slug}.webp?v=${hash}`;
 
     this.logger.log(`[DishImages] Upserted "${slug}" (${file.buffer.length} bytes, hash=${hash})`);
@@ -274,10 +290,12 @@ export class DishImagesService {
       hash: existing.hash,
     };
 
-    const updatedEntries = current.entries.filter((e) => e.slug !== cleanOld && e.slug !== cleanNew);
-    updatedEntries.push(renamedEntry);
-
-    const manifest = await this.saveManifest(updatedEntries);
+    const manifest = await this.withManifestLock(async () => {
+      const latest = await this.getManifest(true);
+      const updatedEntries = latest.entries.filter((e) => e.slug !== cleanOld && e.slug !== cleanNew);
+      updatedEntries.push(renamedEntry);
+      return this.saveManifest(updatedEntries);
+    });
     const url = `${publicUrl}/dishes/${cleanNew}.webp?v=${renamedEntry.hash}`;
 
     this.logger.log(`[DishImages] Renamed "${cleanOld}" -> "${cleanNew}"`);
@@ -298,9 +316,11 @@ export class DishImagesService {
       }),
     );
 
-    const current = await this.getManifest(true);
-    const remaining = current.entries.filter((e) => e.slug !== cleanSlug);
-    const manifest = await this.saveManifest(remaining);
+    const manifest = await this.withManifestLock(async () => {
+      const current = await this.getManifest(true);
+      const remaining = current.entries.filter((e) => e.slug !== cleanSlug);
+      return this.saveManifest(remaining);
+    });
 
     this.logger.log(`[DishImages] Deleted "${cleanSlug}"`);
     return { deleted: cleanSlug, manifest };

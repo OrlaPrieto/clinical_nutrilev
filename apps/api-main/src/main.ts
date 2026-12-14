@@ -23,38 +23,50 @@ async function bootstrap() {
   // Security: Helmet headers
   app.use(helmet());
 
-  // Security: Restricted CORS
-  const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [];
-  const frontendUrl = process.env.FRONTEND_URL;
+  // Security: Restricted CORS with strict URL/hostname parsing
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS?.split(',') || [])
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const frontendUrl = process.env.FRONTEND_URL?.trim();
   const isDev = process.env.NODE_ENV !== 'production';
-  
+
   if (frontendUrl) allowedOrigins.push(frontendUrl);
+
+  const allowedNutrilevDomains = [
+    'nutrilevnutricion.com',
+    'nutrilevespecializada.com',
+    'clinicanutrilev.com',
+    'clinicalnutrilev.com',
+  ];
+  const vercelPreviewRegex = /^(clinical-)?nutrilev([a-z0-9-]*)\.vercel\.app$/;
+
   app.enableCors({
     origin: (origin, callback) => {
-      // Allow if no origin (like mobile apps or curl), if in allowed list, or if it's a Vercel preview deployment for this project
-      const allowedNutrilevDomains = [
-        'nutrilevnutricion.com',
-        'nutrilevespecializada.com',
-        'clinicanutrilev.com',
-        'clinicalnutrilev.com',
-      ];
-      const isNutrilevDomain =
-        origin &&
-        allowedNutrilevDomains.some((domain) => origin.endsWith(domain));
-
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        isNutrilevDomain ||
-        (isDev && origin.includes('localhost')) ||
-        (origin.includes('vercel.app') &&
-          (origin.includes('clinical-nutrilev') || origin.includes('nutrilev')))
-      ) {
+      if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
-      } else {
-        console.warn(`CORS blocked for origin: ${origin}`);
-        callback(new Error('Not allowed by CORS'));
+        return;
       }
+
+      try {
+        const parsed = new URL(origin);
+        const host = parsed.hostname.toLowerCase();
+        const isHttps = parsed.protocol === 'https:';
+        const isNutrilevDomain =
+          isHttps &&
+          allowedNutrilevDomains.some((d) => host === d || host.endsWith(`.${d}`));
+        const isVercelPreview = isHttps && vercelPreviewRegex.test(host);
+        const isLocalDev = isDev && (host === 'localhost' || host === '127.0.0.1');
+
+        if (isNutrilevDomain || isVercelPreview || isLocalDev) {
+          callback(null, true);
+          return;
+        }
+      } catch {
+        // Malformed origin URL -> fall through to block
+      }
+
+      console.warn(`CORS blocked for origin: ${origin}`);
+      callback(new Error('Not allowed by CORS'));
     },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     allowedHeaders: 'Content-Type, Accept, Authorization, x-user-email',

@@ -260,6 +260,12 @@ export class AppointmentsController {
 
       // 2. Loop and process push notifications
       for (const event of events) {
+        // Skip cancelled ('11') and already-confirmed ('3' paid / '10' standard) appointments
+        if (event.colorId === '11' || event.colorId === '3' || event.colorId === '10') {
+          results.push({ summary: event.summary, status: `skipped - colorId ${event.colorId}` });
+          continue;
+        }
+
         let contact = event.description;
 
         // Fallback to attendees
