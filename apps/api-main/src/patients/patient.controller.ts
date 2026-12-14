@@ -104,8 +104,13 @@ export class PatientController {
 
   @Post('glucose')
   @UseGuards(PatientAuthGuard)
-  async addGlucoseLog(@Body() body: any): Promise<any> {
-    return this.patientService.addGlucoseLog(body);
+  async addGlucoseLog(@Body() body: any, @Req() req: any): Promise<any> {
+    const authUser = req?.authUser;
+    const safeBody =
+      authUser && authUser.role !== 'admin'
+        ? { ...body, patient_email: authUser.email, email: authUser.email }
+        : body;
+    return this.patientService.addGlucoseLog(safeBody);
   }
 
   @Delete('glucose/:id')
@@ -113,8 +118,11 @@ export class PatientController {
   async deleteGlucoseLog(
     @Param('id') id: string,
     @Query('email') email: string,
+    @Req() req: any,
   ): Promise<{ success: boolean }> {
-    const success = await this.patientService.deleteGlucoseLog(id, email || '');
+    const authUser = req?.authUser;
+    const targetEmail = authUser && authUser.role !== 'admin' ? authUser.email : (email || '');
+    const success = await this.patientService.deleteGlucoseLog(id, targetEmail);
     return { success };
   }
 

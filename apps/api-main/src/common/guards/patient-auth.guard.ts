@@ -38,8 +38,9 @@ export class PatientAuthGuard implements CanActivate {
       throw new UnauthorizedException('Token does not contain an email');
     }
 
-    // 3. Check Role
+    // 3. Check Role & attach verified identity onto request
     const { role } = await this.authService.getRole(userEmail);
+    (request as any).authUser = { email: userEmail, role };
 
     // Admins always have access
     if (role === 'admin') {
@@ -47,14 +48,17 @@ export class PatientAuthGuard implements CanActivate {
     }
 
     // Patients can only access their own data
-    // The email parameter can be in params or body depending on the request
-    const body = request.body as Record<string, any>;
-    const targetEmail =
-      (request.params.email as string) ||
-      (body.email as string) ||
-      (body.patient_email as string);
+    const body = (request.body as Record<string, any>) || {};
+    const query = (request.query as Record<string, any>) || {};
+    const paramEmail = request.params?.email as string | undefined;
+    const queryEmail = query.email as string | undefined;
+    const bodyEmail = (body.email as string | undefined) || (body.patient_email as string | undefined);
 
-    if (targetEmail && userEmail.toLowerCase() === targetEmail.toLowerCase()) {
+    const candidateEmails = [paramEmail, queryEmail, bodyEmail].filter(Boolean) as string[];
+    if (
+      candidateEmails.length > 0 &&
+      candidateEmails.every((e) => e.toLowerCase() === userEmail.toLowerCase())
+    ) {
       return true;
     }
 

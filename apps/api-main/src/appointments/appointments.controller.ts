@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   Query,
+  Req,
   UseGuards,
   HttpException,
   HttpStatus,
@@ -116,12 +117,31 @@ export class AppointmentsController {
     }
   }
 
+  private assertEventOwnership(event: any, req: any): void {
+    const authUser = req?.authUser;
+    if (!authUser || authUser.role === 'admin') {
+      return;
+    }
+    const callerEmail = (authUser.email || '').toLowerCase().trim();
+    const summary = (event?.summary || '').toLowerCase();
+    const description = (event?.description || '').toLowerCase();
+    const attendees: Array<{ email?: string }> = Array.isArray(event?.attendees) ? event.attendees : [];
+    const matchesAttendee = attendees.some((a) => (a.email || '').toLowerCase().trim() === callerEmail);
+
+    if (!matchesAttendee && !description.includes(callerEmail) && !summary.includes(callerEmail)) {
+      throw new HttpException(
+        'No tienes permiso para modificar esta cita',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+  }
+
   /**
    * Confirms a patient's appointment.
    */
   @Post('confirm')
   @UseGuards(PatientAuthGuard)
-  async confirmAppointment(@Body() body: { email: string; eventId: string }) {
+  async confirmAppointment(@Body() body: { email: string; eventId: string }, @Req() req: any) {
     const { eventId, email } = body;
     if (!eventId || !email) {
       throw new HttpException('Faltan parámetros requeridos (email o eventId)', HttpStatus.BAD_REQUEST);
@@ -129,13 +149,16 @@ export class AppointmentsController {
 
     try {
       const event = await this.calendarService.getEvent(eventId);
+      this.assertEventOwnership(event, req);
+
       const currentColor = event.colorId;
       const currentDescription = event.description || '';
 
-      // Sigue la regla de color de la cita pagada:
-      // - Si es Verde Esmeralda ('7' o '2' según la traducción/dispositivo), cambiar a Morado Intenso '3' (Uva)
-      // - Cualquier otro color cambiar a Verde Musgo '10' (Albahaca)
-      const newColorId = (currentColor === '2' || currentColor === '7') ? '3' : '10';
+      // Preserve Lavender ('3') if already confirmed as paid; otherwise apply business color rule:
+      // - Paid Mint/Peacock ('2' or '7') -> Lavender ('3')
+      // - Any other color -> Sage ('10')
+      const newColorId =
+        currentColor === '3' || currentColor === '2' || currentColor === '7' ? '3' : '10';
 
       const note = '\n\n[Cita confirmada mediante la aplicación Nutrilev]';
       let newDescription = currentDescription;
@@ -147,6 +170,7 @@ export class AppointmentsController {
       this.logger.log(`[Appointments] Appointment confirmed by patient: ${email} (EventID: ${eventId})`);
       return { success: true, status: 'confirmed', colorId: newColorId };
     } catch (error: any) {
+      if (error instanceof HttpException) throw error;
       this.logger.error(`Error confirming event ${eventId}: ${error.message}`);
       throw new HttpException(
         'Error al confirmar la cita en Google Calendar',
@@ -160,18 +184,22 @@ export class AppointmentsController {
    */
   @Post('cancel')
   @UseGuards(PatientAuthGuard)
-  async cancelAppointment(@Body() body: { email: string; eventId: string }) {
+  async cancelAppointment(@Body() body: { email: string; eventId: string }, @Req() req: any) {
     const { eventId, email } = body;
     if (!eventId || !email) {
       throw new HttpException('Faltan parámetros requeridos (email o eventId)', HttpStatus.BAD_REQUEST);
     }
 
     try {
+      const event = await this.calendarService.getEvent(eventId);
+      this.assertEventOwnership(event, req);
+
       // Regla de color para cancelar es siempre Rojo '11' (Tomate)
       await this.calendarService.updateEventColor(eventId, '11');
       this.logger.log(`[Appointments] Appointment cancelled/rejected by patient: ${email} (EventID: ${eventId})`);
       return { success: true, status: 'cancelled', colorId: '11' };
     } catch (error: any) {
+      if (error instanceof HttpException) throw error;
       this.logger.error(`Error cancelling event ${eventId}: ${error.message}`);
       throw new HttpException(
         'Error al rechazar/cancelar la cita en Google Calendar',
