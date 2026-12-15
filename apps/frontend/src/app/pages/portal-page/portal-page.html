@@ -1271,7 +1271,7 @@
                 <div class="pt-4 border-t border-nutri-border/[0.08]">
                     <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]">
                         <div class="min-w-0">
-                            <span class="text-xs font-bold text-nutri-text block truncate">Nutrilev v{{ pwaUpdateService.currentVersion }}</span>
+                            <span class="text-xs font-bold text-nutri-text block truncate">Nutrilev v{{ pwaUpdateService.currentVersion() }}</span>
                             <span class="text-[11px] text-nutri-muted block truncate">
                                 {{ pwaUpdateService.updateAvailable() ? 'Actualización lista para instalar' : 'Versión instalada' }}
                             </span>

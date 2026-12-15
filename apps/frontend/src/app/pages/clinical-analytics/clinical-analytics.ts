@@ -9,8 +9,17 @@ import { ToastService } from '../../shared/services/toast.service';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
 import { PatientDetailComponent } from '../../shared/components/organisms/patient-detail/patient-detail';
 import { Patient } from '../../models/patient.model';
+import {
+  SocialShareCardModalComponent,
+  ShareModalData,
+  PodiumMetricKey,
+} from './components/social-share-card-modal/social-share-card-modal';
 
-export type GoalStatusFilter = 'all' | 'achieved' | 'almost' | 'in_progress' | 'stalled' | 'no_goal' | 'ending_package' | 'stale_followup';
+export type AnalyticsTab = 'gestion' | 'resultados';
+export type PatientTableFilter = 'all' | 'attention' | 'achieved' | 'no_goal' | 'ending_package' | 'stale_followup';
+export type EvolutionMetric = 'weight' | 'fat' | 'muscle' | 'waist';
+export type EvolutionPeriod = '3m' | '6m' | '1y' | 'all';
+export type ResultsPeriodMode = 'month' | 'historical';
 
 @Component({
   selector: 'app-clinical-analytics-page',
@@ -21,6 +30,7 @@ export type GoalStatusFilter = 'all' | 'achieved' | 'almost' | 'in_progress' | '
     RouterModule,
     IconComponent,
     PatientDetailComponent,
+    SocialShareCardModalComponent,
   ],
   templateUrl: './clinical-analytics.html',
   styleUrl: './clinical-analytics.css',
@@ -32,22 +42,36 @@ export class ClinicalAnalyticsPage implements OnInit {
   private titleService = inject(Title);
   private toastService = inject(ToastService);
   public themeService = inject(ThemeService);
-  protected readonly Math = Math;
 
+  // Global view state
   loading = signal<boolean>(true);
+  periodSwitching = signal<boolean>(false);
+  activeView = signal<AnalyticsTab>('gestion');
   overview = signal<any | null>(null);
-  statusFilter = signal<GoalStatusFilter>('all');
-  goalTypeFilter = signal<'all' | 'bajar_peso' | 'bajar_grasa' | 'subir_musculo'>('all');
-  genderFilter = signal<'all' | 'femenino' | 'masculino' | 'otro'>('all');
-  ageGroupFilter = signal<string>('all');
-  searchTerm = signal<string>('');
-  selectedMonthKey = signal<string>('latest');
 
+  // Parte A (Gestión) state
+  tableFilter = signal<PatientTableFilter>('all');
+  searchTerm = signal<string>('');
+  evolutionMetric = signal<EvolutionMetric>('weight');
+  evolutionPeriod = signal<EvolutionPeriod>('6m');
+  portfolioAccordionOpen = signal<boolean>(false);
+
+  // Parte B (Resultados) state
+  resultsPeriodMode = signal<ResultsPeriodMode>('month');
+  selectedMonthKey = signal<string>('latest');
+  podiumMetric = signal<PodiumMetricKey>('fat');
+
+  // Modals
   selectedPatient = signal<Patient | null>(null);
   displayDetail = signal<boolean>(false);
+  shareModalOpen = signal<boolean>(false);
+  shareModalData = signal<ShareModalData | null>(null);
 
+  // Derived data
   summary = computed(() => this.overview()?.summary || {
+    totalPatients: 0,
     totalActive: 0,
+    withPackageCount: 0,
     withGoalsCount: 0,
     achievedCount: 0,
     almostCount: 0,
@@ -63,45 +87,9 @@ export class ClinicalAnalyticsPage implements OnInit {
     packagesEndingSoonCount: 0,
     staleFollowupCount: 0,
     expiredMenusCount: 0,
+    appointmentsThisWeekCount: 0,
   });
 
-  byGoal = computed(() => this.overview()?.byGoal || []);
-  monthlyTrend = computed(() => this.overview()?.monthlyTrend || []);
-  monthlyBreakdown = computed<any[]>(() => this.overview()?.monthlyBreakdown || []);
-
-  monthOptions = computed(() => [...this.monthlyBreakdown()].reverse());
-
-  effectiveMonthKey = computed(() => {
-    const sel = this.selectedMonthKey();
-    const list = this.monthlyBreakdown();
-    if (sel === 'all' || list.length === 0) return 'all';
-    if (sel === 'latest') return list[list.length - 1].monthKey;
-    return list.some((m) => m.monthKey === sel) ? sel : list[list.length - 1].monthKey;
-  });
-
-  selectedMonthIndex = computed(() => {
-    const key = this.effectiveMonthKey();
-    if (key === 'all') return -1;
-    return this.monthlyBreakdown().findIndex((m) => m.monthKey === key);
-  });
-
-  selectedMonthStats = computed(() => {
-    const idx = this.selectedMonthIndex();
-    if (idx < 0) return null;
-    return this.monthlyBreakdown()[idx] || null;
-  });
-
-  previousMonthStats = computed(() => {
-    const idx = this.selectedMonthIndex();
-    if (idx <= 0) return null;
-    return this.monthlyBreakdown()[idx - 1] || null;
-  });
-
-  canGoPrevMonth = computed(() => this.selectedMonthIndex() > 0);
-  canGoNextMonth = computed(() => {
-    const idx = this.selectedMonthIndex();
-    return idx >= 0 && idx < this.monthlyBreakdown().length - 1;
-  });
   demographics = computed(() => this.overview()?.demographics || {
     totalPatients: 0,
     avgAge: null,
@@ -113,17 +101,150 @@ export class ClinicalAnalyticsPage implements OnInit {
     ageRanges: [],
   });
 
-  maxAgeRangeCount = computed(() => {
-    const ranges = this.demographics().ageRanges || [];
-    return Math.max(1, ...ranges.map((r: any) => r.count || 0));
+  byGoal = computed(() => this.overview()?.byGoal || []);
+  monthlyBreakdown = computed<any[]>(() => this.overview()?.monthlyBreakdown || []);
+  evolutionSeries = computed<any[]>(() => this.overview()?.evolutionSeries || []);
+  historicalResults = computed(() => this.overview()?.historicalResults || null);
+
+  // Latest and previous month stats for Gestión KPI comparisons
+  currentMonthStats = computed(() => {
+    const list = this.monthlyBreakdown();
+    return list.length > 0 ? list[list.length - 1] : null;
   });
 
+  previousMonthStats = computed(() => {
+    const list = this.monthlyBreakdown();
+    return list.length > 1 ? list[list.length - 2] : null;
+  });
+
+  hasAnyActionItems = computed(() => {
+    const s = this.summary();
+    return (s.packagesEndingSoonCount || 0) > 0 || (s.staleFollowupCount || 0) > 0 || (s.appointmentsThisWeekCount || 0) > 0;
+  });
+
+  // Filtered patients table
+  filteredPatients = computed(() => {
+    const rows: any[] = this.overview()?.patients || [];
+    const filter = this.tableFilter();
+    const term = this.searchTerm().trim().toLowerCase();
+
+    return rows.filter((r) => {
+      if (filter === 'attention') {
+        const needsAttention = r.status === 'stalled' || r.dataNeedsReview || r.packageEndingSoon || (r.daysSinceLastProgress !== null && r.daysSinceLastProgress > 30);
+        if (!needsAttention) return false;
+      } else if (filter === 'achieved' && r.status !== 'achieved') {
+        return false;
+      } else if (filter === 'no_goal' && r.status !== 'no_goal') {
+        return false;
+      } else if (filter === 'ending_package' && !r.packageEndingSoon) {
+        return false;
+      } else if (filter === 'stale_followup' && !(r.daysSinceLastProgress !== null && r.daysSinceLastProgress > 30)) {
+        return false;
+      }
+
+      if (term && !`${r.nombre} ${r.email}`.toLowerCase().includes(term)) {
+        return false;
+      }
+      return true;
+    });
+  });
+
+  // Evolution SVG Line Chart
+  lineChartData = computed(() => {
+    const raw = this.evolutionSeries();
+    const period = this.evolutionPeriod();
+    const metric = this.evolutionMetric();
+
+    const sliceCount = period === '3m' ? 3 : period === '6m' ? 6 : period === '1y' ? 12 : raw.length;
+    const sliced = raw.slice(-sliceCount);
+
+    const fieldMap: Record<EvolutionMetric, string> = {
+      weight: 'avgWeightKg',
+      fat: 'avgFatPct',
+      muscle: 'avgMuscleKg',
+      waist: 'avgWaistCm',
+    };
+    const unitMap: Record<EvolutionMetric, string> = {
+      weight: 'kg',
+      fat: '%',
+      muscle: 'kg',
+      waist: 'cm',
+    };
+    const colorMap: Record<EvolutionMetric, string> = {
+      weight: '#C81E57',
+      fat: '#D97706',
+      muscle: '#0284C7',
+      waist: '#059669',
+    };
+
+    const key = fieldMap[metric];
+    const validPoints = sliced
+      .map((item) => ({
+        monthKey: item.monthKey,
+        label: item.label,
+        fullLabel: item.fullLabel,
+        value: item[key] as number | null,
+      }))
+      .filter((p): p is { monthKey: string; label: string; fullLabel: string; value: number } => p.value !== null);
+
+    if (validPoints.length < 3) {
+      return {
+        hasEnoughPoints: false,
+        points: validPoints,
+        polyline: '',
+        coords: [] as Array<{ x: number; y: number; label: string; value: number }>,
+        minVal: 0,
+        maxVal: 0,
+        unit: unitMap[metric],
+        color: colorMap[metric],
+      };
+    }
+
+    const vals = validPoints.map((p) => p.value);
+    const rawMin = Math.min(...vals);
+    const rawMax = Math.max(...vals);
+    const pad = Math.max(0.5, (rawMax - rawMin) * 0.15);
+    const minVal = this.cleanZero(rawMin - pad);
+    const maxVal = this.cleanZero(rawMax + pad);
+    const range = maxVal - minVal || 1;
+
+    const svgW = 640;
+    const svgH = 200;
+    const padX = 42;
+    const padY = 22;
+    const plotW = svgW - padX * 2;
+    const plotH = svgH - padY * 2;
+
+    const coords = validPoints.map((pt, i) => {
+      const x = padX + (i / Math.max(1, validPoints.length - 1)) * plotW;
+      const y = padY + plotH - ((pt.value - minVal) / range) * plotH;
+      return {
+        x: Number(x.toFixed(1)),
+        y: Number(y.toFixed(1)),
+        label: pt.label,
+        value: this.cleanZero(pt.value),
+      };
+    });
+
+    const polyline = coords.map((c) => `${c.x},${c.y}`).join(' ');
+    return {
+      hasEnoughPoints: true,
+      points: validPoints,
+      polyline,
+      coords,
+      minVal: this.cleanZero(rawMin),
+      maxVal: this.cleanZero(rawMax),
+      unit: unitMap[metric],
+      color: colorMap[metric],
+    };
+  });
+
+  // Gender Donut (fixed viewBox 0 0 120 120, r = 42, stroke = 14 -> zero clipping!)
   genderDonutSegments = computed(() => {
-    const d = this.demographics();
-    const genders = d.genders || [];
-    const total = d.totalPatients || 0;
-    const circumference = 2 * Math.PI * 42; // r = 42 -> ~263.89
+    const genders = this.demographics().genders || [];
+    const total = genders.reduce((sum: number, g: any) => sum + (g.count || 0), 0);
     if (total === 0) return [];
+    const circumference = 2 * Math.PI * 42;
     let offset = 0;
     return genders.map((g: any) => {
       const dashLen = (g.count / total) * circumference;
@@ -137,66 +258,78 @@ export class ClinicalAnalyticsPage implements OnInit {
     });
   });
 
-  maxMonthlyKg = computed(() => {
-    const items = this.monthlyTrend();
-    const max = Math.max(1, ...items.map((m: any) => Math.max(m.weightLostKg || 0, m.muscleGainedKg || 0)));
-    return max;
+  maxAgeRangeCount = computed(() => {
+    const ranges = this.demographics().ageRanges || [];
+    return Math.max(1, ...ranges.map((r: any) => r.count || 0));
   });
 
-  donutSegments = computed(() => {
-    const s = this.summary();
-    const total = s.totalActive || 0;
-    const circumference = 2 * Math.PI * 52; // r = 52 -> ~326.725
-    const defs = [
-      { key: 'achieved' as GoalStatusFilter, label: 'Meta Lograda', count: s.achievedCount, color: '#10b981' },
-      { key: 'almost' as GoalStatusFilter, label: 'Por Lograrla', count: s.almostCount, color: '#f59e0b' },
-      { key: 'in_progress' as GoalStatusFilter, label: 'En Progreso', count: s.inProgressCount, color: '#8b5cf6' },
-      { key: 'stalled' as GoalStatusFilter, label: 'Alerta / Estancado', count: s.stalledCount, color: '#f43f5e' },
-      { key: 'no_goal' as GoalStatusFilter, label: 'Sin Meta', count: s.noGoalCount, color: '#94a3b8' },
-    ];
+  // Parte B (Resultados) selectors & computed payloads
+  monthOptions = computed(() => [...this.monthlyBreakdown()].reverse());
 
-    if (total === 0) return [];
+  effectiveMonthKey = computed(() => {
+    const sel = this.selectedMonthKey();
+    const list = this.monthlyBreakdown();
+    if (list.length === 0) return '';
+    if (sel === 'latest') return list[list.length - 1].monthKey;
+    return list.some((m) => m.monthKey === sel) ? sel : list[list.length - 1].monthKey;
+  });
 
-    let offset = 0;
-    return defs.map((d) => {
-      const pct = (d.count / total) * 100;
-      const dashLen = (d.count / total) * circumference;
-      const seg = {
-        ...d,
-        pct: Math.round(pct),
-        dashArray: `${dashLen} ${circumference}`,
-        dashOffset: -offset,
+  selectedResultsMonth = computed(() => {
+    const key = this.effectiveMonthKey();
+    return this.monthlyBreakdown().find((m) => m.monthKey === key) || null;
+  });
+
+  activeResultsScope = computed(() => {
+    const isHist = this.resultsPeriodMode() === 'historical';
+    if (isHist) {
+      const hr = this.historicalResults();
+      return {
+        isHistorical: true,
+        periodLabel: 'HISTÓRICO',
+        periodPreposition: 'En Nutrilev',
+        fatLostKg: this.cleanZero(hr?.fatLostKg || 0),
+        muscleGainedKg: this.cleanZero(hr?.muscleGainedKg || 0),
+        weightLostKg: this.cleanZero(hr?.weightLostKg || 0),
+        podiums: hr?.podiums || { fat: null, weight: null, muscle: null },
+        featuredTransformation: hr?.featuredTransformation || null,
+        milestones: hr?.milestones || { achievedCount: 0, withGoalsCount: 0, bestMeasurementStreak: null, firstWin: null },
       };
-      offset += dashLen;
-      return seg;
-    });
+    }
+
+    const m = this.selectedResultsMonth();
+    const monthName = m?.fullLabel ? m.fullLabel.split(' ')[0].toLowerCase() : 'este mes';
+    return {
+      isHistorical: false,
+      periodLabel: (m?.fullLabel || 'ESTE MES').toUpperCase(),
+      periodPreposition: `En ${monthName}`,
+      fatLostKg: this.cleanZero(m?.fatLostKg || 0),
+      muscleGainedKg: this.cleanZero(m?.muscleGainedKg || 0),
+      weightLostKg: this.cleanZero(m?.weightLostKg || 0),
+      podiums: m?.podiums || { fat: null, weight: null, muscle: null },
+      featuredTransformation: m?.featuredTransformation || null,
+      milestones: this.historicalResults()?.milestones || { achievedCount: 0, withGoalsCount: 0, bestMeasurementStreak: null, firstWin: null },
+    };
   });
 
-  filteredPatients = computed(() => {
-    const rows: any[] = this.overview()?.patients || [];
-    const status = this.statusFilter();
-    const goal = this.goalTypeFilter();
-    const gender = this.genderFilter();
-    const ageGroup = this.ageGroupFilter();
-    const term = this.searchTerm().trim().toLowerCase();
+  activePodiumPayload = computed(() => {
+    const metric = this.podiumMetric();
+    const podiums = this.activeResultsScope().podiums;
+    return podiums?.[metric] || { allEligibleCount: 0, consentedCount: 0, omittedNoConsentCount: 0, entries: [] };
+  });
 
-    return rows.filter((r) => {
-      if (goal !== 'all' && r.goalType !== goal) return false;
-      if (gender !== 'all' && r.gender !== gender) return false;
-      if (ageGroup !== 'all' && r.ageGroup !== ageGroup) return false;
-      if (status === 'ending_package' && !r.packageEndingSoon) return false;
-      else if (status === 'stale_followup' && !(r.daysSinceLastProgress !== null && r.daysSinceLastProgress > 30)) return false;
-      else if (status !== 'all' && status !== 'ending_package' && status !== 'stale_followup' && r.status !== status) return false;
-
-      if (term) {
-        return (r.nombre || '').toLowerCase().includes(term) || (r.email || '').toLowerCase().includes(term);
-      }
-      return true;
-    });
+  // Top 3 ordered 2 - 1 - 3 for display in Resultados
+  activePodiumDisplaySlots = computed(() => {
+    const entries: any[] = this.activePodiumPayload().entries || [];
+    if (entries.length < 3) return [];
+    return [
+      { rank: 2, entry: entries[1] },
+      { rank: 1, entry: entries[0] },
+      { rank: 3, entry: entries[2] },
+    ];
   });
 
   ngOnInit() {
-    this.titleService.setTitle('Progreso Global - Nutrilev');
+    this.titleService.setTitle('Progreso Global Clínico · Nutrilev');
     this.loadOverview();
   }
 
@@ -207,55 +340,182 @@ export class ClinicalAnalyticsPage implements OnInit {
       this.overview.set(data);
     } catch (err) {
       console.error('Error loading clinical analytics:', err);
-      this.toastService.show('No se pudo cargar el análisis global de pacientes.', 'error');
+      this.toastService.show('No se pudo cargar el progreso clínico', 'error');
     } finally {
       this.loading.set(false);
     }
   }
 
-  goBack() {
-    this.router.navigate(['/dashboard']);
+  setView(view: AnalyticsTab) {
+    this.activeView.set(view);
   }
 
-  toggleStatusFilter(status: GoalStatusFilter) {
-    this.statusFilter.set(this.statusFilter() === status ? 'all' : status);
+  setEvolutionPeriod(period: EvolutionPeriod) {
+    if (this.evolutionPeriod() === period) return;
+    this.triggerPeriodSkeleton(() => this.evolutionPeriod.set(period));
   }
 
-  toggleGenderFilter(gender: 'femenino' | 'masculino' | 'otro') {
-    this.genderFilter.set(this.genderFilter() === gender ? 'all' : gender);
+  setResultsPeriodMode(mode: ResultsPeriodMode) {
+    if (this.resultsPeriodMode() === mode) return;
+    this.triggerPeriodSkeleton(() => this.resultsPeriodMode.set(mode));
   }
 
-  toggleAgeGroupFilter(ageGroup: string) {
-    this.ageGroupFilter.set(this.ageGroupFilter() === ageGroup ? 'all' : ageGroup);
+  selectResultsMonth(key: string) {
+    this.triggerPeriodSkeleton(() => this.selectedMonthKey.set(key));
   }
 
-  clearAllFilters() {
-    this.statusFilter.set('all');
-    this.goalTypeFilter.set('all');
-    this.genderFilter.set('all');
-    this.ageGroupFilter.set('all');
-    this.searchTerm.set('');
+  private triggerPeriodSkeleton(fn: () => void) {
+    this.periodSwitching.set(true);
+    fn();
+    setTimeout(() => this.periodSwitching.set(false), 180);
   }
 
-  selectMonth(monthKey: string) {
-    this.selectedMonthKey.set(monthKey);
+  applyActionFilter(filter: PatientTableFilter) {
+    this.tableFilter.set(this.tableFilter() === filter ? 'all' : filter);
+    const tableEl = document.getElementById('patients-table-section');
+    tableEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  stepMonth(delta: -1 | 1) {
-    const list = this.monthlyBreakdown();
-    const idx = this.selectedMonthIndex();
-    if (idx < 0) return;
-    const nextIdx = idx + delta;
-    if (nextIdx >= 0 && nextIdx < list.length) {
-      this.selectedMonthKey.set(list[nextIdx].monthKey);
+  async openPatientDetail(row: any) {
+    try {
+      const all = await this.patientService.getPatients();
+      const found = all.find(
+        (p) =>
+          (row.id && p.id === row.id) ||
+          (row.email && p.email?.toLowerCase() === row.email.toLowerCase()),
+      );
+      if (found) {
+        this.selectedPatient.set(found);
+        this.displayDetail.set(true);
+      } else {
+        this.toastService.show('No se encontró el expediente del paciente', 'error');
+      }
+    } catch {
+      this.toastService.show('No se pudo abrir el expediente del paciente', 'error');
     }
   }
 
-  formatDelta(curr: number, prev: number | null | undefined, unit = ''): string | null {
-    if (prev === null || prev === undefined) return null;
-    const diff = Number((curr - prev).toFixed(1));
-    if (diff === 0) return `0${unit} vs mes ant.`;
-    return `${diff > 0 ? '+' : ''}${diff}${unit} vs mes ant.`;
+  closeDetail() {
+    this.displayDetail.set(false);
+    this.selectedPatient.set(null);
+  }
+
+  onPatientSaved() {
+    void this.loadOverview();
+  }
+
+  goBack() {
+    this.router.navigate(['/patients']);
+  }
+
+  // Share modal launchers
+  openShareSummary() {
+    const scope = this.activeResultsScope();
+    this.shareModalData.set({
+      template: 'summary',
+      periodLabel: scope.periodLabel,
+      periodPreposition: scope.periodPreposition,
+      isHistorical: scope.isHistorical,
+      summary: {
+        fatLostKg: scope.fatLostKg,
+        muscleGainedKg: scope.muscleGainedKg,
+        weightLostKg: scope.weightLostKg,
+      },
+    });
+    this.shareModalOpen.set(true);
+  }
+
+  openSharePodium() {
+    const scope = this.activeResultsScope();
+    const payload = this.activePodiumPayload();
+    this.shareModalData.set({
+      template: 'podium',
+      periodLabel: scope.periodLabel,
+      periodPreposition: scope.periodPreposition,
+      isHistorical: scope.isHistorical,
+      metric: this.podiumMetric(),
+      podiumEntries: payload.entries || [],
+      omittedNoConsentCount: payload.omittedNoConsentCount || 0,
+    });
+    this.shareModalOpen.set(true);
+  }
+
+  openShareTransformation() {
+    const scope = this.activeResultsScope();
+    this.shareModalData.set({
+      template: 'transformation',
+      periodLabel: scope.periodLabel,
+      periodPreposition: scope.periodPreposition,
+      isHistorical: scope.isHistorical,
+      transformation: scope.featuredTransformation,
+    });
+    this.shareModalOpen.set(true);
+  }
+
+  openShareMilestone() {
+    const scope = this.activeResultsScope();
+    const ms = scope.milestones;
+    const headline = ms.withGoalsCount > 0
+      ? `${ms.achievedCount} de ${ms.withGoalsCount} metas alcanzadas`
+      : 'Constancia clínica en progreso';
+    const subtext = ms.bestMeasurementStreak
+      ? `Mejor racha de seguimiento: ${ms.bestMeasurementStreak.count} mediciones continuas.`
+      : 'Cada medición refleja el compromiso con tu salud.';
+
+    this.shareModalData.set({
+      template: 'milestone',
+      periodLabel: scope.periodLabel,
+      periodPreposition: scope.periodPreposition,
+      isHistorical: scope.isHistorical,
+      milestone: { headline, subtext },
+    });
+    this.shareModalOpen.set(true);
+  }
+
+  // Formatting & Data Quality helpers (Parte D)
+  cleanZero(val: number | null | undefined): number {
+    if (val === null || val === undefined || !Number.isFinite(val)) return 0;
+    return Object.is(val, -0) || Math.abs(val) < 1e-9 ? 0 : val;
+  }
+
+  formatVal(val: number | null | undefined, unit = ''): string {
+    if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+    const clean = this.cleanZero(val);
+    return unit ? `${clean} ${unit}` : `${clean}`;
+  }
+
+  formatComparison(curr: number, prev: number | null | undefined): string | null {
+    if (prev === null || prev === undefined || prev === 0) return null;
+    const diff = this.cleanZero(curr - prev);
+    if (diff === 0) return 'Igual que el mes anterior';
+    return `${diff > 0 ? '+' : ''}${diff} vs. mes anterior`;
+  }
+
+  getGoalLabel(goalType: string | null): string {
+    if (goalType === 'bajar_peso') return 'Bajar peso';
+    if (goalType === 'bajar_grasa') return 'Bajar % grasa';
+    if (goalType === 'subir_musculo') return 'Ganar músculo';
+    return 'Sin meta';
+  }
+
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'achieved': return 'Meta lograda';
+      case 'almost': return 'Por lograrla';
+      case 'in_progress': return 'En progreso';
+      case 'stalled': return 'Requiere atención';
+      default: return 'Sin meta';
+    }
+  }
+
+  getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'achieved': return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
+      case 'almost': return 'bg-amber-500/12 text-amber-700 dark:text-amber-300';
+      case 'stalled': return 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
+      case 'in_progress': return 'bg-slate-500/10 text-nutri-text';
+      default: return 'bg-slate-500/10 text-nutri-muted';
+    }
   }
 
   getSparklinePoints(values: number[]): string {
@@ -263,51 +523,20 @@ export class ClinicalAnalyticsPage implements OnInit {
     const min = Math.min(...values);
     const max = Math.max(...values);
     const range = max - min || 1;
-    const width = 76;
-    const height = 22;
+    const w = 68;
+    const h = 22;
     return values
-      .map((val, idx) => {
-        const x = (idx / (values.length - 1)) * width;
-        const y = height - ((val - min) / range) * (height - 4) - 2;
+      .map((v, i) => {
+        const x = (i / (values.length - 1)) * w;
+        const y = h - ((v - min) / range) * (h - 4) - 2;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
   }
 
-  getGoalLabel(goalType: string | null): string {
-    switch (goalType) {
-      case 'bajar_peso': return 'Bajar Peso';
-      case 'bajar_grasa': return 'Bajar Grasa';
-      case 'subir_musculo': return 'Subir Músculo';
-      default: return 'Sin definir';
-    }
-  }
-
-  getStatusBadge(status: string): { label: string; classes: string } {
-    switch (status) {
-      case 'achieved':
-        return { label: 'Lograda', classes: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' };
-      case 'almost':
-        return { label: 'Por Lograr', classes: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' };
-      case 'in_progress':
-        return { label: 'En Progreso', classes: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20' };
-      case 'stalled':
-        return { label: 'Alerta', classes: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20' };
-      default:
-        return { label: 'Sin Meta', classes: 'bg-slate-500/10 text-slate-500 dark:text-slate-400 border-slate-500/20' };
-    }
-  }
-
-  async openPatientDetail(row: any) {
-    try {
-      const fullPatient = await this.patientService.getPatientByEmail(row.email);
-      if (fullPatient) {
-        this.selectedPatient.set(fullPatient);
-        this.displayDetail.set(true);
-      }
-    } catch (err) {
-      console.error('Error opening patient detail:', err);
-      this.toastService.show('No se pudo abrir el expediente del paciente.', 'error');
-    }
+  getInitials(name: string): string {
+    const parts = (name || 'P').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0].toUpperCase()}.${parts[1][0].toUpperCase()}.`;
+    return `${parts[0][0].toUpperCase()}.`;
   }
 }

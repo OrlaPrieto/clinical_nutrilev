@@ -516,6 +516,17 @@ export class PatientService {
       return Number.isFinite(n) ? n : null;
     };
 
+    const cleanNum = (v: number, decimals = 1): number => {
+      const rounded = Number(v.toFixed(decimals));
+      return Object.is(rounded, -0) || Math.abs(rounded) < 1e-9 ? 0 : rounded;
+    };
+
+    const isValidBodyFatPct = (val: number | null, gender: 'femenino' | 'masculino' | 'otro'): boolean => {
+      if (val === null) return false;
+      const minPct = gender === 'masculino' ? 3 : gender === 'femenino' ? 10 : 5;
+      return val >= minPct && val <= 70;
+    };
+
     const dedupMap = new Map<string, any>();
     for (const curr of rawPatients || []) {
       const key = (curr.email || curr.nombre || curr.id).toLowerCase();
@@ -647,6 +658,15 @@ export class PatientService {
       newPatients: Array<{ id: string; nombre: string; email: string }>;
       dropouts: Array<{ id: string; nombre: string; email: string }>;
       patientWeightLossMap: Map<string, { id: string; nombre: string; email: string; weightLostKg: number }>;
+      patientFatLossMap: Map<string, { id: string; nombre: string; email: string; fatLostKg: number; fatLostPct: number }>;
+      patientMuscleGainMap: Map<string, { id: string; nombre: string; email: string; muscleGainedKg: number }>;
+      weightSamples: number[];
+      fatPctSamples: number[];
+      muscleSamples: number[];
+      waistSamples: number[];
+      fatRelMap: Map<string, { id: string; nombre: string; email: string; initialVal: number; latestVal: number; absDelta: number; relativePct: number; daysElapsed: number; consentShare: boolean; consentScope: string; consentDate: string | null }>;
+      weightRelMap: Map<string, { id: string; nombre: string; email: string; initialVal: number; latestVal: number; absDelta: number; relativePct: number; daysElapsed: number; consentShare: boolean; consentScope: string; consentDate: string | null }>;
+      muscleRelMap: Map<string, { id: string; nombre: string; email: string; initialVal: number; latestVal: number; absDelta: number; relativePct: number; daysElapsed: number; consentShare: boolean; consentScope: string; consentDate: string | null }>;
     }
 
     const monthlyMap = new Map<string, MonthlyBucket>();
@@ -655,7 +675,7 @@ export class PatientService {
     const toMonthKey = (dt: Date): string =>
       `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
 
-    for (let i = 11; i >= 0; i--) {
+    for (let i = 23; i >= 0; i--) {
       const d = new Date();
       d.setDate(1);
       d.setMonth(d.getMonth() - i);
@@ -677,6 +697,15 @@ export class PatientService {
         newPatients: [],
         dropouts: [],
         patientWeightLossMap: new Map(),
+        patientFatLossMap: new Map(),
+        patientMuscleGainMap: new Map(),
+        weightSamples: [],
+        fatPctSamples: [],
+        muscleSamples: [],
+        waistSamples: [],
+        fatRelMap: new Map(),
+        weightRelMap: new Map(),
+        muscleRelMap: new Map(),
       });
     }
 
@@ -706,6 +735,11 @@ export class PatientService {
         }
       }
 
+      const pGender = normalizeGender(p.genero);
+      const pConsentShare = Boolean(p.autoriza_compartir_resultados);
+      const pConsentScope = p.alcance_consentimiento_resultados || 'iniciales';
+      const pConsentDate = p.fecha_consentimiento_resultados || null;
+
       const pEntries = progressByPatient.get(p.id) || [];
       for (let idx = 0; idx < pEntries.length; idx++) {
         const e = pEntries[idx];
@@ -717,11 +751,23 @@ export class PatientService {
         bucket.checkinsCount++;
         bucket.patientIdsSeen.add(p.id);
 
+        const currWSample = parseNum(e.weight);
+        if (currWSample !== null && currWSample > 20 && currWSample < 300) bucket.weightSamples.push(currWSample);
+        const currFSample = parseNum(e.pgc ?? e.body_fat);
+        if (isValidBodyFatPct(currFSample, pGender)) bucket.fatPctSamples.push(currFSample!);
+        const currMSample = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
+        if (currMSample !== null && currMSample > 5 && currMSample < 120) bucket.muscleSamples.push(currMSample);
+        const currCSample = parseNum(e.cintura);
+        if (currCSample !== null && currCSample > 30 && currCSample < 220) bucket.waistSamples.push(currCSample);
+
         if (idx > 0) {
           const prevEntry = pEntries[idx - 1];
+          const prevDt = new Date(prevEntry.date || prevEntry.created_at);
+          const daysElapsed = !isNaN(prevDt.getTime()) ? Math.max(1, Math.round((dt.getTime() - prevDt.getTime()) / 86400000)) : 0;
+
           const prevW = parseNum(prevEntry.weight);
           const currW = parseNum(e.weight);
-          if (prevW !== null && currW !== null && prevW > currW) {
+          if (prevW !== null && currW !== null && prevW > currW && prevW > 0) {
             const lost = prevW - currW;
             bucket.weightLostKg += lost;
             const existingPerf = bucket.patientWeightLossMap.get(p.id);
@@ -735,20 +781,107 @@ export class PatientService {
                 weightLostKg: lost,
               });
             }
+            const relW = (lost / prevW) * 100;
+            const prevRelW = bucket.weightRelMap.get(p.id);
+            if (!prevRelW || relW > prevRelW.relativePct) {
+              bucket.weightRelMap.set(p.id, {
+                id: p.id,
+                nombre: p.nombre || 'Paciente',
+                email: p.email || '',
+                initialVal: cleanNum(prevW, 1),
+                latestVal: cleanNum(currW, 1),
+                absDelta: cleanNum(lost, 1),
+                relativePct: cleanNum(relW, 1),
+                daysElapsed,
+                consentShare: pConsentShare,
+                consentScope: pConsentScope,
+                consentDate: pConsentDate,
+              });
+            }
           }
 
           const prevF = parseNum(prevEntry.pgc ?? prevEntry.body_fat);
           const currF = parseNum(e.pgc ?? e.body_fat);
-          if (prevW !== null && currW !== null && prevF !== null && currF !== null) {
-            const fKg0 = prevW * (prevF / 100);
-            const fKg1 = currW * (currF / 100);
-            if (fKg0 > fKg1) bucket.fatLostKg += fKg0 - fKg1;
+          if (
+            prevW !== null &&
+            currW !== null &&
+            isValidBodyFatPct(prevF, pGender) &&
+            isValidBodyFatPct(currF, pGender)
+          ) {
+            const fKg0 = prevW * (prevF! / 100);
+            const fKg1 = currW * (currF! / 100);
+            if (fKg0 > fKg1) {
+              const fatLost = fKg0 - fKg1;
+              const fatPctLost = prevF! > currF! ? prevF! - currF! : 0;
+              bucket.fatLostKg += fatLost;
+              const existingFat = bucket.patientFatLossMap.get(p.id);
+              if (existingFat) {
+                existingFat.fatLostKg += fatLost;
+                existingFat.fatLostPct += fatPctLost;
+              } else {
+                bucket.patientFatLossMap.set(p.id, {
+                  id: p.id,
+                  nombre: p.nombre || 'Paciente',
+                  email: p.email || '',
+                  fatLostKg: fatLost,
+                  fatLostPct: fatPctLost,
+                });
+              }
+            }
+            if (prevF! > currF! && prevF! > 0) {
+              const relF = ((prevF! - currF!) / prevF!) * 100;
+              const prevRelF = bucket.fatRelMap.get(p.id);
+              if (!prevRelF || relF > prevRelF.relativePct) {
+                bucket.fatRelMap.set(p.id, {
+                  id: p.id,
+                  nombre: p.nombre || 'Paciente',
+                  email: p.email || '',
+                  initialVal: cleanNum(prevF!, 1),
+                  latestVal: cleanNum(currF!, 1),
+                  absDelta: cleanNum(prevF! - currF!, 1),
+                  relativePct: cleanNum(relF, 1),
+                  daysElapsed,
+                  consentShare: pConsentShare,
+                  consentScope: pConsentScope,
+                  consentDate: pConsentDate,
+                });
+              }
+            }
           }
 
           const prevM = parseNum(prevEntry.musculo_esqueletico ?? prevEntry.muscle_mass);
           const currM = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
-          if (prevM !== null && currM !== null && currM > prevM) {
-            bucket.muscleGainedKg += currM - prevM;
+          if (prevM !== null && currM !== null && currM > prevM && prevM > 0) {
+            const muscleGain = currM - prevM;
+            bucket.muscleGainedKg += muscleGain;
+            const existingMuscle = bucket.patientMuscleGainMap.get(p.id);
+            if (existingMuscle) {
+              existingMuscle.muscleGainedKg += muscleGain;
+            } else {
+              bucket.patientMuscleGainMap.set(p.id, {
+                id: p.id,
+                nombre: p.nombre || 'Paciente',
+                email: p.email || '',
+                muscleGainedKg: muscleGain,
+              });
+            }
+            const relM = (muscleGain / prevM) * 100;
+            const prevRelM = bucket.muscleRelMap.get(p.id);
+            if (!prevRelM || relM > prevRelM.relativePct) {
+              bucket.muscleRelMap.set(p.id, {
+                id: p.id,
+                nombre: p.nombre || 'Paciente',
+                email: p.email || '',
+                initialVal: cleanNum(prevM, 1),
+                latestVal: cleanNum(currM, 1),
+                absDelta: cleanNum(muscleGain, 1),
+                relativePct: cleanNum(relM, 1),
+                daysElapsed,
+                consentShare: pConsentShare,
+                consentScope: pConsentScope,
+                consentDate: pConsentDate,
+              });
+            }
           }
 
           const prevC = parseNum(prevEntry.cintura);
@@ -761,32 +894,164 @@ export class PatientService {
     }
 
     const patientRows: any[] = [];
+    const globalWeightLossList: Array<{ id: string; nombre: string; email: string; weightLostKg: number; initialKg: number; latestKg: number }> = [];
+    const globalFatLossList: Array<{ id: string; nombre: string; email: string; fatLostKg: number; fatLostPct: number; initialPct: number; latestPct: number }> = [];
+    const globalMuscleGainList: Array<{ id: string; nombre: string; email: string; muscleGainedKg: number; initialKg: number; latestKg: number }> = [];
+
+    interface RelPodiumEntry {
+      id: string;
+      nombre: string;
+      email: string;
+      initialVal: number;
+      latestVal: number;
+      absDelta: number;
+      relativePct: number;
+      daysElapsed: number;
+      consentShare: boolean;
+      consentScope: string;
+      consentDate: string | null;
+    }
+
+    const histFatRel: RelPodiumEntry[] = [];
+    const histWeightRel: RelPodiumEntry[] = [];
+    const histMuscleRel: RelPodiumEntry[] = [];
+    let bestStreakPatient: { id: string; nombre: string; count: number; consentShare: boolean; consentScope: string } | null = null;
+    let firstAchievedPatient: { id: string; nombre: string; goalLabel: string; consentShare: boolean; consentScope: string } | null = null;
 
     for (const p of activePatients) {
       const entries = progressByPatient.get(p.id) || [];
       const first = entries[0] || null;
       const latest = entries.length > 0 ? entries[entries.length - 1] : null;
       const prev = entries.length > 1 ? entries[entries.length - 2] : null;
+      const patientGender = normalizeGender(p.genero);
+      const consentShare = Boolean(p.autoriza_compartir_resultados);
+      const consentScope = p.alcance_consentimiento_resultados || 'iniciales';
+      const consentDate = p.fecha_consentimiento_resultados || null;
+
+      if (entries.length >= 2 && (!bestStreakPatient || entries.length > bestStreakPatient.count)) {
+        bestStreakPatient = {
+          id: p.id,
+          nombre: p.nombre || 'Paciente',
+          count: entries.length,
+          consentShare,
+          consentScope,
+        };
+      }
+
+      // Physiological validation for body fat % (measurements & goal)
+      let dataNeedsReview = false;
+      let dataReviewReason: string | null = null;
+      const minFatPct = patientGender === 'masculino' ? 3 : patientGender === 'femenino' ? 10 : 5;
+      const rawLatestFat = latest ? parseNum(latest.pgc ?? latest.body_fat) : null;
+      const rawFirstFat = first ? parseNum(first.pgc ?? first.body_fat) : null;
+      const rawFatGoal = parseNum(p.grasa_meta);
+
+      if (rawLatestFat !== null && !isValidBodyFatPct(rawLatestFat, patientGender)) {
+        dataNeedsReview = true;
+        dataReviewReason = `% grasa actual (${rawLatestFat}%) fuera de rango fisiológico (mín. ${minFatPct}%)`;
+      } else if (rawFirstFat !== null && !isValidBodyFatPct(rawFirstFat, patientGender)) {
+        dataNeedsReview = true;
+        dataReviewReason = `% grasa inicial (${rawFirstFat}%) fuera de rango fisiológico (mín. ${minFatPct}%)`;
+      } else if (rawFatGoal !== null && !isValidBodyFatPct(rawFatGoal, patientGender)) {
+        dataNeedsReview = true;
+        dataReviewReason = `Meta de grasa (${rawFatGoal}%) menor al mínimo fisiológico (${minFatPct}%)`;
+      }
 
       if (first && latest && entries.length >= 2) {
+        const dt0 = new Date(first.date || first.created_at);
+        const dt1 = new Date(latest.date || latest.created_at);
+        const daysElapsed = !isNaN(dt0.getTime()) && !isNaN(dt1.getTime())
+          ? Math.max(1, Math.round((dt1.getTime() - dt0.getTime()) / 86400000))
+          : 0;
+
         const w0 = parseNum(first.weight);
         const w1 = parseNum(latest.weight);
-        if (w0 !== null && w1 !== null && w0 > w1) {
-          totalWeightLostKg += (w0 - w1);
+        if (w0 !== null && w1 !== null && w0 > w1 && w0 > 0) {
+          const wLost = w0 - w1;
+          totalWeightLostKg += wLost;
+          globalWeightLossList.push({
+            id: p.id,
+            nombre: p.nombre || 'Paciente',
+            email: p.email || '',
+            weightLostKg: cleanNum(wLost, 1),
+            initialKg: cleanNum(w0, 1),
+            latestKg: cleanNum(w1, 1),
+          });
+          histWeightRel.push({
+            id: p.id,
+            nombre: p.nombre || 'Paciente',
+            email: p.email || '',
+            initialVal: cleanNum(w0, 1),
+            latestVal: cleanNum(w1, 1),
+            absDelta: cleanNum(wLost, 1),
+            relativePct: cleanNum((wLost / w0) * 100, 1),
+            daysElapsed,
+            consentShare,
+            consentScope,
+            consentDate,
+          });
         }
         const f0 = parseNum(first.pgc ?? first.body_fat);
         const f1 = parseNum(latest.pgc ?? latest.body_fat);
-        if (w0 !== null && w1 !== null && f0 !== null && f1 !== null) {
-          const fatKg0 = w0 * (f0 / 100);
-          const fatKg1 = w1 * (f1 / 100);
+        if (w0 !== null && w1 !== null && isValidBodyFatPct(f0, patientGender) && isValidBodyFatPct(f1, patientGender)) {
+          const fatKg0 = w0 * (f0! / 100);
+          const fatKg1 = w1 * (f1! / 100);
           if (fatKg0 > fatKg1) {
-            totalFatLostKg += (fatKg0 - fatKg1);
+            const fLostKg = fatKg0 - fatKg1;
+            const fLostPct = f0! > f1! ? f0! - f1! : 0;
+            totalFatLostKg += fLostKg;
+            globalFatLossList.push({
+              id: p.id,
+              nombre: p.nombre || 'Paciente',
+              email: p.email || '',
+              fatLostKg: cleanNum(fLostKg, 1),
+              fatLostPct: cleanNum(fLostPct, 1),
+              initialPct: cleanNum(f0!, 1),
+              latestPct: cleanNum(f1!, 1),
+            });
+          }
+          if (f0! > f1! && f0! > 0) {
+            histFatRel.push({
+              id: p.id,
+              nombre: p.nombre || 'Paciente',
+              email: p.email || '',
+              initialVal: cleanNum(f0!, 1),
+              latestVal: cleanNum(f1!, 1),
+              absDelta: cleanNum(f0! - f1!, 1),
+              relativePct: cleanNum(((f0! - f1!) / f0!) * 100, 1),
+              daysElapsed,
+              consentShare,
+              consentScope,
+              consentDate,
+            });
           }
         }
         const m0 = parseNum(first.musculo_esqueletico ?? first.muscle_mass);
         const m1 = parseNum(latest.musculo_esqueletico ?? latest.muscle_mass);
-        if (m0 !== null && m1 !== null && m1 > m0) {
-          totalMuscleGainedKg += (m1 - m0);
+        if (m0 !== null && m1 !== null && m1 > m0 && m0 > 0) {
+          const mGained = m1 - m0;
+          totalMuscleGainedKg += mGained;
+          globalMuscleGainList.push({
+            id: p.id,
+            nombre: p.nombre || 'Paciente',
+            email: p.email || '',
+            muscleGainedKg: cleanNum(mGained, 1),
+            initialKg: cleanNum(m0, 1),
+            latestKg: cleanNum(m1, 1),
+          });
+          histMuscleRel.push({
+            id: p.id,
+            nombre: p.nombre || 'Paciente',
+            email: p.email || '',
+            initialVal: cleanNum(m0, 1),
+            latestVal: cleanNum(m1, 1),
+            absDelta: cleanNum(mGained, 1),
+            relativePct: cleanNum((mGained / m0) * 100, 1),
+            daysElapsed,
+            consentShare,
+            consentScope,
+            consentDate,
+          });
         }
         const gv0 = parseNum(first.gv);
         const gv1 = parseNum(latest.gv);
@@ -847,8 +1112,8 @@ export class PatientService {
         sparkline = entries.slice(-6).map((e) => parseNum(e.weight)).filter((n): n is number => n !== null);
       }
 
-      const recentDelta = latestVal !== null && prevVal !== null ? Number((latestVal - prevVal).toFixed(2)) : null;
-      const totalDelta = latestVal !== null && initialVal !== null ? Number((latestVal - initialVal).toFixed(2)) : null;
+      const recentDelta = latestVal !== null && prevVal !== null ? cleanNum(latestVal - prevVal, 2) : null;
+      const totalDelta = latestVal !== null && initialVal !== null ? cleanNum(latestVal - initialVal, 2) : null;
 
       let progressPct = 0;
       let status: 'achieved' | 'almost' | 'in_progress' | 'stalled' | 'no_goal' = 'no_goal';
@@ -876,9 +1141,18 @@ export class PatientService {
           (goalType === 'subir_musculo' && recentDelta !== null && recentDelta < -0.3) ||
           (goalType !== 'subir_musculo' && recentDelta !== null && recentDelta > 0.3);
 
-        if (progressPct >= 100) {
+        if (progressPct >= 100 && !dataNeedsReview) {
           status = 'achieved';
           achievedCount++;
+          if (!firstAchievedPatient) {
+            firstAchievedPatient = {
+              id: p.id,
+              nombre: p.nombre || 'Paciente',
+              goalLabel: goalType === 'bajar_grasa' ? 'Meta de grasa' : goalType === 'subir_musculo' ? 'Meta de músculo' : 'Meta de peso',
+              consentShare,
+              consentScope,
+            };
+          }
         } else if (progressPct >= 75 || remainingAbs <= 1.5) {
           status = 'almost';
           almostCount++;
@@ -898,7 +1172,6 @@ export class PatientService {
         }
       }
 
-      const patientGender = normalizeGender(p.genero);
       const patientAge = resolveAge(p);
       const patientAgeGroup = getAgeGroup(patientAge);
 
@@ -911,9 +1184,9 @@ export class PatientService {
         ageGroup: patientAgeGroup,
         goalType,
         unit,
-        initialVal,
-        latestVal,
-        targetVal,
+        initialVal: initialVal !== null ? cleanNum(initialVal, 1) : null,
+        latestVal: latestVal !== null ? cleanNum(latestVal, 1) : null,
+        targetVal: targetVal !== null ? cleanNum(targetVal, 1) : null,
         progressPct,
         recentDelta,
         totalDelta,
@@ -925,16 +1198,21 @@ export class PatientService {
         packageEndingSoon,
         menuExpired,
         sparkline,
+        dataNeedsReview,
+        dataReviewReason,
+        consentShare,
+        consentDate,
+        consentScope,
       });
     }
 
     const withGoalsCount = achievedCount + almostCount + inProgressCount + stalledCount;
     const successRatePct = withGoalsCount > 0 ? Math.round((achievedCount / withGoalsCount) * 100) : 0;
     const avgVisceralFatDelta = visceralDeltas.length > 0
-      ? Number((visceralDeltas.reduce((a, b) => a + b, 0) / visceralDeltas.length).toFixed(2))
+      ? cleanNum(visceralDeltas.reduce((a, b) => a + b, 0) / visceralDeltas.length, 2)
       : 0;
     const avgWaistDeltaCm = waistDeltas.length > 0
-      ? Number((waistDeltas.reduce((a, b) => a + b, 0) / waistDeltas.length).toFixed(1))
+      ? cleanNum(waistDeltas.reduce((a, b) => a + b, 0) / waistDeltas.length, 1)
       : 0;
 
     const totalAllPatients = allUniquePatients.length;
@@ -952,10 +1230,52 @@ export class PatientService {
       sin_registro: 'Sin edad',
     };
 
+    const buildPodiumPayload = (list: RelPodiumEntry[]) => {
+      const sorted = [...list].sort((a, b) => b.relativePct - a.relativePct);
+      const consented = sorted.filter((x) => x.consentShare);
+      return {
+        allEligibleCount: sorted.length,
+        consentedCount: consented.length,
+        omittedNoConsentCount: sorted.length - consented.length,
+        entries: sorted.slice(0, 10),
+      };
+    };
+
+    const pickFeaturedTransformation = (
+      fatList: RelPodiumEntry[],
+      weightList: RelPodiumEntry[],
+      muscleList: RelPodiumEntry[],
+    ) => {
+      const candidates = [
+        ...fatList.map((x) => ({ ...x, metric: 'fat' as const, metricLabel: 'de grasa corporal', sign: '−', unit: '%' })),
+        ...weightList.map((x) => ({ ...x, metric: 'weight' as const, metricLabel: 'de peso corporal', sign: '−', unit: 'kg' })),
+        ...muscleList.map((x) => ({ ...x, metric: 'muscle' as const, metricLabel: 'de masa muscular', sign: '+', unit: 'kg' })),
+      ].sort((a, b) => b.relativePct - a.relativePct);
+      return candidates[0] || null;
+    };
+
+    const avgOf = (arr: number[]): number | null =>
+      arr.length > 0 ? cleanNum(arr.reduce((a, b) => a + b, 0) / arr.length, 1) : null;
+
+    const allMonthlyBuckets = Array.from(monthlyMap.values());
+    const last12Buckets = allMonthlyBuckets.slice(-12);
+
+    const evolutionSeries = allMonthlyBuckets.map((m) => ({
+      monthKey: m.monthKey,
+      label: m.label,
+      fullLabel: m.fullLabel,
+      avgWeightKg: avgOf(m.weightSamples),
+      avgFatPct: avgOf(m.fatPctSamples),
+      avgMuscleKg: avgOf(m.muscleSamples),
+      avgWaistCm: avgOf(m.waistSamples),
+      measurementsCount: m.checkinsCount,
+    }));
+
     return {
       summary: {
         totalPatients: totalAllPatients,
         totalActive: activePatients.length,
+        withPackageCount: packagePatientsCount,
         withGoalsCount,
         achievedCount,
         almostCount,
@@ -963,14 +1283,15 @@ export class PatientService {
         stalledCount,
         noGoalCount,
         successRatePct,
-        totalWeightLostKg: Number(totalWeightLostKg.toFixed(1)),
-        totalFatLostKg: Number(totalFatLostKg.toFixed(1)),
-        totalMuscleGainedKg: Number(totalMuscleGainedKg.toFixed(1)),
+        totalWeightLostKg: cleanNum(totalWeightLostKg, 1),
+        totalFatLostKg: cleanNum(totalFatLostKg, 1),
+        totalMuscleGainedKg: cleanNum(totalMuscleGainedKg, 1),
         avgVisceralFatDelta,
         avgWaistDeltaCm,
         packagesEndingSoonCount,
         staleFollowupCount,
         expiredMenusCount,
+        appointmentsThisWeekCount: 0,
       },
       demographics: {
         totalPatients: totalAllPatients,
@@ -987,10 +1308,10 @@ export class PatientService {
           singleVisit: singleVisitPatientsCount,
         },
         genders: [
-          { key: 'femenino', label: 'Femenino', count: genderCounts['femenino'], pct: totalAllPatients ? Math.round((genderCounts['femenino'] / totalAllPatients) * 100) : 0, color: '#e11d48' },
+          { key: 'femenino', label: 'Femenino', count: genderCounts['femenino'], pct: totalAllPatients ? Math.round((genderCounts['femenino'] / totalAllPatients) * 100) : 0, color: '#C81E57' },
           { key: 'masculino', label: 'Masculino', count: genderCounts['masculino'], pct: totalAllPatients ? Math.round((genderCounts['masculino'] / totalAllPatients) * 100) : 0, color: '#0284c7' },
           { key: 'otro', label: 'No especificado', count: genderCounts['otro'], pct: totalAllPatients ? Math.round((genderCounts['otro'] / totalAllPatients) * 100) : 0, color: '#94a3b8' },
-        ],
+        ].filter((g) => g.count > 0),
         ageRanges: ageRangeOrder
           .map((key) => ({
             key,
@@ -998,7 +1319,7 @@ export class PatientService {
             count: ageCounts[key],
             pct: totalAllPatients ? Math.round((ageCounts[key] / totalAllPatients) * 100) : 0,
           }))
-          .filter((r) => r.key !== 'sin_registro' || r.count > 0),
+          .filter((r) => r.count > 0),
       },
       byGoal: Object.entries(byGoalStats).map(([key, val]) => ({
         goalType: key,
@@ -1008,19 +1329,20 @@ export class PatientService {
         almost: val.almost,
         avgProgressPct: val.total > 0 ? Math.round(val.progressSum / val.total) : 0,
       })),
-      monthlyTrend: Array.from(monthlyMap.values())
+      evolutionSeries,
+      monthlyTrend: last12Buckets
         .slice(-6)
         .map((m) => ({
           monthKey: m.monthKey,
           label: m.label,
           fullLabel: m.fullLabel,
-          weightLostKg: Number(m.weightLostKg.toFixed(1)),
-          muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
+          weightLostKg: cleanNum(m.weightLostKg, 1),
+          muscleGainedKg: cleanNum(m.muscleGainedKg, 1),
           checkinsCount: m.checkinsCount,
           newPatientsCount: m.newPatients.length,
           dropoutsCount: m.dropouts.length,
         })),
-      monthlyBreakdown: Array.from(monthlyMap.values()).map((m) => {
+      monthlyBreakdown: last12Buckets.map((m) => {
         const uniquePatientsSeen = m.patientIdsSeen.size;
         const patientsWhoLost = m.patientWeightLossMap.size;
         const topPerformers = Array.from(m.patientWeightLossMap.values())
@@ -1028,8 +1350,29 @@ export class PatientService {
           .slice(0, 5)
           .map((x) => ({
             ...x,
-            weightLostKg: Number(x.weightLostKg.toFixed(1)),
+            weightLostKg: cleanNum(x.weightLostKg, 1),
           }));
+
+        const topFatLoss = Array.from(m.patientFatLossMap.values())
+          .sort((a, b) => b.fatLostKg - a.fatLostKg)
+          .slice(0, 5)
+          .map((x) => ({
+            ...x,
+            fatLostKg: cleanNum(x.fatLostKg, 1),
+            fatLostPct: cleanNum(x.fatLostPct, 1),
+          }));
+
+        const topMuscleGain = Array.from(m.patientMuscleGainMap.values())
+          .sort((a, b) => b.muscleGainedKg - a.muscleGainedKg)
+          .slice(0, 5)
+          .map((x) => ({
+            ...x,
+            muscleGainedKg: cleanNum(x.muscleGainedKg, 1),
+          }));
+
+        const mFatRel = Array.from(m.fatRelMap.values());
+        const mWeightRel = Array.from(m.weightRelMap.values());
+        const mMuscleRel = Array.from(m.muscleRelMap.values());
 
         return {
           monthKey: m.monthKey,
@@ -1040,17 +1383,47 @@ export class PatientService {
           dropoutsCount: m.dropouts.length,
           dropouts: m.dropouts,
           netGrowth: m.newPatients.length - m.dropouts.length,
-          weightLostKg: Number(m.weightLostKg.toFixed(1)),
-          fatLostKg: Number(m.fatLostKg.toFixed(1)),
-          muscleGainedKg: Number(m.muscleGainedKg.toFixed(1)),
-          waistLostCm: Number(m.waistLostCm.toFixed(1)),
+          weightLostKg: cleanNum(m.weightLostKg, 1),
+          fatLostKg: cleanNum(m.fatLostKg, 1),
+          muscleGainedKg: cleanNum(m.muscleGainedKg, 1),
+          waistLostCm: cleanNum(m.waistLostCm, 1),
           checkinsCount: m.checkinsCount,
           uniquePatientsSeen,
           avgWeightLostPerPatientKg:
-            patientsWhoLost > 0 ? Number((m.weightLostKg / patientsWhoLost).toFixed(2)) : 0,
+            patientsWhoLost > 0 ? cleanNum(m.weightLostKg / patientsWhoLost, 2) : 0,
           topPerformers,
+          topFatLoss,
+          topMuscleGain,
+          podiums: {
+            fat: buildPodiumPayload(mFatRel),
+            weight: buildPodiumPayload(mWeightRel),
+            muscle: buildPodiumPayload(mMuscleRel),
+          },
+          featuredTransformation: pickFeaturedTransformation(mFatRel, mWeightRel, mMuscleRel),
         };
       }),
+      historicalResults: {
+        weightLostKg: cleanNum(totalWeightLostKg, 1),
+        fatLostKg: cleanNum(totalFatLostKg, 1),
+        muscleGainedKg: cleanNum(totalMuscleGainedKg, 1),
+        podiums: {
+          fat: buildPodiumPayload(histFatRel),
+          weight: buildPodiumPayload(histWeightRel),
+          muscle: buildPodiumPayload(histMuscleRel),
+        },
+        featuredTransformation: pickFeaturedTransformation(histFatRel, histWeightRel, histMuscleRel),
+        milestones: {
+          achievedCount,
+          withGoalsCount,
+          bestMeasurementStreak: bestStreakPatient,
+          firstWin: firstAchievedPatient,
+        },
+      },
+      globalRecords: {
+        topWeightLoss: globalWeightLossList.sort((a, b) => b.weightLostKg - a.weightLostKg).slice(0, 3),
+        topFatLoss: globalFatLossList.sort((a, b) => b.fatLostKg - a.fatLostKg).slice(0, 3),
+        topMuscleGain: globalMuscleGainList.sort((a, b) => b.muscleGainedKg - a.muscleGainedKg).slice(0, 3),
+      },
       patients: patientRows.sort((a, b) => b.progressPct - a.progressPct),
     };
   }

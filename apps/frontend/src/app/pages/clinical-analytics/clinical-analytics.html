@@ -1,689 +1,830 @@
-<div class="min-h-[100dvh] bg-nutri-bg dark:bg-[#080808] text-nutri-text dark:text-slate-200 transition-colors duration-500 pb-16">
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-40 bg-white/80 dark:bg-[#0c0c0c]/85 backdrop-blur-md border-b border-nutri-rose/10 dark:border-white/5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 h-16 md:h-20 flex items-center justify-between gap-4">
+<div class="min-h-[100dvh] bg-nutri-bg text-nutri-text transition-colors duration-300 pb-16">
+  <!-- Editorial Top Bar with Gestión | Resultados Switch -->
+  <header class="sticky top-0 z-40 bg-nutri-bg/90 backdrop-blur-xl border-b border-nutri-border/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Back + Title + Unified Universe Count -->
       <div class="flex items-center gap-3 min-w-0">
-        <button (click)="goBack()"
-                class="w-10 h-10 rounded-xl bg-nutri-rose/10 dark:bg-white/5 text-nutri-rose flex items-center justify-center hover:bg-nutri-rose hover:text-white transition-all active:scale-95 cursor-pointer shrink-0">
-          <app-a-icon name="arrow_back" size="20px"></app-a-icon>
+        <button type="button"
+                (click)="goBack()"
+                aria-label="Volver a pacientes"
+                class="w-9 h-9 rounded-xl bg-nutri-surface border border-nutri-border/[0.1] text-nutri-muted hover:text-nutri-text flex items-center justify-center transition-colors cursor-pointer shrink-0">
+          <app-a-icon name="arrow_back" size="18px"></app-a-icon>
         </button>
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-2xl font-bold serif text-nutri-text dark:text-white truncate leading-none">Progreso Global Clínico</h1>
-          <p class="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] text-nutri-rose/70 mt-1">Panel de Resultados · Nutrilev</p>
+          <h1 class="text-lg sm:text-xl font-bold font-editorial text-nutri-text truncate leading-tight">
+            Progreso Global Clínico
+          </h1>
+          @if (!loading()) {
+            <p class="text-xs text-nutri-muted truncate">
+              {{ summary().totalPatients }} expedientes · {{ summary().totalActive }} activos · {{ summary().withPackageCount }} con paquete
+            </p>
+          }
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button (click)="themeService.toggleDarkMode()"
-                aria-label="Cambiar modo oscuro"
-                class="w-10 h-10 rounded-xl bg-nutri-bg dark:bg-white/5 border border-nutri-rose/10 dark:border-white/10 flex items-center justify-center text-nutri-rose cursor-pointer transition-all hover:scale-105">
-          <app-a-icon [name]="themeService.isDarkMode() ? 'light_mode' : 'dark_mode'" size="18px"></app-a-icon>
+      <!-- Center: Gestión | Resultados Segmented Switch -->
+      <div class="hidden md:flex items-center p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]" role="tablist" aria-label="Vista clínica">
+        <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeView() === 'gestion'"
+                (click)="setView('gestion')"
+                class="px-4 h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                [ngClass]="activeView() === 'gestion' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+          Gestión
         </button>
-        <button (click)="loadOverview()"
+        <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeView() === 'resultados'"
+                (click)="setView('resultados')"
+                class="px-4 h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                [ngClass]="activeView() === 'resultados' ? 'bg-[#C81E57] text-white shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+          Resultados
+        </button>
+      </div>
+
+      <!-- Right: Dark Mode & Refresh -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button"
+                (click)="themeService.toggleDarkMode()"
+                aria-label="Cambiar modo oscuro"
+                class="w-9 h-9 rounded-xl bg-nutri-surface border border-nutri-border/[0.1] text-nutri-muted hover:text-nutri-text flex items-center justify-center transition-colors cursor-pointer">
+          <app-a-icon [name]="themeService.isDarkMode() ? 'light_mode' : 'dark_mode'" size="17px"></app-a-icon>
+        </button>
+        <button type="button"
+                (click)="loadOverview()"
                 [disabled]="loading()"
-                class="h-10 px-3.5 rounded-xl bg-nutri-rose/10 dark:bg-white/5 text-nutri-rose text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 hover:bg-nutri-rose hover:text-white transition-all cursor-pointer disabled:opacity-50">
-          <app-a-icon name="sync" size="16px" [customClass]="loading() ? 'animate-spin' : ''"></app-a-icon>
+                aria-label="Actualizar datos"
+                class="h-9 px-3 rounded-xl bg-nutri-surface border border-nutri-border/[0.1] text-xs font-semibold text-nutri-text hover:border-[#C81E57]/40 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
+          <app-a-icon name="sync" size="15px" [customClass]="loading() ? 'animate-spin' : ''"></app-a-icon>
           <span class="hidden sm:inline">Actualizar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Switch Row -->
+    <div class="md:hidden px-4 pb-2.5">
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]" role="tablist">
+        <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeView() === 'gestion'"
+                (click)="setView('gestion')"
+                class="h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                [ngClass]="activeView() === 'gestion' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+          Gestión
+        </button>
+        <button type="button"
+                role="tab"
+                [attr.aria-selected]="activeView() === 'resultados'"
+                (click)="setView('resultados')"
+                class="h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                [ngClass]="activeView() === 'resultados' ? 'bg-[#C81E57] text-white shadow-sm' : 'text-nutri-muted'">
+          Resultados
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 space-y-6">
     @if (loading()) {
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-        @for (s of [1,2,3,4]; track s) {
-          <div class="h-28 rounded-3xl bg-white dark:bg-[#111111] border border-nutri-rose/10 dark:border-white/5"></div>
-        }
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-pulse">
-        <div class="h-72 rounded-3xl bg-white dark:bg-[#111111]"></div>
-        <div class="lg:col-span-2 h-72 rounded-3xl bg-white dark:bg-[#111111]"></div>
+      <!-- Editorial Skeleton Loader -->
+      <div class="space-y-5 animate-pulse">
+        <div class="h-11 rounded-2xl bg-nutri-surface-elevated"></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          @for (s of [1,2,3,4]; track s) {
+            <div class="h-24 rounded-2xl bg-nutri-surface"></div>
+          }
+        </div>
+        <div class="h-80 rounded-3xl bg-nutri-surface"></div>
       </div>
     } @else {
-      <!-- 0. Monthly Granular Selector & Executive Spotlight -->
-      @if (monthlyBreakdown().length > 0) {
-        <section class="bg-white dark:bg-[#111111] rounded-3xl p-4 sm:p-6 border border-nutri-rose/15 dark:border-white/10 shadow-sm space-y-5 animate-fade-up">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
-                <app-a-icon name="calendar_month" size="20px"></app-a-icon>
-              </div>
-              <div>
-                <h2 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white leading-tight">
-                  Desglose Mensual Clínico
-                </h2>
-                <p class="text-[10px] text-slate-400">
-                  Explora altas, deserciones, peso perdido y actividad de cualquier mes
-                </p>
+
+      <!-- =================================================================
+           PARTE A. VISTA "GESTIÓN" (USO INTERNO EDITORIAL)
+           ================================================================= -->
+      @if (activeView() === 'gestion') {
+
+        <!-- 1. Action Strip (Single Row — Who needs attention today) -->
+        <section class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-nutri-surface border border-nutri-border/[0.08] text-xs">
+          @if (hasAnyActionItems()) {
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-nutri-muted">
+              <button type="button"
+                      (click)="applyActionFilter('ending_package')"
+                      class="font-semibold hover:underline cursor-pointer transition-colors"
+                      [ngClass]="summary().packagesEndingSoonCount > 0 ? 'text-[#C81E57] dark:text-rose-300' : 'text-nutri-muted'">
+                {{ summary().packagesEndingSoonCount }} {{ summary().packagesEndingSoonCount === 1 ? 'paquete por renovar' : 'paquetes por renovar' }}
+              </button>
+              <span aria-hidden="true">·</span>
+              <button type="button"
+                      (click)="applyActionFilter('stale_followup')"
+                      class="font-semibold hover:underline cursor-pointer transition-colors"
+                      [ngClass]="summary().staleFollowupCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-nutri-muted'">
+                {{ summary().staleFollowupCount }} sin medir en 30 días
+              </button>
+              <span aria-hidden="true">·</span>
+              <span class="font-medium text-nutri-muted">
+                {{ summary().appointmentsThisWeekCount }} {{ summary().appointmentsThisWeekCount === 1 ? 'cita esta semana' : 'citas esta semana' }}
+              </span>
+            </div>
+            @if (tableFilter() !== 'all') {
+              <button type="button"
+                      (click)="tableFilter.set('all')"
+                      class="text-xs font-semibold text-[#C81E57] dark:text-rose-300 hover:underline cursor-pointer">
+                Limpiar filtro
+              </button>
+            }
+          } @else {
+            <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Todo al día · Sin paquetes por vencer ni seguimientos pendientes</span>
+            </div>
+          }
+        </section>
+
+        <!-- 2. Single Row of 4 Clean Editorial KPIs (No decorative icons, serif numbers) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 px-1">
+          <div class="space-y-0.5">
+            <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none">
+              {{ summary().totalActive }}
+            </p>
+            <p class="text-xs text-nutri-muted">pacientes activos</p>
+          </div>
+
+          <div class="space-y-0.5">
+            <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none">
+              {{ currentMonthStats()?.newPatientsCount ?? 0 }}
+            </p>
+            <p class="text-xs text-nutri-muted">nuevos este mes</p>
+            @if (formatComparison(currentMonthStats()?.newPatientsCount ?? 0, previousMonthStats()?.newPatientsCount); as cmpNew) {
+              <p class="text-[11px] text-nutri-muted/80">{{ cmpNew }}</p>
+            }
+          </div>
+
+          <div class="space-y-0.5">
+            <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none">
+              {{ currentMonthStats()?.dropoutsCount ?? 0 }}
+            </p>
+            <p class="text-xs text-nutri-muted">bajas</p>
+            @if (formatComparison(currentMonthStats()?.dropoutsCount ?? 0, previousMonthStats()?.dropoutsCount); as cmpDrop) {
+              <p class="text-[11px] text-nutri-muted/80">{{ cmpDrop }}</p>
+            }
+          </div>
+
+          <div class="space-y-0.5">
+            <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none"
+               [class.text-[#C81E57]]="summary().packagesEndingSoonCount > 0">
+              {{ summary().packagesEndingSoonCount }}
+            </p>
+            <p class="text-xs text-nutri-muted">renovaciones próximas</p>
+          </div>
+        </section>
+
+        <!-- 3. Protagonist Section: Pacientes Table (Visible above the fold at 1440x900) -->
+        <section id="patients-table-section" class="bg-nutri-surface rounded-3xl border border-nutri-border/[0.08] overflow-hidden">
+          <!-- Table Toolbar -->
+          <div class="p-4 sm:px-6 border-b border-nutri-border/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-base font-bold font-editorial text-nutri-text">Pacientes</h2>
+              <!-- Segmented Quick Filters -->
+              <div class="inline-flex flex-wrap items-center p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06] gap-0.5">
+                <button type="button" (click)="tableFilter.set('all')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="tableFilter() === 'all' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+                  Todos
+                </button>
+                <button type="button" (click)="tableFilter.set('attention')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="tableFilter() === 'attention' ? 'bg-nutri-surface text-[#C81E57] dark:text-rose-300 shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+                  Requieren atención
+                </button>
+                <button type="button" (click)="tableFilter.set('achieved')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="tableFilter() === 'achieved' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+                  Meta lograda
+                </button>
+                <button type="button" (click)="tableFilter.set('no_goal')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="tableFilter() === 'no_goal' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted hover:text-nutri-text'">
+                  Sin meta
+                </button>
               </div>
             </div>
 
-            <!-- Month Controls -->
-            <div class="flex flex-wrap items-center gap-2">
-              @if (effectiveMonthKey() !== 'all') {
-                <div class="inline-flex items-center gap-1 bg-nutri-bg dark:bg-white/5 p-1 rounded-xl border border-nutri-rose/10 dark:border-white/10">
-                  <button type="button"
-                          (click)="stepMonth(-1)"
-                          [disabled]="!canGoPrevMonth()"
-                          aria-label="Mes anterior"
-                          class="w-7 h-7 rounded-lg flex items-center justify-center text-nutri-text/70 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10 hover:text-nutri-rose disabled:opacity-30 cursor-pointer transition-all">
-                    <app-a-icon name="chevron_left" size="18px"></app-a-icon>
-                  </button>
-
-                  <select [ngModel]="effectiveMonthKey()"
-                          (ngModelChange)="selectMonth($event)"
-                          class="bg-transparent text-xs font-bold text-nutri-text dark:text-white px-2 py-1 outline-none cursor-pointer">
-                    @for (m of monthOptions(); track m.monthKey) {
-                      <option [value]="m.monthKey" class="bg-white dark:bg-[#111111]">{{ m.fullLabel }}</option>
-                    }
-                  </select>
-
-                  <button type="button"
-                          (click)="stepMonth(1)"
-                          [disabled]="!canGoNextMonth()"
-                          aria-label="Mes siguiente"
-                          class="w-7 h-7 rounded-lg flex items-center justify-center text-nutri-text/70 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10 hover:text-nutri-rose disabled:opacity-30 cursor-pointer transition-all">
-                    <app-a-icon name="chevron_right" size="18px"></app-a-icon>
-                  </button>
-                </div>
-              }
-
-              <button type="button"
-                      (click)="selectMonth(effectiveMonthKey() === 'all' ? 'latest' : 'all')"
-                      class="h-9 px-3 rounded-xl text-[11px] font-bold border transition-all cursor-pointer"
-                      [ngClass]="effectiveMonthKey() === 'all'
-                        ? 'bg-nutri-rose text-white border-nutri-rose'
-                        : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-nutri-rose/40 hover:text-nutri-rose'">
-                {{ effectiveMonthKey() === 'all' ? 'Ver por mes' : 'Solo histórico global' }}
-              </button>
+            <!-- Integrated Search -->
+            <div class="relative w-full lg:w-64">
+              <app-a-icon name="search" size="16px" customClass="absolute left-3 top-1/2 -translate-y-1/2 text-nutri-muted pointer-events-none"></app-a-icon>
+              <input type="search"
+                     [ngModel]="searchTerm()"
+                     (ngModelChange)="searchTerm.set($event)"
+                     placeholder="Buscar paciente..."
+                     aria-label="Buscar paciente"
+                     class="w-full h-9 pl-9 pr-3 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.08] text-xs text-nutri-text placeholder:text-nutri-muted outline-none focus:border-[#C81E57]/50 transition-colors" />
             </div>
           </div>
 
-          @if (selectedMonthStats(); as mStats) {
-            <!-- 4 Monthly KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <!-- Nuevos Pacientes -->
-              <div class="p-4 rounded-2xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] border border-emerald-500/15">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Nuevos Registros</span>
-                  <app-a-icon name="person_add" size="16px" customClass="text-emerald-600 dark:text-emerald-400"></app-a-icon>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2">
-                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.newPatientsCount }}</span>
-                  <span class="text-[10px] font-bold"
-                        [ngClass]="mStats.netGrowth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'">
-                    {{ mStats.netGrowth >= 0 ? '+' : '' }}{{ mStats.netGrowth }} neto
-                  </span>
-                </div>
-                @if (formatDelta(mStats.newPatientsCount, previousMonthStats()?.newPatientsCount); as dNew) {
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{{ dNew }}</p>
-                }
-              </div>
-
-              <!-- Deserciones / Bajas -->
-              <div class="p-4 rounded-2xl bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border border-rose-500/15">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">Bajas / Desistieron</span>
-                  <app-a-icon name="person_off" size="16px" customClass="text-rose-600 dark:text-rose-400"></app-a-icon>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2">
-                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.dropoutsCount }}</span>
-                  <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">en {{ mStats.label }}</span>
-                </div>
-                @if (formatDelta(mStats.dropoutsCount, previousMonthStats()?.dropoutsCount); as dDrop) {
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{{ dDrop }}</p>
-                }
-              </div>
-
-              <!-- Peso Perdido en el Mes -->
-              <div class="p-4 rounded-2xl bg-nutri-rose/[0.06] dark:bg-nutri-rose/[0.09] border border-nutri-rose/15">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-black uppercase tracking-wider text-nutri-rose">Peso Perdido ({{ mStats.label }})</span>
-                  <app-a-icon name="monitor_weight" size="16px" customClass="text-nutri-rose"></app-a-icon>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
-                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">-{{ mStats.weightLostKg }} kg</span>
-                  @if (mStats.fatLostKg > 0) {
-                    <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">-{{ mStats.fatLostKg }} kg grasa</span>
+          @if (filteredPatients().length === 0) {
+            <div class="py-12 px-6 text-center space-y-2">
+              <p class="text-sm font-semibold text-nutri-text">Ningún paciente coincide con este filtro</p>
+              <p class="text-xs text-nutri-muted">Prueba limpiando la búsqueda o cambiando a la vista de todos los pacientes.</p>
+              <button type="button"
+                      (click)="tableFilter.set('all'); searchTerm.set('')"
+                      class="mt-2 px-4 h-9 rounded-xl bg-nutri-surface-elevated text-xs font-semibold text-nutri-text hover:text-[#C81E57] transition-colors cursor-pointer">
+                Ver todos los pacientes
+              </button>
+            </div>
+          } @else {
+            <!-- Desktop Table (Uppercase ONLY on table headers) -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-nutri-border/[0.08] text-[10px] font-bold uppercase tracking-wider text-nutri-muted">
+                    <th class="py-3 px-6">Paciente</th>
+                    <th class="py-3 px-4">Objetivo</th>
+                    <th class="py-3 px-4">Inicial → Actual / Meta</th>
+                    <th class="py-3 px-4">Tendencia</th>
+                    <th class="py-3 px-4">Avance</th>
+                    <th class="py-3 px-6 text-right">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-nutri-border/[0.06] text-xs">
+                  @for (row of filteredPatients(); track row.id) {
+                    <tr (click)="openPatientDetail(row)"
+                        class="hover:bg-nutri-surface-elevated/60 transition-colors cursor-pointer">
+                      <td class="py-3.5 px-6">
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold text-nutri-text">{{ row.nombre }}</span>
+                          @if (row.dataNeedsReview) {
+                            <span [title]="row.dataReviewReason || 'Dato fuera de rango fisiológico'"
+                                  class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">
+                              Dato por revisar
+                            </span>
+                          }
+                          @if (row.consentShare) {
+                            <span title="Autoriza compartir resultados"
+                                  class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                          }
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 text-nutri-muted">{{ getGoalLabel(row.goalType) }}</td>
+                      <td class="py-3.5 px-4 tabular-nums text-nutri-text">
+                        @if (row.initialVal !== null && row.latestVal !== null) {
+                          <span>{{ formatVal(row.initialVal) }} → <strong>{{ formatVal(row.latestVal, row.unit) }}</strong></span>
+                          @if (row.targetVal !== null) {
+                            <span class="text-nutri-muted"> / {{ formatVal(row.targetVal, row.unit) }}</span>
+                          }
+                        } @else {
+                          <span class="text-nutri-muted">—</span>
+                        }
+                      </td>
+                      <td class="py-3.5 px-4">
+                        @if (row.sparkline && row.sparkline.length >= 2) {
+                          <svg width="68" height="22" viewBox="0 0 68 22" class="overflow-visible">
+                            <polyline fill="none"
+                                      stroke="#C81E57"
+                                      stroke-width="1.75"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      [attr.points]="getSparklinePoints(row.sparkline)" />
+                          </svg>
+                        } @else {
+                          <span class="text-nutri-muted">—</span>
+                        }
+                      </td>
+                      <td class="py-3.5 px-4 tabular-nums font-semibold text-nutri-text">
+                        {{ row.status === 'no_goal' ? '—' : row.progressPct + '%' }}
+                      </td>
+                      <td class="py-3.5 px-6 text-right">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                              [ngClass]="getStatusBadgeClass(row.status)">
+                          {{ getStatusLabel(row.status) }}
+                        </span>
+                      </td>
+                    </tr>
                   }
-                </div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                  Prom: {{ mStats.avgWeightLostPerPatientKg }} kg/pac ·
-                  @if (formatDelta(mStats.weightLostKg, previousMonthStats()?.weightLostKg, ' kg'); as dW) {
-                    {{ dW }}
-                  }
-                </p>
-              </div>
-
-              <!-- Actividad y Composición -->
-              <div class="p-4 rounded-2xl bg-cyan-500/[0.06] dark:bg-cyan-500/[0.08] border border-cyan-500/15">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Actividad Clínica</span>
-                  <app-a-icon name="fact_check" size="16px" customClass="text-cyan-600 dark:text-cyan-400"></app-a-icon>
-                </div>
-                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
-                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.checkinsCount }}</span>
-                  <span class="text-[10px] font-bold text-cyan-600 dark:text-cyan-400">{{ mStats.uniquePatientsSeen }} pacientes</span>
-                </div>
-                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                  +{{ mStats.muscleGainedKg }} kg músc. · -{{ mStats.waistLostCm }} cm cintura
-                </p>
-              </div>
+                </tbody>
+              </table>
             </div>
 
-            <!-- Granular Lists for Selected Month (Top Performers, New Patients, Dropouts) -->
-            @if (mStats.topPerformers.length > 0 || mStats.newPatients.length > 0 || mStats.dropouts.length > 0) {
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                <!-- Top Performers -->
-                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                  <p class="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <app-a-icon name="workspace_premium" size="14px"></app-a-icon>
-                    <span>Mayor pérdida en {{ mStats.label }}</span>
-                  </p>
-                  @if (mStats.topPerformers.length === 0) {
-                    <p class="text-[11px] text-slate-400">Sin registros de pérdida este mes</p>
-                  } @else {
-                    <div class="space-y-1.5">
-                      @for (tp of mStats.topPerformers.slice(0, 3); track tp.id) {
-                        <button type="button"
-                                (click)="openPatientDetail(tp)"
-                                class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:border-emerald-500/40 border border-transparent text-left text-xs transition-all cursor-pointer">
-                          <span class="font-semibold text-nutri-text dark:text-slate-200 truncate">{{ tp.nombre }}</span>
-                          <span class="font-black text-emerald-600 dark:text-emerald-400 shrink-0">-{{ tp.weightLostKg }} kg</span>
-                        </button>
-                      }
+            <!-- Mobile Stacked Patient Cards -->
+            <div class="md:hidden divide-y divide-nutri-border/[0.08]">
+              @for (row of filteredPatients(); track row.id) {
+                <button type="button"
+                        (click)="openPatientDetail(row)"
+                        class="w-full p-4 text-left space-y-2 active:bg-nutri-surface-elevated transition-colors cursor-pointer">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-nutri-text truncate">{{ row.nombre }}</p>
+                      <p class="text-xs text-nutri-muted">{{ getGoalLabel(row.goalType) }}</p>
                     </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0"
+                          [ngClass]="getStatusBadgeClass(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </span>
+                  </div>
+                  @if (row.dataNeedsReview) {
+                    <p class="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
+                      Dato por revisar: {{ row.dataReviewReason }}
+                    </p>
                   }
-                </div>
-
-                <!-- New Patients -->
-                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                  <p class="text-[10px] font-black uppercase tracking-wider text-nutri-rose flex items-center gap-1">
-                    <app-a-icon name="how_to_reg" size="14px"></app-a-icon>
-                    <span>Nuevos en {{ mStats.label }} ({{ mStats.newPatients.length }})</span>
-                  </p>
-                  @if (mStats.newPatients.length === 0) {
-                    <p class="text-[11px] text-slate-400">Sin registros nuevos este mes</p>
-                  } @else {
-                    <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
-                      @for (np of mStats.newPatients; track np.id) {
-                        <button type="button"
-                                (click)="openPatientDetail(np)"
-                                class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200/70 dark:border-white/10 hover:border-nutri-rose/40 text-[11px] font-semibold text-nutri-text dark:text-slate-200 cursor-pointer transition-all">
-                          {{ np.nombre }}
-                        </button>
+                  <div class="flex items-center justify-between text-xs tabular-nums">
+                    <span class="text-nutri-muted">
+                      @if (row.initialVal !== null && row.latestVal !== null) {
+                        {{ formatVal(row.initialVal) }} → <strong class="text-nutri-text">{{ formatVal(row.latestVal, row.unit) }}</strong>
+                        @if (row.targetVal !== null) { / {{ formatVal(row.targetVal, row.unit) }} }
+                      } @else {
+                        Sin mediciones
                       }
-                    </div>
+                    </span>
+                    <span class="font-bold text-nutri-text">{{ row.status === 'no_goal' ? '—' : row.progressPct + '%' }}</span>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- 4. Single Evolution LINE Chart (Metric + Period Selectors) -->
+        <section class="bg-nutri-surface rounded-3xl p-5 sm:p-6 border border-nutri-border/[0.08] space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base font-bold font-editorial text-nutri-text">Evolución de la cartera</h2>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Metric Selector -->
+              <div class="inline-flex p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06]">
+                <button type="button" (click)="evolutionMetric.set('weight')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionMetric() === 'weight' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  Peso
+                </button>
+                <button type="button" (click)="evolutionMetric.set('fat')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionMetric() === 'fat' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  % grasa
+                </button>
+                <button type="button" (click)="evolutionMetric.set('muscle')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionMetric() === 'muscle' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  Músculo
+                </button>
+                <button type="button" (click)="evolutionMetric.set('waist')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionMetric() === 'waist' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  Cintura
+                </button>
+              </div>
+
+              <!-- Period Selector -->
+              <div class="inline-flex p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06]">
+                <button type="button" (click)="setEvolutionPeriod('3m')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionPeriod() === '3m' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  3 meses
+                </button>
+                <button type="button" (click)="setEvolutionPeriod('6m')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionPeriod() === '6m' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  6 meses
+                </button>
+                <button type="button" (click)="setEvolutionPeriod('1y')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionPeriod() === '1y' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  Año
+                </button>
+                <button type="button" (click)="setEvolutionPeriod('all')"
+                        class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                        [ngClass]="evolutionPeriod() === 'all' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                  Todo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          @if (periodSwitching()) {
+            <div class="h-52 rounded-2xl bg-nutri-surface-elevated animate-pulse"></div>
+          } @else if (!lineChartData().hasEnoughPoints) {
+            <div class="py-12 text-center space-y-1.5">
+              <p class="text-sm font-semibold text-nutri-text">Aún faltan mediciones para ver la tendencia</p>
+              <p class="text-xs text-nutri-muted">
+                Se necesitan al menos 3 meses con mediciones registradas en este periodo para graficar la línea de evolución.
+              </p>
+            </div>
+          } @else {
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 640 228" class="w-full min-w-[460px] h-52 overflow-visible">
+                <!-- Subtle Horizontal Reference Lines -->
+                <line x1="42" y1="22" x2="598" y2="22" stroke="currentColor" stroke-dasharray="3 4" class="text-nutri-border/[0.15]" />
+                <line x1="42" y1="100" x2="598" y2="100" stroke="currentColor" stroke-dasharray="3 4" class="text-nutri-border/[0.12]" />
+                <line x1="42" y1="178" x2="598" y2="178" stroke="currentColor" class="text-nutri-border/[0.15]" />
+
+                <!-- Y-Axis Labels -->
+                <text x="34" y="26" text-anchor="end" class="fill-nutri-muted text-[10px] font-medium">
+                  {{ lineChartData().maxVal }}{{ lineChartData().unit }}
+                </text>
+                <text x="34" y="182" text-anchor="end" class="fill-nutri-muted text-[10px] font-medium">
+                  {{ lineChartData().minVal }}{{ lineChartData().unit }}
+                </text>
+
+                <!-- Evolution Line -->
+                <polyline fill="none"
+                          [attr.stroke]="lineChartData().color"
+                          stroke-width="2.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          [attr.points]="lineChartData().polyline" />
+
+                <!-- Data Points + Labels -->
+                @for (pt of lineChartData().coords; track pt.label + pt.x) {
+                  <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4"
+                          [attr.fill]="lineChartData().color"
+                          class="stroke-nutri-surface"
+                          stroke-width="2" />
+                  <text [attr.x]="pt.x" [attr.y]="pt.y - 10" text-anchor="middle"
+                        class="fill-nutri-text text-[10px] font-semibold">
+                    {{ pt.value }}
+                  </text>
+                  <text [attr.x]="pt.x" y="206" text-anchor="middle"
+                        class="fill-nutri-muted text-[10px] font-medium">
+                    {{ pt.label }}
+                  </text>
+                }
+              </svg>
+            </div>
+          }
+        </section>
+
+        <!-- 5. Collapsed Accordion: "Perfil de la cartera" (Collapsed by default) -->
+        <section class="bg-nutri-surface rounded-3xl border border-nutri-border/[0.08] overflow-hidden">
+          <button type="button"
+                  (click)="portfolioAccordionOpen.set(!portfolioAccordionOpen())"
+                  [attr.aria-expanded]="portfolioAccordionOpen()"
+                  class="w-full px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-nutri-surface-elevated/40 transition-colors">
+            <div>
+              <h2 class="text-base font-bold font-editorial text-nutri-text">Perfil de la cartera</h2>
+              <p class="text-xs text-nutri-muted">Distribución de metas, tipo de paciente, género y rangos de edad</p>
+            </div>
+            <app-a-icon [name]="portfolioAccordionOpen() ? 'expand_less' : 'expand_more'"
+                        size="22px"
+                        customClass="text-nutri-muted shrink-0"></app-a-icon>
+          </button>
+
+          @if (portfolioAccordionOpen()) {
+            <div class="px-6 pb-6 pt-2 border-t border-nutri-border/[0.08] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <!-- Goal Distribution -->
+              <div class="space-y-3">
+                <h3 class="text-xs font-semibold text-nutri-muted">Metas activas</h3>
+                <div class="space-y-2.5">
+                  @for (g of byGoal(); track g.goalType) {
+                    @if (g.total > 0) {
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-nutri-text font-medium">{{ g.label }}</span>
+                        <span class="tabular-nums text-nutri-muted">{{ g.achieved }} de {{ g.total }} logradas</span>
+                      </div>
+                    }
                   }
-                </div>
-
-                <!-- Dropouts -->
-                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                  <p class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                    <app-a-icon name="person_remove" size="14px"></app-a-icon>
-                    <span>Bajas en {{ mStats.label }} ({{ mStats.dropouts.length }})</span>
-                  </p>
-                  @if (mStats.dropouts.length === 0) {
-                    <p class="text-[11px] text-slate-400">Sin bajas registradas este mes</p>
-                  } @else {
-                    <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
-                      @for (dp of mStats.dropouts; track dp.id) {
-                        <button type="button"
-                                (click)="openPatientDetail(dp)"
-                                class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 cursor-pointer transition-all">
-                          {{ dp.nombre }}
-                        </button>
-                      }
-                    </div>
+                  @if (summary().withGoalsCount === 0) {
+                    <p class="text-xs text-nutri-muted">Aún no hay metas configuradas.</p>
                   }
                 </div>
               </div>
-            }
+
+              <!-- Patient Types -->
+              <div class="space-y-3">
+                <h3 class="text-xs font-semibold text-nutri-muted">Tipo de paciente</h3>
+                <div class="space-y-2.5">
+                  @for (pt of demographics().patientTypes; track pt.key) {
+                    @if (pt.count > 0) {
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-nutri-text font-medium">{{ pt.label }}</span>
+                        <span class="tabular-nums font-semibold text-nutri-text">{{ pt.count }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+
+              <!-- Fixed Gender Donut (Never clips!) -->
+              <div class="space-y-3">
+                <h3 class="text-xs font-semibold text-nutri-muted">Género</h3>
+                @if (genderDonutSegments().length === 0) {
+                  <p class="text-xs text-nutri-muted">Sin datos registrados.</p>
+                } @else {
+                  <div class="flex items-center gap-4">
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 shrink-0 -rotate-90">
+                      <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-width="14" class="text-nutri-surface-elevated" />
+                      @for (seg of genderDonutSegments(); track seg.key) {
+                        <circle cx="60" cy="60" r="42" fill="none"
+                                [attr.stroke]="seg.color"
+                                stroke-width="14"
+                                [attr.stroke-dasharray]="seg.dashArray"
+                                [attr.stroke-dashoffset]="seg.dashOffset" />
+                      }
+                    </svg>
+                    <div class="space-y-1.5 text-xs min-w-0">
+                      @for (g of demographics().genders; track g.key) {
+                        <div class="flex items-center gap-2">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="g.color"></span>
+                          <span class="text-nutri-text truncate">{{ g.label }}</span>
+                          <span class="font-semibold tabular-nums text-nutri-muted">{{ g.count }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Non-Zero Age Ranges Only -->
+              <div class="space-y-3">
+                <h3 class="text-xs font-semibold text-nutri-muted">Rangos de edad</h3>
+                @if (demographics().ageRanges.length === 0) {
+                  <p class="text-xs text-nutri-muted">Sin edades registradas.</p>
+                } @else {
+                  <div class="space-y-2">
+                    @for (ar of demographics().ageRanges; track ar.key) {
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="text-nutri-text">{{ ar.label }}</span>
+                          <span class="tabular-nums font-semibold text-nutri-muted">{{ ar.count }}</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-nutri-surface-elevated overflow-hidden">
+                          <div class="h-full rounded-full bg-[#C81E57]"
+                               [style.width.%]="(ar.count / maxAgeRangeCount()) * 100"></div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
           }
         </section>
       }
 
-      <!-- 1. Hero KPI Cards -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 animate-fade-up">
-        <!-- Metas Logradas -->
-        <button type="button" (click)="toggleStatusFilter('achieved')"
-                class="text-left p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#111111] border transition-all cursor-pointer hover:shadow-lg"
-                [ngClass]="statusFilter() === 'achieved' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-nutri-rose/10 dark:border-white/5'">
-          <div class="flex items-center justify-between">
-            <span class="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">Metas Logradas</span>
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <app-a-icon name="emoji_events" size="18px"></app-a-icon>
-            </div>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-bold serif text-nutri-text dark:text-white">{{ summary().achievedCount }}</span>
-            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">{{ summary().successRatePct }}% éxito</span>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">De {{ summary().withGoalsCount }} pacientes con meta</p>
-        </button>
+      <!-- =================================================================
+           PARTE B. VISTA "RESULTADOS" (COMPARTIBLE PARA REDES)
+           ================================================================= -->
+      @if (activeView() === 'resultados') {
 
-        <!-- Por Lograrla -->
-        <button type="button" (click)="toggleStatusFilter('almost')"
-                class="text-left p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#111111] border transition-all cursor-pointer hover:shadow-lg"
-                [ngClass]="statusFilter() === 'almost' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-nutri-rose/10 dark:border-white/5'">
-          <div class="flex items-center justify-between">
-            <span class="text-[9px] font-black uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">Por Lograrla</span>
-            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <app-a-icon name="trending_up" size="18px"></app-a-icon>
-            </div>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-bold serif text-nutri-text dark:text-white">{{ summary().almostCount }}</span>
-            <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">≥ 75% avance</span>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">Cerca de alcanzar objetivo</p>
-        </button>
-
-        <!-- Impacto Acumulado -->
-        <div class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#111111] border border-nutri-rose/10 dark:border-white/5">
-          <div class="flex items-center justify-between">
-            <span class="text-[9px] font-black uppercase tracking-[0.2em] text-nutri-rose">Impacto Global</span>
-            <div class="w-8 h-8 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center">
-              <app-a-icon name="monitoring" size="18px"></app-a-icon>
-            </div>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2 flex-wrap">
-            <span class="text-2xl sm:text-3xl font-bold serif text-nutri-text dark:text-white">-{{ summary().totalWeightLostKg }} kg</span>
-            <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400">+{{ summary().totalMuscleGainedKg }} kg músc.</span>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">Cintura prom: {{ summary().avgWaistDeltaCm > 0 ? '+' : '' }}{{ summary().avgWaistDeltaCm }} cm · GV: {{ summary().avgVisceralFatDelta }}</p>
-        </div>
-
-        <!-- Requieren Seguimiento -->
-        <button type="button" (click)="toggleStatusFilter('stalled')"
-                class="text-left p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#111111] border transition-all cursor-pointer hover:shadow-lg"
-                [ngClass]="statusFilter() === 'stalled' ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-nutri-rose/10 dark:border-white/5'">
-          <div class="flex items-center justify-between">
-            <span class="text-[9px] font-black uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400">Requieren Atención</span>
-            <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-              <app-a-icon name="notification_important" size="18px"></app-a-icon>
-            </div>
-          </div>
-          <div class="mt-3 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-bold serif text-nutri-text dark:text-white">{{ summary().stalledCount }}</span>
-            <span class="text-[10px] font-bold text-rose-500">{{ summary().staleFollowupCount }} sin cita &gt;30d</span>
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1">{{ summary().packagesEndingSoonCount }} paquetes por renovar</p>
-        </button>
-      </section>
-
-      <!-- 2. Interactive SVG Charts Grid -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
-        <!-- SVG Donut: Goal Distribution -->
-        <div class="lg:col-span-5 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Distribución de Metas</h2>
-              <p class="text-[10px] text-slate-400">Haz clic en un segmento para filtrar</p>
-            </div>
-            @if (statusFilter() !== 'all') {
-              <button (click)="statusFilter.set('all')" class="text-[10px] font-bold text-nutri-rose hover:underline cursor-pointer">Ver todos</button>
-            }
+        <!-- Period Controls: "Este mes" (with month picker) | "Histórico" -->
+        <section class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]">
+            <button type="button"
+                    (click)="setResultsPeriodMode('month')"
+                    class="px-4 h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                    [ngClass]="resultsPeriodMode() === 'month' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+              Este mes
+            </button>
+            <button type="button"
+                    (click)="setResultsPeriodMode('historical')"
+                    class="px-4 h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                    [ngClass]="resultsPeriodMode() === 'historical' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+              Histórico
+            </button>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center gap-6 my-auto">
-            <!-- SVG Ring Chart -->
-            <div class="relative w-36 h-36 shrink-0">
-              <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90">
-                <circle cx="70" cy="70" r="52" fill="none" stroke="currentColor" stroke-width="16" class="text-slate-100 dark:text-white/5"></circle>
-                @for (seg of donutSegments(); track seg.key) {
-                  @if (seg.count > 0) {
-                    <circle cx="70" cy="70" r="52" fill="none"
-                            [attr.stroke]="seg.color"
-                            [attr.stroke-width]="statusFilter() === seg.key ? 20 : 16"
-                            [attr.stroke-dasharray]="seg.dashArray"
-                            [attr.stroke-dashoffset]="seg.dashOffset"
-                            stroke-linecap="butt"
-                            (click)="toggleStatusFilter(seg.key)"
-                            class="cursor-pointer transition-all duration-300 hover:opacity-85"></circle>
+          @if (resultsPeriodMode() === 'month' && monthOptions().length > 0) {
+            <select [ngModel]="effectiveMonthKey()"
+                    (ngModelChange)="selectResultsMonth($event)"
+                    aria-label="Seleccionar mes"
+                    class="h-9 px-3.5 rounded-xl bg-nutri-surface border border-nutri-border/[0.1] text-xs font-semibold text-nutri-text outline-none cursor-pointer">
+              @for (m of monthOptions(); track m.monthKey) {
+                <option [value]="m.monthKey">{{ m.fullLabel }}</option>
+              }
+            </select>
+          }
+        </section>
+
+        @if (periodSwitching()) {
+          <div class="space-y-5 animate-pulse">
+            <div class="h-36 rounded-3xl bg-nutri-surface"></div>
+            <div class="h-72 rounded-3xl bg-nutri-surface"></div>
+          </div>
+        } @else {
+          <!-- 1. Resumen de la clínica (Hero Editorial Phrase — only shown with real data) -->
+          @if (activeResultsScope().fatLostKg > 0 || activeResultsScope().muscleGainedKg > 0 || activeResultsScope().weightLostKg > 0) {
+            <section class="bg-nutri-surface rounded-3xl p-6 sm:p-8 border border-nutri-border/[0.08] flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <p class="text-xs font-semibold text-nutri-muted">{{ activeResultsScope().periodLabel }}</p>
+                <h2 class="text-2xl sm:text-4xl font-bold font-editorial text-nutri-text leading-tight">
+                  {{ activeResultsScope().periodPreposition }}, tus pacientes
+                  @if (activeResultsScope().fatLostKg > 0) {
+                    bajaron <span class="text-[#C81E57]">{{ activeResultsScope().fatLostKg }} kg de grasa</span>
                   }
-                }
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span class="text-2xl font-bold serif text-nutri-text dark:text-white leading-none">{{ summary().totalActive }}</span>
-                <span class="text-[9px] font-black uppercase tracking-widest text-slate-400 mt-1">Activos</span>
+                  @if (activeResultsScope().fatLostKg > 0 && activeResultsScope().muscleGainedKg > 0) {
+                    y
+                  }
+                  @if (activeResultsScope().muscleGainedKg > 0) {
+                    ganaron <span class="text-[#C81E57]">{{ activeResultsScope().muscleGainedKg }} kg de músculo</span>
+                  }
+                  @if (activeResultsScope().fatLostKg === 0 && activeResultsScope().muscleGainedKg === 0 && activeResultsScope().weightLostKg > 0) {
+                    bajaron <span class="text-[#C81E57]">{{ activeResultsScope().weightLostKg }} kg de peso</span>
+                  }.
+                </h2>
               </div>
-            </div>
 
-            <!-- Interactive Legend -->
-            <div class="flex-1 w-full space-y-2">
-              @for (seg of donutSegments(); track seg.key) {
-                <button type="button" (click)="toggleStatusFilter(seg.key)"
-                        class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer"
-                        [ngClass]="statusFilter() === seg.key ? 'bg-nutri-rose/10 dark:bg-white/10 font-bold' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="seg.color"></span>
-                    <span class="truncate text-nutri-text/80 dark:text-slate-300">{{ seg.label }}</span>
-                  </div>
-                  <span class="font-bold text-nutri-text dark:text-white ml-2">{{ seg.count }} <span class="text-[10px] text-slate-400 font-normal">({{ seg.pct }}%)</span></span>
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- SVG Monthly Trend + Goal Effectiveness -->
-        <div class="lg:col-span-7 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-6">
-          <!-- Monthly Impact SVG Bar Chart -->
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Evolución Mensual de la Clínica</h2>
-                <p class="text-[10px] text-slate-400">Kg acumulados de pérdida de peso vs ganancia muscular (últimos 6 meses)</p>
-              </div>
-              <div class="flex items-center gap-3 text-[10px] font-bold">
-                <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Peso perdido</span>
-                <span class="flex items-center gap-1 text-cyan-600 dark:text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-500"></span> Músculo</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-6 gap-2 sm:gap-4 items-end h-32 pt-4 px-2 border-b border-slate-100 dark:border-white/5">
-              @for (m of monthlyTrend(); track m.monthKey) {
-                <button type="button"
-                        (click)="selectMonth(m.monthKey)"
-                        class="flex flex-col items-center h-full justify-end group cursor-pointer rounded-xl px-1 transition-all"
-                        [ngClass]="effectiveMonthKey() === m.monthKey ? 'bg-nutri-rose/8 ring-1 ring-nutri-rose/30' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
-                  <div class="flex items-end gap-1 w-full justify-center h-24">
-                    <!-- Weight Lost Bar -->
-                    <div class="w-3 sm:w-4 rounded-t-md bg-gradient-to-t from-emerald-500 to-emerald-400 transition-all duration-500 relative group-hover:opacity-90"
-                         [style.height.%]="Math.max(4, (m.weightLostKg / maxMonthlyKg()) * 100)"
-                         [title]="m.label + ': -' + m.weightLostKg + ' kg peso'"></div>
-                    <!-- Muscle Gained Bar -->
-                    <div class="w-3 sm:w-4 rounded-t-md bg-gradient-to-t from-cyan-500 to-cyan-400 transition-all duration-500 relative group-hover:opacity-90"
-                         [style.height.%]="Math.max(4, (m.muscleGainedKg / maxMonthlyKg()) * 100)"
-                         [title]="m.label + ': +' + m.muscleGainedKg + ' kg músculo'"></div>
-                  </div>
-                  <span class="text-[10px] font-bold mt-2"
-                        [ngClass]="effectiveMonthKey() === m.monthKey ? 'text-nutri-rose' : 'text-slate-400'">{{ m.label }}</span>
-                </button>
-              }
-            </div>
-          </div>
-
-          <!-- Effectiveness by Goal Type -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            @for (g of byGoal(); track g.goalType) {
               <button type="button"
-                      (click)="goalTypeFilter.set(goalTypeFilter() === g.goalType ? 'all' : g.goalType)"
-                      class="p-3 rounded-2xl border text-left transition-all cursor-pointer"
-                      [ngClass]="goalTypeFilter() === g.goalType ? 'bg-nutri-rose/10 border-nutri-rose/40' : 'bg-nutri-bg/50 dark:bg-white/[0.02] border-nutri-rose/10 dark:border-white/5 hover:border-nutri-rose/30'">
-                <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-nutri-text/70 dark:text-slate-300">
-                  <span>{{ g.label }}</span>
-                  <span class="text-nutri-rose">{{ g.avgProgressPct }}%</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden my-2">
-                  <div class="h-full bg-nutri-rose rounded-full transition-all duration-500" [style.width.%]="g.avgProgressPct"></div>
-                </div>
-                <p class="text-[10px] text-slate-400">{{ g.achieved }} logradas · {{ g.almost }} por lograr (de {{ g.total }})</p>
+                      (click)="openShareSummary()"
+                      class="h-10 px-4 rounded-xl bg-nutri-surface-elevated hover:bg-[#C81E57] hover:text-white text-nutri-text text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shrink-0">
+                <app-a-icon name="ios_share" size="16px"></app-a-icon>
+                <span>Compartir como imagen</span>
               </button>
-            }
-          </div>
-        </div>
-      </section>
+            </section>
+          }
 
-      <!-- 2.5. Demographics: Patient Types, Gender & Age Ranges -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
-        <!-- Card A: Patient Types -->
-        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-5">
-          <div>
-            <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Tipos de Pacientes</h2>
-            <p class="text-[10px] text-slate-400">Composición total de tu cartera ({{ demographics().totalPatients }} expedientes)</p>
-          </div>
+          <!-- 2. Podio del mes (Grasa corporal · Peso · Músculo — Top 3 by relative %) -->
+          <section class="bg-nutri-surface rounded-3xl p-6 sm:p-8 border border-nutri-border/[0.08] space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold font-editorial text-nutri-text">Podio por cambio relativo</h2>
+                <p class="text-xs text-nutri-muted">Clasificado por porcentaje de mejora (mínimo 3 pacientes con 2+ mediciones)</p>
+              </div>
 
-          <!-- Segmented Bar -->
-          <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100 dark:bg-white/5">
-            @for (pt of demographics().patientTypes; track pt.key) {
-              @if (pt.count > 0) {
-                <div class="h-full transition-all duration-500"
-                     [style.width.%]="pt.pct"
-                     [style.background-color]="pt.color"
-                     [title]="pt.label + ': ' + pt.count + ' (' + pt.pct + '%)'"></div>
-              }
-            }
-          </div>
-
-          <div class="space-y-2.5">
-            @for (pt of demographics().patientTypes; track pt.key) {
-              <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="pt.color"></span>
-                  <span class="truncate text-nutri-text/80 dark:text-slate-300">{{ pt.label }}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06]">
+                  <button type="button" (click)="podiumMetric.set('fat')"
+                          class="px-3 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                          [ngClass]="podiumMetric() === 'fat' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                    Grasa corporal
+                  </button>
+                  <button type="button" (click)="podiumMetric.set('weight')"
+                          class="px-3 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                          [ngClass]="podiumMetric() === 'weight' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                    Peso
+                  </button>
+                  <button type="button" (click)="podiumMetric.set('muscle')"
+                          class="px-3 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+                          [ngClass]="podiumMetric() === 'muscle' ? 'bg-nutri-surface text-nutri-text shadow-sm' : 'text-nutri-muted'">
+                    Músculo
+                  </button>
                 </div>
-                <span class="font-bold text-nutri-text dark:text-white">{{ pt.count }} <span class="text-[10px] text-slate-400 font-normal">({{ pt.pct }}%)</span></span>
+
+                <button type="button"
+                        [disabled]="activePodiumDisplaySlots().length < 3"
+                        (click)="openSharePodium()"
+                        class="h-10 px-4 rounded-xl bg-[#C81E57] text-white text-xs font-semibold flex items-center gap-2 hover:bg-[#b1194c] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                  <app-a-icon name="ios_share" size="16px"></app-a-icon>
+                  <span>Compartir como imagen</span>
+                </button>
               </div>
+            </div>
+
+            @if (activePodiumPayload().omittedNoConsentCount > 0) {
+              <p class="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2">
+                {{ activePodiumPayload().omittedNoConsentCount }}
+                {{ activePodiumPayload().omittedNoConsentCount === 1 ? 'paciente elegible aún no tiene consentimiento para aparecer en la imagen exportable.' : 'pacientes elegibles aún no tienen consentimiento para aparecer en la imagen exportable.' }}
+              </p>
             }
-          </div>
 
-          <div class="pt-3 border-t border-nutri-rose/10 dark:border-white/5 grid grid-cols-2 gap-2 text-center">
-            <div class="p-2.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/15">
-              <div class="text-lg font-bold serif text-emerald-600 dark:text-emerald-400 leading-none">{{ demographics().planTypes.withPackage }}</div>
-              <div class="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">Con Paquete</div>
-            </div>
-            <div class="p-2.5 rounded-2xl bg-slate-500/5 border border-slate-500/15">
-              <div class="text-lg font-bold serif text-nutri-text dark:text-slate-200 leading-none">{{ demographics().planTypes.singleVisit }}</div>
-              <div class="text-[9px] font-black uppercase tracking-wider text-slate-400 mt-1">Cita Única</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card B: Gender Distribution -->
-        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Género</h2>
-              <p class="text-[10px] text-slate-400">Haz clic para filtrar pacientes</p>
-            </div>
-            @if (genderFilter() !== 'all') {
-              <button (click)="genderFilter.set('all')" class="text-[10px] font-bold text-nutri-rose hover:underline cursor-pointer">Todos</button>
-            }
-          </div>
-
-          <div class="flex items-center gap-5 my-auto">
-            <div class="relative w-28 h-28 shrink-0">
-              <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90">
-                <circle cx="55" cy="55" r="42" fill="none" stroke="currentColor" stroke-width="14" class="text-slate-100 dark:text-white/5"></circle>
-                @for (seg of genderDonutSegments(); track seg.key) {
-                  @if (seg.count > 0) {
-                    <circle cx="55" cy="55" r="42" fill="none"
-                            [attr.stroke]="seg.color"
-                            [attr.stroke-width]="genderFilter() === seg.key ? 18 : 14"
-                            [attr.stroke-dasharray]="seg.dashArray"
-                            [attr.stroke-dashoffset]="seg.dashOffset"
-                            (click)="toggleGenderFilter(seg.key)"
-                            class="cursor-pointer transition-all duration-300 hover:opacity-85"></circle>
-                  }
+            @if (activePodiumDisplaySlots().length < 3) {
+              <div class="py-10 text-center space-y-2">
+                <p class="text-sm font-semibold text-nutri-text">
+                  Aún no se completa el podio de {{ podiumMetric() === 'fat' ? 'grasa corporal' : podiumMetric() === 'weight' ? 'peso' : 'músculo' }}
+                </p>
+                <p class="text-xs text-nutri-muted max-w-md mx-auto">
+                  Se requieren al menos 3 pacientes con 2 o más mediciones válidas en este periodo
+                  (actualmente hay {{ activePodiumPayload().allEligibleCount }}).
+                </p>
+              </div>
+            } @else {
+              <!-- Editorial 2 - 1 - 3 Podium Preview -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-end gap-4 pt-4 max-w-2xl mx-auto">
+                @for (slot of activePodiumDisplaySlots(); track slot.rank) {
+                  <button type="button"
+                          (click)="openPatientDetail(slot.entry)"
+                          class="flex flex-col items-center text-center group cursor-pointer">
+                    @if (slot.rank === 1) {
+                      <span class="text-[10px] font-bold tracking-widest uppercase text-[#C81E57] mb-2">Primer lugar</span>
+                    }
+                    <div class="rounded-full flex items-center justify-center font-editorial font-bold mb-2 transition-transform group-hover:scale-105"
+                         [ngClass]="slot.rank === 1
+                           ? 'w-14 h-14 bg-[#C81E57] text-white text-base'
+                           : 'w-12 h-12 bg-nutri-surface-elevated text-nutri-text text-sm'">
+                      {{ getInitials(slot.entry.nombre) }}
+                    </div>
+                    <p class="text-xs font-semibold text-nutri-text truncate max-w-full">
+                      {{ slot.entry.nombre }}
+                    </p>
+                    <p class="text-2xl sm:text-3xl font-bold font-editorial tabular-nums leading-tight mt-0.5"
+                       [ngClass]="slot.rank === 1 ? 'text-[#C81E57]' : 'text-nutri-text'">
+                      {{ podiumMetric() === 'muscle' ? '+' : '−' }}{{ slot.entry.relativePct | number:'1.0-0' }}%
+                    </p>
+                    <p class="text-[11px] text-nutri-muted mb-3">
+                      {{ slot.entry.consentShare ? 'Con consentimiento' : 'Sin consentimiento' }}
+                    </p>
+                    <div class="w-full rounded-t-2xl flex items-start justify-center pt-4 font-editorial font-bold text-3xl text-white"
+                         [style.height.px]="slot.rank === 1 ? 128 : slot.rank === 2 ? 92 : 68"
+                         [style.background-color]="slot.rank === 1 ? '#C81E57' : slot.rank === 2 ? '#2B2420' : '#6B5F58'">
+                      {{ slot.rank }}
+                    </div>
+                  </button>
                 }
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <app-a-icon name="wc" size="22px" customClass="text-nutri-rose/70"></app-a-icon>
               </div>
-            </div>
+            }
+          </section>
 
-            <div class="flex-1 space-y-2 min-w-0">
-              @for (g of demographics().genders; track g.key) {
-                <button type="button" (click)="toggleGenderFilter(g.key)"
-                        class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer"
-                        [ngClass]="genderFilter() === g.key ? 'bg-nutri-rose/10 dark:bg-white/10 font-bold' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background-color]="g.color"></span>
-                    <span class="truncate text-nutri-text/80 dark:text-slate-300">{{ g.label }}</span>
+          <!-- 3 & 4. Transformación Destacada + Hitos (2-Column Editorial Row) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 3. Transformación Destacada -->
+            <section class="bg-nutri-surface rounded-3xl p-6 border border-nutri-border/[0.08] flex flex-col justify-between gap-5">
+              <div class="space-y-3">
+                <p class="text-xs font-semibold text-nutri-muted">Transformación destacada</p>
+                @if (activeResultsScope().featuredTransformation; as tr) {
+                  <div class="space-y-1">
+                    <p class="text-4xl font-bold font-editorial text-[#C81E57] tabular-nums">
+                      {{ tr.sign }}{{ tr.relativePct | number:'1.0-0' }}%
+                    </p>
+                    <p class="text-sm font-semibold text-nutri-text">
+                      {{ tr.nombre }} · {{ tr.metricLabel }}
+                    </p>
+                    <p class="text-xs text-nutri-muted">
+                      En {{ tr.daysElapsed }} días · {{ tr.consentShare ? 'Con consentimiento para compartir' : 'Pendiente de consentimiento' }}
+                    </p>
                   </div>
-                  <span class="font-bold text-nutri-text dark:text-white ml-2">{{ g.count }} <span class="text-[10px] text-slate-400 font-normal">({{ g.pct }}%)</span></span>
+                } @else {
+                  <div class="py-4 space-y-1">
+                    <p class="text-sm font-semibold text-nutri-text">Aún no hay una transformación registrada</p>
+                    <p class="text-xs text-nutri-muted">Registra una segunda medición en el expediente de tus pacientes para calcular su evolución.</p>
+                  </div>
+                }
+              </div>
+
+              @if (activeResultsScope().featuredTransformation) {
+                <button type="button"
+                        (click)="openShareTransformation()"
+                        class="self-start h-9 px-4 rounded-xl bg-nutri-surface-elevated hover:bg-[#C81E57] hover:text-white text-nutri-text text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
+                  <app-a-icon name="ios_share" size="15px"></app-a-icon>
+                  <span>Compartir como imagen</span>
                 </button>
               }
-            </div>
-          </div>
-        </div>
+            </section>
 
-        <!-- Card C: Age Ranges -->
-        <div class="lg:col-span-4 bg-white dark:bg-[#111111] rounded-3xl p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold serif text-nutri-text dark:text-white">Rangos de Edad</h2>
-              <p class="text-[10px] text-slate-400">
-                @if (demographics().avgAge !== null) {
-                  Promedio: <strong class="text-nutri-rose">{{ demographics().avgAge }} años</strong>
-                  @if (demographics().minAge !== null && demographics().maxAge !== null) {
-                    · ({{ demographics().minAge }}–{{ demographics().maxAge }})
-                  }
-                } @else {
-                  Distribución por edad
-                }
-              </p>
-            </div>
-            @if (ageGroupFilter() !== 'all') {
-              <button (click)="ageGroupFilter.set('all')" class="text-[10px] font-bold text-nutri-rose hover:underline cursor-pointer">Todas</button>
-            }
-          </div>
-
-          <div class="space-y-2.5 my-auto">
-            @for (ar of demographics().ageRanges; track ar.key) {
-              <button type="button" (click)="toggleAgeGroupFilter(ar.key)"
-                      class="w-full text-left group cursor-pointer px-2 py-1 rounded-xl transition-all"
-                      [ngClass]="ageGroupFilter() === ar.key ? 'bg-nutri-rose/10 dark:bg-white/10' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
-                <div class="flex items-center justify-between text-[11px] mb-1">
-                  <span class="font-bold text-nutri-text/80 dark:text-slate-300">{{ ar.label }}</span>
-                  <span class="font-bold text-nutri-text dark:text-white">{{ ar.count }} <span class="text-[10px] text-slate-400 font-normal">({{ ar.pct }}%)</span></span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
-                  <div class="h-full rounded-full bg-gradient-to-r from-nutri-rose to-pink-400 transition-all duration-500"
-                       [style.width.%]="ar.count > 0 ? Math.max(6, (ar.count / maxAgeRangeCount()) * 100) : 0"></div>
-                </div>
-              </button>
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Retention Quick Chips -->
-      <section class="flex flex-wrap items-center gap-2">
-        <button (click)="toggleStatusFilter('ending_package')"
-                class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer flex items-center gap-1.5"
-                [ngClass]="statusFilter() === 'ending_package' ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white dark:bg-[#111111] text-emerald-600 dark:text-emerald-400 border-emerald-500/20'">
-          <app-a-icon name="event_repeat" size="14px"></app-a-icon>
-          <span>Por renovar paquete ({{ summary().packagesEndingSoonCount }})</span>
-        </button>
-        <button (click)="toggleStatusFilter('stale_followup')"
-                class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer flex items-center gap-1.5"
-                [ngClass]="statusFilter() === 'stale_followup' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white dark:bg-[#111111] text-rose-600 dark:text-rose-400 border-rose-500/20'">
-          <app-a-icon name="schedule" size="14px"></app-a-icon>
-          <span>Sin medición &gt;30 días ({{ summary().staleFollowupCount }})</span>
-        </button>
-        @if (statusFilter() !== 'all' || goalTypeFilter() !== 'all' || genderFilter() !== 'all' || ageGroupFilter() !== 'all' || searchTerm()) {
-          <button (click)="clearAllFilters()"
-                  class="px-3 py-2 rounded-xl text-[10px] font-bold text-slate-500 hover:text-nutri-rose cursor-pointer">
-            Limpiar filtros
-          </button>
-        }
-      </section>
-
-      <!-- 4. Actionable Patient Progress Table -->
-      <section class="bg-white dark:bg-[#111111] rounded-3xl border border-nutri-rose/10 dark:border-white/5 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-6 border-b border-nutri-rose/10 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white">Detalle por Paciente ({{ filteredPatients().length }})</h2>
-            <p class="text-[10px] text-slate-400">Haz clic en cualquier paciente para abrir su expediente</p>
-          </div>
-          <input [(ngModel)]="searchTerm"
-                 placeholder="Buscar paciente..."
-                 class="w-full sm:w-64 px-4 py-2 rounded-xl bg-nutri-bg/60 dark:bg-white/5 border border-nutri-rose/10 dark:border-white/10 text-xs outline-none focus:ring-2 focus:ring-nutri-rose/20" />
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[720px]">
-            <thead>
-              <tr class="bg-nutri-rose/[0.03] dark:bg-white/[0.02] border-b border-nutri-rose/10 dark:border-white/5 text-[9px] font-black uppercase tracking-widest text-nutri-rose/70">
-                <th class="py-3.5 pl-6 pr-3">Paciente</th>
-                <th class="py-3.5 px-3">Objetivo</th>
-                <th class="py-3.5 px-3 text-center">Inicial → Actual / Meta</th>
-                <th class="py-3.5 px-3 text-center">Tendencia</th>
-                <th class="py-3.5 px-3">Avance</th>
-                <th class="py-3.5 pl-3 pr-6 text-right">Estado</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-nutri-rose/5 dark:divide-white/5 text-xs">
-              @for (row of filteredPatients(); track row.id) {
-                <tr (click)="openPatientDetail(row)"
-                    class="hover:bg-nutri-rose/[0.03] dark:hover:bg-white/[0.03] transition-colors cursor-pointer">
-                  <td class="py-3.5 pl-6 pr-3">
-                    <div class="font-bold text-nutri-text dark:text-slate-100">{{ row.nombre }}</div>
-                    <div class="text-[10px] text-slate-400">
-                      {{ row.entriesCount }} mediciones
-                      @if (row.daysSinceLastProgress !== null) {
-                        · hace {{ row.daysSinceLastProgress }}d
+            <!-- 4. Hitos Clínicos (Never shows "100% success" on small samples < 5!) -->
+            <section class="bg-nutri-surface rounded-3xl p-6 border border-nutri-border/[0.08] flex flex-col justify-between gap-5">
+              <div class="space-y-4">
+                <p class="text-xs font-semibold text-nutri-muted">Hitos</p>
+                <div class="space-y-3">
+                  <div class="flex items-baseline justify-between gap-2 border-b border-nutri-border/[0.06] pb-2.5">
+                    <span class="text-xs text-nutri-muted">Metas logradas</span>
+                    <span class="text-xl font-bold font-editorial text-nutri-text tabular-nums">
+                      @if (activeResultsScope().milestones.withGoalsCount > 0) {
+                        {{ activeResultsScope().milestones.achievedCount }} de {{ activeResultsScope().milestones.withGoalsCount }}
+                      } @else {
+                        Sin metas registradas
                       }
-                    </div>
-                  </td>
-                  <td class="py-3.5 px-3">
-                    <span class="text-[10px] font-bold text-slate-600 dark:text-slate-300">{{ getGoalLabel(row.goalType) }}</span>
-                  </td>
-                  <td class="py-3.5 px-3 text-center font-medium text-slate-600 dark:text-slate-300">
-                    @if (row.latestVal !== null && row.targetVal !== null) {
-                      <span>{{ row.initialVal ?? '—' }} → <strong class="text-nutri-text dark:text-white">{{ row.latestVal }}</strong> / {{ row.targetVal }} {{ row.unit }}</span>
-                    } @else {
-                      <span class="text-slate-400">—</span>
-                    }
-                  </td>
-                  <td class="py-3.5 px-3">
-                    <div class="flex items-center justify-center gap-2">
-                      @if (row.sparkline.length >= 2) {
-                        <svg width="76" height="22" class="overflow-visible">
-                          <polyline fill="none"
-                                    [attr.stroke]="row.status === 'stalled' ? '#f43f5e' : '#10b981'"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    [attr.points]="getSparklinePoints(row.sparkline)"></polyline>
-                        </svg>
-                      }
-                      @if (row.totalDelta !== null) {
-                        <span class="text-[10px] font-bold"
-                              [ngClass]="(row.goalType === 'subir_musculo' ? row.totalDelta >= 0 : row.totalDelta <= 0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'">
-                          {{ row.totalDelta > 0 ? '+' : '' }}{{ row.totalDelta }} {{ row.unit }}
-                        </span>
-                      }
-                    </div>
-                  </td>
-                  <td class="py-3.5 px-3 w-40">
-                    <div class="flex items-center gap-2">
-                      <div class="flex-1 h-1.5 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all"
-                             [ngClass]="row.status === 'achieved' ? 'bg-emerald-500' : (row.status === 'almost' ? 'bg-amber-500' : (row.status === 'stalled' ? 'bg-rose-500' : 'bg-violet-500'))"
-                             [style.width.%]="Math.min(100, row.progressPct)"></div>
-                      </div>
-                      <span class="text-[10px] font-bold w-8 text-right">{{ row.progressPct }}%</span>
-                    </div>
-                  </td>
-                  <td class="py-3.5 pl-3 pr-6 text-right">
-                    <span class="inline-flex px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border"
-                          [ngClass]="getStatusBadge(row.status).classes">
-                      {{ getStatusBadge(row.status).label }}
                     </span>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="6" class="py-12 text-center text-xs text-slate-400">
-                    No hay pacientes que coincidan con el filtro seleccionado.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
+                  </div>
+
+                  <div class="flex items-baseline justify-between gap-2 border-b border-nutri-border/[0.06] pb-2.5">
+                    <span class="text-xs text-nutri-muted">Mejor racha de mediciones</span>
+                    <span class="text-sm font-semibold text-nutri-text">
+                      @if (activeResultsScope().milestones.bestMeasurementStreak; as streak) {
+                        {{ streak.nombre }} · {{ streak.count }} mediciones
+                      } @else {
+                        —
+                      }
+                    </span>
+                  </div>
+
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-xs text-nutri-muted">Primer logro destacado</span>
+                    <span class="text-sm font-semibold text-nutri-text">
+                      @if (activeResultsScope().milestones.firstWin; as fw) {
+                        {{ fw.nombre }} ({{ fw.goalLabel }})
+                      } @else {
+                        —
+                      }
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button"
+                      (click)="openShareMilestone()"
+                      class="self-start h-9 px-4 rounded-xl bg-nutri-surface-elevated hover:bg-[#C81E57] hover:text-white text-nutri-text text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
+                <app-a-icon name="ios_share" size="15px"></app-a-icon>
+                <span>Compartir como imagen</span>
+              </button>
+            </section>
+          </div>
+        }
+      }
     }
   </main>
 </div>
 
+<!-- Patient Detail Modal -->
 @if (displayDetail() && selectedPatient()) {
-  <div class="fixed inset-0 z-[100] bg-nutri-bg dark:bg-[#080808] flex flex-col animate-fade-in">
-    <app-o-patient-detail [patient]="selectedPatient()" (saved)="loadOverview()" (closed)="displayDetail.set(false)" class="flex-1 min-h-0"></app-o-patient-detail>
+  <div class="fixed inset-0 z-[100] bg-nutri-bg flex flex-col animate-fade-in">
+    <app-o-patient-detail
+      [patient]="selectedPatient()!"
+      (closed)="closeDetail()"
+      (saved)="onPatientSaved()"
+      class="flex-1 h-full overflow-hidden">
+    </app-o-patient-detail>
   </div>
 }
+
+<!-- Shareable Social Card PNG Exporter Modal -->
+<app-social-share-card-modal
+  [open]="shareModalOpen()"
+  [data]="shareModalData()"
+  (closed)="shareModalOpen.set(false)">
+</app-social-share-card-modal>
