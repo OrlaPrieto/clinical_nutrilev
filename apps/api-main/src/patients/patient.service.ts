@@ -1268,6 +1268,10 @@ export class PatientService {
       avgFatPct: avgOf(m.fatPctSamples),
       avgMuscleKg: avgOf(m.muscleSamples),
       avgWaistCm: avgOf(m.waistSamples),
+      weightLostKg: cleanNum(m.weightLostKg, 1),
+      fatLostKg: cleanNum(m.fatLostKg, 1),
+      muscleGainedKg: cleanNum(m.muscleGainedKg, 1),
+      waistLostCm: cleanNum(m.waistLostCm, 1),
       measurementsCount: m.checkinsCount,
     }));
 
