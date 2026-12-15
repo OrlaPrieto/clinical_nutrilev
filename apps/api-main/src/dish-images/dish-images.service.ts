@@ -8,6 +8,14 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import * as crypto from 'crypto';
+import {
+  buildDishMatchIndex,
+  groupMissingDishes,
+  matchDishEntry,
+  normalizeDishPhrase,
+  toDishSlug,
+  tokenizeDishPhrase,
+} from '@shared/utils/dish-matching';
 import { SupabaseService } from '../common/supabase.service';
 
 export interface DishImageEntry {
@@ -20,6 +28,7 @@ export interface DishImagesManifestResponse {
   updatedAt: string;
   publicUrl: string;
   entries: DishImageEntry[];
+  aliases: Record<string, string>;
 }
 
 export interface UploadedImageFile {
@@ -34,26 +43,8 @@ export interface MissingDishItem {
   count: number;
   tiempos: string[];
   suggestedSlug: string;
+  variants?: string[];
 }
-
-const SPANISH_STOP_WORDS = new Set([
-  'de', 'del', 'la', 'las', 'el', 'los', 'con', 'sin', 'en',
-  'a', 'al', 'y', 'o', 'e', 'para', 'por', 'un', 'una', 'unos', 'unas',
-  'tipo', 'estilo', 'natural', 'light', 'integral', 'fresco', 'fresca',
-  'frescos', 'frescas', 'picado', 'picada', 'asado', 'asada', 'horno',
-  'horneado', 'horneada', 'horneados', 'horneadas', 'fit', 'saludable',
-  'saludables', 'griego', 'descremada', 'descremado', 'magra', 'magro',
-  'pechuga', 'mixta', 'mixto', 'sencilla', 'sencillo',
-]);
-
-const DISH_TYPE_ANCHORS = new Set([
-  'sandwich', 'tostada', 'taco', 'quesadilla', 'mollete', 'burrito', 'wrap',
-  'pizzerola', 'hamburguesa', 'enchilada', 'chilaquil', 'flauta', 'licuado',
-  'jugo', 'sopa', 'caldo', 'pozole', 'ceviche', 'ensalada', 'bowl', 'pasta',
-  'codito', 'fideo', 'avena', 'cereal', 'yogurt', 'hot', 'omelette', 'pan',
-  'toast', 'galleta', 'brownie', 'carlota', 'gelatina', 'picadillo',
-  'albondiga', 'tinga', 'huevo', 'pescado', 'salmon',
-]);
 
 const ALLOWED_MIME_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
 const MANIFEST_KEY = 'dishes/manifest.json';
@@ -104,25 +95,15 @@ export class DishImagesService {
   }
 
   normalizeText(raw: string): string {
-    return (raw || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/\([^)]*\)/g, ' ')
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    return normalizeDishPhrase(raw);
   }
 
   toSlug(raw: string): string {
-    return this.normalizeText(raw).replace(/\s+/g, '-').slice(0, 100);
+    return toDishSlug(raw);
   }
 
   extractTokens(slug: string): string[] {
-    const tokens = slug
-      .split('-')
-      .filter((t) => t.length > 1 && !SPANISH_STOP_WORDS.has(t));
-    return Array.from(new Set(tokens));
+    return Array.from(new Set(tokenizeDishPhrase(slug.replace(/-/g, ' '))));
   }
 
   async getManifest(forceRefresh = false): Promise<DishImagesManifestResponse> {
@@ -141,11 +122,16 @@ export class DishImagesService {
       const bodyStr = await response.Body?.transformToString('utf-8');
       const parsed = bodyStr ? JSON.parse(bodyStr) : {};
       const entries: DishImageEntry[] = Array.isArray(parsed.entries) ? parsed.entries : [];
+      const aliases: Record<string, string> =
+        parsed.aliases && typeof parsed.aliases === 'object' && !Array.isArray(parsed.aliases)
+          ? parsed.aliases
+          : {};
 
       const result: DishImagesManifestResponse = {
         updatedAt: parsed.updatedAt || new Date().toISOString(),
         publicUrl,
         entries,
+        aliases,
       };
 
       this.cachedManifest = {
@@ -155,29 +141,47 @@ export class DishImagesService {
       return result;
     } catch (err: any) {
       if (err?.name === 'NoSuchKey' || err?.$metadata?.httpStatusCode === 404) {
-        return { updatedAt: new Date().toISOString(), publicUrl, entries: [] };
+        return { updatedAt: new Date().toISOString(), publicUrl, entries: [], aliases: {} };
       }
       this.logger.error('Failed to read dishes/manifest.json from R2', err);
       throw new HttpException('Could not load dish images catalog from R2', 500);
     }
   }
 
-  private async saveManifest(entries: DishImageEntry[]): Promise<DishImagesManifestResponse> {
+  private async saveManifest(
+    entries: DishImageEntry[],
+    aliases: Record<string, string> = {},
+  ): Promise<DishImagesManifestResponse> {
     const { s3, bucket, publicUrl } = this.getR2Config();
     const sorted = [...entries].sort((a, b) => a.slug.localeCompare(b.slug));
+    const validSlugs = new Set(sorted.map((e) => e.slug));
+    const cleanAliases: Record<string, string> = {};
+    for (const [aliasKey, targetSlug] of Object.entries(aliases)) {
+      if (aliasKey && targetSlug && aliasKey !== targetSlug && validSlugs.has(targetSlug)) {
+        cleanAliases[aliasKey] = targetSlug;
+      }
+    }
     const updatedAt = new Date().toISOString();
 
     await s3.send(
       new PutObjectCommand({
         Bucket: bucket,
         Key: MANIFEST_KEY,
-        Body: Buffer.from(JSON.stringify({ updatedAt, entries: sorted }), 'utf-8'),
+        Body: Buffer.from(
+          JSON.stringify({ updatedAt, entries: sorted, aliases: cleanAliases }),
+          'utf-8',
+        ),
         ContentType: 'application/json; charset=utf-8',
         CacheControl: 'public, max-age=60, stale-while-revalidate=300',
       }),
     );
 
-    const result: DishImagesManifestResponse = { updatedAt, publicUrl, entries: sorted };
+    const result: DishImagesManifestResponse = {
+      updatedAt,
+      publicUrl,
+      entries: sorted,
+      aliases: cleanAliases,
+    };
     this.cachedManifest = { data: result, expiresAt: Date.now() + 60_000 };
     return result;
   }
@@ -231,7 +235,14 @@ export class DishImagesService {
         (e) => e.slug !== slug && (!cleanPrevSlug || e.slug !== cleanPrevSlug),
       );
       filtered.push(entry);
-      return this.saveManifest(filtered);
+      const updatedAliases = { ...current.aliases };
+      if (cleanPrevSlug && cleanPrevSlug !== slug) {
+        for (const [k, v] of Object.entries(updatedAliases)) {
+          if (v === cleanPrevSlug) updatedAliases[k] = slug;
+        }
+      }
+      delete updatedAliases[slug];
+      return this.saveManifest(filtered, updatedAliases);
     });
     const url = `${publicUrl}/dishes/${slug}.webp?v=${hash}`;
 
@@ -294,7 +305,12 @@ export class DishImagesService {
       const latest = await this.getManifest(true);
       const updatedEntries = latest.entries.filter((e) => e.slug !== cleanOld && e.slug !== cleanNew);
       updatedEntries.push(renamedEntry);
-      return this.saveManifest(updatedEntries);
+      const updatedAliases = { ...latest.aliases };
+      for (const [k, v] of Object.entries(updatedAliases)) {
+        if (v === cleanOld) updatedAliases[k] = cleanNew;
+      }
+      delete updatedAliases[cleanNew];
+      return this.saveManifest(updatedEntries, updatedAliases);
     });
     const url = `${publicUrl}/dishes/${cleanNew}.webp?v=${renamedEntry.hash}`;
 
@@ -319,11 +335,55 @@ export class DishImagesService {
     const manifest = await this.withManifestLock(async () => {
       const current = await this.getManifest(true);
       const remaining = current.entries.filter((e) => e.slug !== cleanSlug);
-      return this.saveManifest(remaining);
+      return this.saveManifest(remaining, current.aliases);
     });
 
     this.logger.log(`[DishImages] Deleted "${cleanSlug}"`);
     return { deleted: cleanSlug, manifest };
+  }
+
+  async linkDishAlias(
+    dishName: string,
+    targetSlug: string,
+  ): Promise<{ aliasSlug: string; targetSlug: string; manifest: DishImagesManifestResponse }> {
+    const aliasSlug = this.toSlug(dishName);
+    const cleanTarget = this.toSlug(targetSlug);
+
+    if (!aliasSlug || aliasSlug.length < 2 || !cleanTarget) {
+      throw new HttpException('A valid dish name and target image slug are required', 400);
+    }
+
+    const manifest = await this.withManifestLock(async () => {
+      const current = await this.getManifest(true);
+      const targetExists = current.entries.some((e) => e.slug === cleanTarget);
+      if (!targetExists) {
+        throw new HttpException('Target dish image not found in catalog', 404);
+      }
+      const updatedAliases = { ...current.aliases, [aliasSlug]: cleanTarget };
+      return this.saveManifest(current.entries, updatedAliases);
+    });
+
+    this.logger.log(`[DishImages] Linked alias "${aliasSlug}" -> "${cleanTarget}"`);
+    return { aliasSlug, targetSlug: cleanTarget, manifest };
+  }
+
+  async unlinkDishAlias(
+    aliasSlug: string,
+  ): Promise<{ removed: string; manifest: DishImagesManifestResponse }> {
+    const cleanAlias = this.toSlug(aliasSlug);
+    if (!cleanAlias) {
+      throw new HttpException('Invalid alias slug', 400);
+    }
+
+    const manifest = await this.withManifestLock(async () => {
+      const current = await this.getManifest(true);
+      const updatedAliases = { ...current.aliases };
+      delete updatedAliases[cleanAlias];
+      return this.saveManifest(current.entries, updatedAliases);
+    });
+
+    this.logger.log(`[DishImages] Unlinked alias "${cleanAlias}"`);
+    return { removed: cleanAlias, manifest };
   }
 
   async getMissingDishesFromRecentMenus(): Promise<{
@@ -345,51 +405,11 @@ export class DishImagesService {
       throw new HttpException('Could not scan recent menus', 500);
     }
 
-    const slugSet = new Set(manifest.entries.map((e) => e.slug));
-    const indexed = manifest.entries.map((e) => {
-      const tokenSet = new Set(this.extractTokens(e.slug));
-      const anchors = new Set([...tokenSet].filter((t) => DISH_TYPE_ANCHORS.has(t)));
-      return { slug: e.slug, tokenSet, anchors };
-    });
-
-    const isMatched = (dishName: string): boolean => {
-      const slug = this.toSlug(dishName);
-      if (!slug) return true;
-      if (slugSet.has(slug)) return true;
-
-      const qTokens = this.extractTokens(slug);
-      if (qTokens.length === 0) return true;
-      const qSet = new Set(qTokens);
-      const qAnchors = new Set([...qSet].filter((t) => DISH_TYPE_ANCHORS.has(t)));
-      const qHead = qTokens[0];
-      const qHeadIsAnchor = DISH_TYPE_ANCHORS.has(qHead);
-
-      for (const c of indexed) {
-        if (c.tokenSet.size === 0) continue;
-        if (qHeadIsAnchor && !c.anchors.has(qHead)) continue;
-        let anchorMismatch = false;
-        for (const a of c.anchors) {
-          if (!qAnchors.has(a)) {
-            anchorMismatch = true;
-            break;
-          }
-        }
-        if (anchorMismatch) continue;
-
-        let overlap = 0;
-        for (const t of qSet) {
-          if (c.tokenSet.has(t)) overlap++;
-        }
-        if (overlap === 0) continue;
-        if (c.tokenSet.size >= 2 && overlap === c.tokenSet.size) return true;
-        const dice = (2 * overlap) / (qSet.size + c.tokenSet.size);
-        if (dice >= 0.72) return true;
-      }
-
-      return false;
-    };
-
-    const missingMap = new Map<string, { platillo: string; count: number; tiempos: Set<string>; suggestedSlug: string }>();
+    const matchIndex = buildDishMatchIndex(manifest.entries, manifest.aliases);
+    const missingMap = new Map<
+      string,
+      { platillo: string; count: number; tiempos: Set<string>; suggestedSlug: string }
+    >();
 
     for (const row of rows || []) {
       const parsed = row.parsed_menu;
@@ -398,7 +418,7 @@ export class DishImagesService {
         if (!Array.isArray(sec.tiempos_comida)) continue;
         for (const meal of sec.tiempos_comida) {
           const dishName = (meal?.platillo || '').trim();
-          if (!dishName || isMatched(dishName)) continue;
+          if (!dishName || matchDishEntry(dishName, matchIndex)) continue;
 
           const key = dishName.toLowerCase();
           if (!missingMap.has(key)) {
@@ -416,14 +436,14 @@ export class DishImagesService {
       }
     }
 
-    const missing: MissingDishItem[] = Array.from(missingMap.values())
-      .map((item) => ({
-        platillo: item.platillo,
-        count: item.count,
-        tiempos: Array.from(item.tiempos),
-        suggestedSlug: item.suggestedSlug,
-      }))
-      .sort((a, b) => b.count - a.count || a.platillo.localeCompare(b.platillo));
+    const rawMissing = Array.from(missingMap.values()).map((item) => ({
+      platillo: item.platillo,
+      count: item.count,
+      tiempos: Array.from(item.tiempos),
+      suggestedSlug: item.suggestedSlug,
+    }));
+
+    const missing = groupMissingDishes(rawMissing);
 
     return {
       menusAnalyzed: (rows || []).length,

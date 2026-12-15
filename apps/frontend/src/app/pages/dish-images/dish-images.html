@@ -292,11 +292,19 @@
         } @else {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             @for (item of missingDishes(); track item.platillo) {
-              <div class="bg-white dark:bg-[#111111] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div class="min-w-0 space-y-1">
+              <div class="bg-white dark:bg-[#111111] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl p-4 flex flex-col justify-between gap-3">
+                <div class="min-w-0 space-y-1.5">
                   <p class="text-xs font-bold text-nutri-text dark:text-white leading-snug break-words">
                     {{ item.platillo }}
                   </p>
+                  @if (item.variants && item.variants.length > 0) {
+                    <p class="text-[11px] text-nutri-muted leading-snug">
+                      <span class="font-semibold text-emerald-600 dark:text-emerald-400">
+                        También cubre {{ item.variants.length }} {{ item.variants.length === 1 ? 'variante' : 'variantes' }}:
+                      </span>
+                      {{ item.variants.join(' · ') }}
+                    </p>
+                  }
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
                       {{ item.count }} {{ item.count === 1 ? 'aparición' : 'apariciones' }}
@@ -309,13 +317,23 @@
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  (click)="openCreateModal(item.platillo)"
-                  class="shrink-0 h-9 px-3 rounded-xl bg-nutri-rose hover:bg-nutri-rose/90 text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95">
-                  <app-a-icon name="add_photo_alternate" size="15px"></app-a-icon>
-                  <span>Subir</span>
-                </button>
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
+                  <button
+                    type="button"
+                    (click)="openLinkModal(item)"
+                    title="Asignar una fotografía que ya existe en el catálogo"
+                    class="flex-1 h-8 px-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-nutri-rose/10 text-slate-700 dark:text-slate-200 hover:text-nutri-rose text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95">
+                    <app-a-icon name="link" size="14px"></app-a-icon>
+                    <span>Vincular existente</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="openCreateModal(item.platillo)"
+                    class="shrink-0 h-8 px-3 rounded-xl bg-nutri-rose hover:bg-nutri-rose/90 text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95">
+                    <app-a-icon name="add_photo_alternate" size="14px"></app-a-icon>
+                    <span>Subir</span>
+                  </button>
+                </div>
               </div>
             }
           </div>
@@ -428,6 +446,31 @@
               <li><strong>Sin cantidades ni porciones</strong> (evita "150g de..." o "2 piezas de...").</li>
               <li>Mantén el nombre conciso (ej. <em>Pollo con brócoli</em> en lugar de descripciones largas).</li>
             </ul>
+          </div>
+        }
+
+        <!-- Linked Aliases (Edit Mode) -->
+        @if (modalMode() === 'edit' && editingAliases().length > 0) {
+          <div class="rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5 p-3 space-y-2">
+            <p class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
+              <app-a-icon name="link" size="13px"></app-a-icon>
+              <span>Nombres vinculados a esta foto ({{ editingAliases().length }})</span>
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              @for (alias of editingAliases(); track alias) {
+                <span class="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-nutri-text dark:text-slate-200">
+                  <span>{{ dishImageService.formatSlugLabel(alias) }}</span>
+                  <button
+                    type="button"
+                    (click)="removeAlias(alias)"
+                    [disabled]="unlinkingAlias() === alias"
+                    title="Desvincular nombre"
+                    class="w-4 h-4 rounded-full hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center cursor-pointer">
+                    <app-a-icon name="close" size="12px"></app-a-icon>
+                  </button>
+                </span>
+              }
+            </div>
           </div>
         }
       </div>
@@ -547,6 +590,99 @@
           <app-a-icon name="delete" size="15px"></app-a-icon>
           <span>{{ isDeleting() ? 'Eliminando...' : 'Eliminar' }}</span>
         </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================== -->
+<!-- MODAL: VINCULAR A IMAGEN EXISTENTE (ALIAS) -->
+<!-- ========================================== -->
+@if (linkingDish(); as target) {
+  <div class="fixed inset-0 z-[155] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" (click)="closeLinkModal()"></div>
+
+    <div class="relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col bg-white dark:bg-[#111111] border border-nutri-rose/15 dark:border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl gap-4 animate-scale-up">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-widest text-nutri-rose">
+            Reutilizar fotografía existente
+          </span>
+          <h2 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white mt-0.5 break-words">
+            {{ target.platillo }}
+          </h2>
+          <p class="text-xs text-nutri-muted mt-0.5">
+            Elige una foto que ya tienes en el catálogo para mostrarla en este platillo sin subir imágenes repetidas.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="closeLinkModal()"
+          aria-label="Cerrar"
+          class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0">
+          <app-a-icon name="close" size="18px"></app-a-icon>
+        </button>
+      </div>
+
+      <!-- Search existing catalog -->
+      <div class="relative">
+        <app-a-icon
+          name="search"
+          size="18px"
+          customClass="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+        </app-a-icon>
+        <input
+          type="text"
+          [ngModel]="linkSearchQuery()"
+          (ngModelChange)="linkSearchQuery.set($event)"
+          placeholder="Buscar foto en el catálogo (ej. mollete, chilaquiles, pollo...)"
+          class="w-full h-10 pl-10 pr-9 rounded-xl bg-nutri-bg/70 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs font-medium text-nutri-text dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-nutri-rose/50 focus:ring-2 focus:ring-nutri-rose/15" />
+        @if (linkSearchQuery()) {
+          <button
+            type="button"
+            (click)="linkSearchQuery.set('')"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+            <app-a-icon name="close" size="16px"></app-a-icon>
+          </button>
+        }
+      </div>
+
+      <p class="text-[11px] font-bold text-nutri-muted">
+        {{ linkSearchQuery().trim() ? 'Coincidencias en el catálogo' : 'Sugerencias más parecidas' }}
+      </p>
+
+      <!-- Candidate grid -->
+      <div class="overflow-y-auto pr-1 flex-1 min-h-0">
+        @if (linkCandidates().length === 0) {
+          <div class="py-10 text-center text-xs text-nutri-muted">
+            No se encontraron fotos para "{{ linkSearchQuery() }}".
+          </div>
+        } @else {
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            @for (cand of linkCandidates(); track cand.slug) {
+              <button
+                type="button"
+                [disabled]="isLinking()"
+                (click)="selectLinkTarget(cand)"
+                class="group text-left bg-nutri-bg/40 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.07] hover:border-nutri-rose rounded-2xl overflow-hidden transition-all cursor-pointer disabled:opacity-50 active:scale-[0.98]">
+                <div class="aspect-[8/5] w-full bg-slate-100 dark:bg-white/[0.04] overflow-hidden">
+                  <img
+                    [src]="dishImageService.buildImageUrl(cand)"
+                    [alt]="dishImageService.formatSlugLabel(cand.slug)"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" />
+                </div>
+                <div class="p-2.5">
+                  <p class="text-[11px] font-bold text-nutri-text dark:text-white leading-snug line-clamp-2 group-hover:text-nutri-rose transition-colors">
+                    {{ dishImageService.formatSlugLabel(cand.slug) }}
+                  </p>
+                </div>
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
   </div>

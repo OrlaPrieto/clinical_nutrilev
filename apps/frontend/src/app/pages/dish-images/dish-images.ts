@@ -65,6 +65,12 @@ export class DishImagesPage implements OnInit, OnDestroy {
   deletingEntry = signal<DishImageManifestEntry | null>(null);
   isDeleting = signal<boolean>(false);
 
+  // Link-to-existing (dynamic alias) modal state
+  linkingDish = signal<MissingDishItem | null>(null);
+  linkSearchQuery = signal<string>('');
+  isLinking = signal<boolean>(false);
+  unlinkingAlias = signal<string | null>(null);
+
   readonly allEntries = this.dishImageService.entries;
 
   readonly filteredEntries = computed(() => {
@@ -155,6 +161,37 @@ export class DishImagesPage implements OnInit, OnDestroy {
     return this.dishImageService
       .findSimilarDishes(name)
       .filter((item) => item.slug !== currentEditSlug);
+  });
+
+  readonly editingAliases = computed(() => {
+    this.dishImageService.catalogVersion();
+    const slug = this.editingSlug();
+    if (this.modalMode() !== 'edit' || !slug) return [];
+    return this.dishImageService.getAliasesForSlug(slug);
+  });
+
+  readonly linkCandidates = computed(() => {
+    const target = this.linkingDish();
+    if (!target) return [];
+
+    const q = this.linkSearchQuery().trim().toLowerCase();
+    if (!q) {
+      const suggested = this.dishImageService.suggestLinkCandidates(target.platillo, 12);
+      return suggested.length > 0 ? suggested : this.allEntries().slice(0, 12);
+    }
+
+    const normQ = q
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .trim();
+
+    return this.allEntries()
+      .filter((entry) => {
+        const label = entry.slug.replace(/-/g, ' ');
+        return label.includes(normQ) || entry.slug.includes(normQ);
+      })
+      .slice(0, 24);
   });
 
   ngOnInit(): void {
@@ -528,6 +565,57 @@ export class DishImagesPage implements OnInit, OnDestroy {
       this.toastService.show('No se pudo eliminar la imagen', 'error');
     } finally {
       this.isDeleting.set(false);
+    }
+  }
+
+  openLinkModal(item: MissingDishItem): void {
+    this.linkingDish.set(item);
+    this.linkSearchQuery.set('');
+  }
+
+  closeLinkModal(): void {
+    if (this.isLinking()) return;
+    this.linkingDish.set(null);
+    this.linkSearchQuery.set('');
+  }
+
+  async selectLinkTarget(entry: DishImageManifestEntry): Promise<void> {
+    const target = this.linkingDish();
+    if (!target || this.isLinking()) return;
+
+    this.isLinking.set(true);
+    try {
+      await this.dishImageService.linkDishAlias(target.platillo, entry.slug);
+      this.toastService.show(
+        `Vinculado "${target.platillo}" → ${this.dishImageService.formatSlugLabel(entry.slug)}`,
+        'success',
+      );
+      this.linkingDish.set(null);
+      this.linkSearchQuery.set('');
+      await this.loadMissingDishes();
+    } catch (err: any) {
+      this.toastService.show(
+        err?.error?.message || 'No se pudo vincular el platillo',
+        'error',
+      );
+    } finally {
+      this.isLinking.set(false);
+    }
+  }
+
+  async removeAlias(aliasSlug: string): Promise<void> {
+    if (this.unlinkingAlias()) return;
+    this.unlinkingAlias.set(aliasSlug);
+    try {
+      await this.dishImageService.unlinkDishAlias(aliasSlug);
+      this.toastService.show('Vínculo eliminado', 'success');
+      if (this.hasLoadedMissing()) {
+        this.loadMissingDishes();
+      }
+    } catch {
+      this.toastService.show('No se pudo eliminar el vínculo', 'error');
+    } finally {
+      this.unlinkingAlias.set(null);
     }
   }
 }

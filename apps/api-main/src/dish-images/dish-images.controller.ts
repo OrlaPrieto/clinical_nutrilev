@@ -57,6 +57,27 @@ export class DishImagesController {
   }
 
   /**
+   * Links a dish name/variant as an alias to an existing catalog image in R2 manifest.json.
+   */
+  @Post('aliases')
+  @UseGuards(AdminGuard)
+  async linkDishAlias(
+    @Body('dishName') dishName: string,
+    @Body('targetSlug') targetSlug: string,
+  ) {
+    return this.dishImagesService.linkDishAlias(dishName, targetSlug);
+  }
+
+  /**
+   * Removes an alias from R2 manifest.json.
+   */
+  @Delete('aliases/:aliasSlug')
+  @UseGuards(AdminGuard)
+  async unlinkDishAlias(@Param('aliasSlug') aliasSlug: string) {
+    return this.dishImagesService.unlinkDishAlias(aliasSlug);
+  }
+
+  /**
    * Renames an existing dish image in Cloudflare R2 and updates manifest.json.
    */
   @Patch(':slug')

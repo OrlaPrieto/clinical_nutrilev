@@ -173,9 +173,11 @@ async function main() {
 
   let s3 = null;
   let PutObjectCommand = null;
+  let GetObjectCommand = null;
   if (!args.dryRun) {
     const s3Module = require('@aws-sdk/client-s3');
     PutObjectCommand = s3Module.PutObjectCommand;
+    GetObjectCommand = s3Module.GetObjectCommand;
     s3 = new s3Module.S3Client({
       region: 'auto',
       endpoint: r2Endpoint,
@@ -275,11 +277,34 @@ async function main() {
     writeManifest(manifestEntries);
     console.log(`Manifest written to ${MANIFEST_PATH} (${manifestEntries.length} entries).`);
 
-    // Publish live dishes/manifest.json to Cloudflare R2 for dynamic frontend updates
+    // Publish live dishes/manifest.json to Cloudflare R2 while preserving dynamic aliases
+    let existingAliases = {};
+    try {
+      const existingObj = await s3.send(
+        new GetObjectCommand({ Bucket: r2Bucket, Key: 'dishes/manifest.json' })
+      );
+      const raw = await existingObj.Body?.transformToString('utf8');
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed.aliases && typeof parsed.aliases === 'object' && !Array.isArray(parsed.aliases)) {
+        existingAliases = parsed.aliases;
+      }
+    } catch {
+      // No existing manifest or aliases yet
+    }
+
     const sortedForJson = [...manifestEntries].sort((a, b) => a.slug.localeCompare(b.slug));
+    const validSlugs = new Set(sortedForJson.map((e) => e.slug));
+    const preservedAliases = {};
+    for (const [aliasKey, targetSlug] of Object.entries(existingAliases)) {
+      if (aliasKey && targetSlug && aliasKey !== targetSlug && validSlugs.has(targetSlug)) {
+        preservedAliases[aliasKey] = targetSlug;
+      }
+    }
+
     const jsonPayload = JSON.stringify({
       updatedAt: new Date().toISOString(),
       entries: sortedForJson,
+      aliases: preservedAliases,
     });
     await s3.send(
       new PutObjectCommand({
@@ -290,7 +315,9 @@ async function main() {
         CacheControl: 'public, max-age=60, stale-while-revalidate=300',
       })
     );
-    console.log(`Published live manifest to R2: dishes/manifest.json (${sortedForJson.length} entries).`);
+    console.log(
+      `Published live manifest to R2: dishes/manifest.json (${sortedForJson.length} entries, ${Object.keys(preservedAliases).length} aliases).`
+    );
   }
 
   const origMB = (totalOriginalBytes / (1024 * 1024)).toFixed(2);
