@@ -790,55 +790,6 @@ export class PatientDetailComponent implements OnInit {
     this.sendUpdate(updatePayload, false, msg);
   }
 
-  toggleShareConsent() {
-    const currentPatient = this.patient();
-    if (!currentPatient) return;
-
-    const granted = !Boolean(currentPatient.autoriza_compartir_resultados);
-    currentPatient.autoriza_compartir_resultados = granted;
-    currentPatient.fecha_consentimiento_resultados = granted ? new Date().toISOString() : null;
-    if (granted && !currentPatient.alcance_consentimiento_resultados) {
-      currentPatient.alcance_consentimiento_resultados = 'iniciales';
-    }
-    currentPatient.ultima_actualizacion = new Date().toISOString();
-
-    const updatePayload = {
-      email: currentPatient.email,
-      nombre: currentPatient.nombre,
-      autoriza_compartir_resultados: currentPatient.autoriza_compartir_resultados,
-      fecha_consentimiento_resultados: currentPatient.fecha_consentimiento_resultados,
-      alcance_consentimiento_resultados: currentPatient.alcance_consentimiento_resultados,
-      ultima_actualizacion: currentPatient.ultima_actualizacion,
-      action: 'update',
-    };
-
-    const msg = granted
-      ? 'Consentimiento para compartir resultados registrado'
-      : 'Consentimiento para compartir resultados revocado';
-    this.sendUpdate(updatePayload, false, msg);
-  }
-
-  updateShareConsentScope(scope: 'iniciales' | 'primer_nombre' | 'nombre_completo' | 'anonimo') {
-    const currentPatient = this.patient();
-    if (!currentPatient) return;
-
-    currentPatient.alcance_consentimiento_resultados = scope;
-    currentPatient.fecha_consentimiento_resultados = currentPatient.fecha_consentimiento_resultados || new Date().toISOString();
-    currentPatient.ultima_actualizacion = new Date().toISOString();
-
-    const updatePayload = {
-      email: currentPatient.email,
-      nombre: currentPatient.nombre,
-      autoriza_compartir_resultados: true,
-      fecha_consentimiento_resultados: currentPatient.fecha_consentimiento_resultados,
-      alcance_consentimiento_resultados: scope,
-      ultima_actualizacion: currentPatient.ultima_actualizacion,
-      action: 'update',
-    };
-
-    this.sendUpdate(updatePayload, false, 'Alcance de consentimiento actualizado');
-  }
-
   private async sendUpdate(payload: any, exitEditMode: boolean, successMessage: string = 'Cambios guardados correctamente') {
     try {
       await this.patientService.addPatientEntry(payload);

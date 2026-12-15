@@ -52,6 +52,8 @@ export class ClinicalAnalyticsPage implements OnInit {
   // Parte A (Gestión) state
   tableFilter = signal<PatientTableFilter>('all');
   searchTerm = signal<string>('');
+  currentPage = signal<number>(1);
+  pageSize = signal<number>(10);
   evolutionMetric = signal<EvolutionMetric>('weight');
   evolutionPeriod = signal<EvolutionPeriod>('6m');
   portfolioAccordionOpen = signal<boolean>(false);
@@ -149,6 +151,24 @@ export class ClinicalAnalyticsPage implements OnInit {
     });
   });
 
+  totalFilteredCount = computed(() => this.filteredPatients().length);
+  totalPages = computed(() => Math.max(1, Math.ceil(this.totalFilteredCount() / this.pageSize())));
+  safeCurrentPage = computed(() => Math.min(Math.max(1, this.currentPage()), this.totalPages()));
+
+  paginatedPatients = computed(() => {
+    const p = this.safeCurrentPage();
+    const sz = this.pageSize();
+    return this.filteredPatients().slice((p - 1) * sz, p * sz);
+  });
+
+  paginationRangeLabel = computed(() => {
+    const total = this.totalFilteredCount();
+    if (total === 0) return '0 resultados';
+    const start = (this.safeCurrentPage() - 1) * this.pageSize() + 1;
+    const end = Math.min(total, this.safeCurrentPage() * this.pageSize());
+    return `Mostrando ${start}–${end} de ${total}`;
+  });
+
   // Evolution SVG Line Chart
   lineChartData = computed(() => {
     const raw = this.evolutionSeries();
@@ -169,6 +189,12 @@ export class ClinicalAnalyticsPage implements OnInit {
       fat: '%',
       muscle: 'kg',
       waist: 'cm',
+    };
+    const metricTitleMap: Record<EvolutionMetric, string> = {
+      weight: 'Peso promedio de pacientes',
+      fat: '% de grasa corporal promedio',
+      muscle: 'Masa muscular promedio',
+      waist: 'Cintura promedio',
     };
     const colorMap: Record<EvolutionMetric, string> = {
       weight: '#C81E57',
@@ -197,7 +223,42 @@ export class ClinicalAnalyticsPage implements OnInit {
         maxVal: 0,
         unit: unitMap[metric],
         color: colorMap[metric],
+        metricTitle: metricTitleMap[metric],
+        deltaLabel: '',
+        isFavorable: null as boolean | null,
       };
+    }
+
+    const firstPt = validPoints[0];
+    const lastPt = validPoints[validPoints.length - 1];
+    const rawDelta = this.cleanZero(Number((lastPt.value - firstPt.value).toFixed(1)));
+    const absDelta = Math.abs(rawDelta);
+
+    let deltaLabel = 'Sin cambios en el periodo';
+    let isFavorable: boolean | null = null;
+    if (rawDelta !== 0) {
+      const gained = rawDelta > 0;
+      if (metric === 'weight') {
+        deltaLabel = gained
+          ? `+${absDelta} kg de peso ganado (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} kg de peso perdido (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      } else if (metric === 'fat') {
+        deltaLabel = gained
+          ? `+${absDelta}% de grasa aumentada (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta}% de grasa perdida (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      } else if (metric === 'muscle') {
+        deltaLabel = gained
+          ? `+${absDelta} kg de músculo ganado (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} kg de músculo perdido (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = gained;
+      } else {
+        deltaLabel = gained
+          ? `+${absDelta} cm de cintura ganados (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} cm de cintura perdidos (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      }
     }
 
     const vals = validPoints.map((p) => p.value);
@@ -210,8 +271,8 @@ export class ClinicalAnalyticsPage implements OnInit {
 
     const svgW = 640;
     const svgH = 200;
-    const padX = 42;
-    const padY = 22;
+    const padX = 48;
+    const padY = 24;
     const plotW = svgW - padX * 2;
     const plotH = svgH - padY * 2;
 
@@ -236,6 +297,9 @@ export class ClinicalAnalyticsPage implements OnInit {
       maxVal: this.cleanZero(rawMax),
       unit: unitMap[metric],
       color: colorMap[metric],
+      metricTitle: metricTitleMap[metric],
+      deltaLabel,
+      isFavorable,
     };
   });
 
@@ -372,8 +436,29 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   applyActionFilter(filter: PatientTableFilter) {
     this.tableFilter.set(this.tableFilter() === filter ? 'all' : filter);
+    this.currentPage.set(1);
     const tableEl = document.getElementById('patients-table-section');
     tableEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  setTableFilter(filter: PatientTableFilter) {
+    this.tableFilter.set(filter);
+    this.currentPage.set(1);
+  }
+
+  onSearchChange(term: string) {
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
+  }
+
+  setPageSize(size: number) {
+    this.pageSize.set(Number(size) || 10);
+    this.currentPage.set(1);
+  }
+
+  goToPage(page: number) {
+    const clamped = Math.max(1, Math.min(this.totalPages(), page));
+    this.currentPage.set(clamped);
   }
 
   async openPatientDetail(row: any) {
@@ -516,6 +601,27 @@ export class ClinicalAnalyticsPage implements OnInit {
       case 'in_progress': return 'bg-slate-500/10 text-nutri-text';
       default: return 'bg-slate-500/10 text-nutri-muted';
     }
+  }
+
+  getSparklineColor(row: any): string {
+    if (row.status === 'achieved') return '#10B981'; // Emerald (achieved)
+    if (row.status === 'almost') return '#F59E0B'; // Amber (almost achieved)
+
+    const isMuscle = row.goalType === 'subir_musculo';
+    const goingWorse =
+      row.status === 'stalled' ||
+      (row.recentDelta !== null &&
+        row.recentDelta !== undefined &&
+        (isMuscle ? row.recentDelta < -0.1 : row.recentDelta > 0.1));
+    if (goingWorse) return '#EF4444'; // Red (getting worse / stalled)
+
+    const goingBetter =
+      row.recentDelta !== null &&
+      row.recentDelta !== undefined &&
+      (isMuscle ? row.recentDelta > 0.1 : row.recentDelta < -0.1);
+    if (goingBetter) return '#10B981'; // Emerald (improving)
+
+    return '#94A3B8'; // Neutral slate (flat / no goal)
   }
 
   getSparklinePoints(values: number[]): string {

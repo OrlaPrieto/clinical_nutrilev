@@ -166,30 +166,6 @@
                                     [ngClass]="!patient()?.dado_de_baja ? 'bg-blue-500 text-white shadow-2xs' : 'bg-rose-500 text-white shadow-2xs'">
                                 <span>{{ patient()?.dado_de_baja ? 'Baja' : 'Activo' }}</span>
                             </button>
-
-                            <!-- Results Sharing Consent Toggle -->
-                            <button type="button"
-                                    (click)="toggleShareConsent()"
-                                    [title]="patient()?.autoriza_compartir_resultados
-                                      ? 'Autoriza compartir resultados desde ' + (patient()?.fecha_consentimiento_resultados | date:'dd/MM/yyyy')
-                                      : 'Sin autorización para compartir resultados en redes'"
-                                    class="px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
-                                    [ngClass]="patient()?.autoriza_compartir_resultados ? 'bg-[#C81E57] text-white shadow-2xs' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'">
-                                <app-a-icon name="verified_user" size="11px"></app-a-icon>
-                                <span>Compartir {{ patient()?.autoriza_compartir_resultados ? 'SÍ' : 'NO' }}</span>
-                            </button>
-
-                            @if (patient()?.autoriza_compartir_resultados) {
-                                <select [ngModel]="patient()?.alcance_consentimiento_resultados || 'iniciales'"
-                                        (ngModelChange)="updateShareConsentScope($event)"
-                                        aria-label="Alcance del consentimiento para compartir resultados"
-                                        class="px-2 py-1 rounded-lg bg-white dark:bg-[#1a1a1f] text-[10px] font-semibold text-nutri-text dark:text-slate-200 border border-slate-200/80 dark:border-white/10 outline-none cursor-pointer">
-                                    <option value="iniciales">Iniciales</option>
-                                    <option value="primer_nombre">Primer nombre</option>
-                                    <option value="nombre_completo">Nombre completo</option>
-                                    <option value="anonimo">Paciente #</option>
-                                </select>
-                            }
                         </div>
                     }
                 </div>
