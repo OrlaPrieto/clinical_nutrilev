@@ -1303,6 +1303,39 @@
                     </button>
                 </div>
 
+                <!-- App Version & Manual Update Check -->
+                <div class="pt-4 border-t border-nutri-border/[0.08]">
+                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold text-nutri-text block truncate">Nutrilev v{{ pwaUpdateService.currentVersion }}</span>
+                            <span class="text-[11px] text-nutri-muted block truncate">
+                                {{ pwaUpdateService.updateAvailable() ? 'Actualización lista para instalar' : 'Versión instalada' }}
+                            </span>
+                        </div>
+                        @if (pwaUpdateService.updateAvailable()) {
+                            <button type="button"
+                                    [disabled]="pwaUpdateService.isUpdating()"
+                                    (click)="pwaUpdateService.activateUpdate()"
+                                    class="touch-target px-3.5 h-9 rounded-xl bg-nutri-rose-solid text-white text-xs font-bold shadow-sm active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-75">
+                                <app-a-icon [name]="pwaUpdateService.isUpdating() ? 'sync' : 'system_update'"
+                                            size="15px"
+                                            [customClass]="pwaUpdateService.isUpdating() ? 'animate-spin' : ''"></app-a-icon>
+                                <span>{{ pwaUpdateService.isUpdating() ? 'Actualizando' : 'Actualizar' }}</span>
+                            </button>
+                        } @else {
+                            <button type="button"
+                                    [disabled]="pwaUpdateService.isChecking()"
+                                    (click)="pwaUpdateService.checkForUpdate(true)"
+                                    class="touch-target px-3 h-9 rounded-xl bg-nutri-surface text-nutri-text border border-nutri-border/[0.1] text-xs font-semibold active:scale-95 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-60">
+                                <app-a-icon name="sync"
+                                            size="15px"
+                                            [customClass]="pwaUpdateService.isChecking() ? 'animate-spin text-nutri-rose' : 'text-nutri-muted'"></app-a-icon>
+                                <span>{{ pwaUpdateService.isChecking() ? 'Buscando...' : 'Buscar' }}</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
                 <!-- Safe Logout Action -->
                 <div class="pt-4 border-t border-nutri-border/[0.08]">
                     @if (!showLogoutConfirm()) {

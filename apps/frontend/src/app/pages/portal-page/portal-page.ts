@@ -11,6 +11,7 @@ import { PortalIconComponent, PortalIconName } from '../../shared/components/ato
 import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
 import { NUTRI_ILLUSTRATIONS, getMilestoneIllustration } from '../../shared/constants/nutri-illustrations';
 import { ThemeService } from '../../shared/services/theme.service';
+import { PwaUpdateService } from '../../shared/services/pwa-update.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
 import { AppointmentService, Appointment } from '../../services/appointment.service';
@@ -142,6 +143,7 @@ export class PortalPage implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private patientService = inject(PatientService);
   public themeService = inject(ThemeService);
+  public pwaUpdateService = inject(PwaUpdateService);
   public accessibilityService = inject(AccessibilityService);
   private storageService = inject(StorageService);
   private pushService = inject(PushNotificationService);
