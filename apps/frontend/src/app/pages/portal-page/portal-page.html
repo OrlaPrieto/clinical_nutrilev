@@ -1256,17 +1256,17 @@
                             <div class="grid grid-cols-3 gap-2">
                                 <button type="button" (click)="accessibilityService.setFontSize('normal')"
                                         class="touch-target rounded-xl border text-xs font-bold transition-all active:scale-95 cursor-pointer"
-                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'normal' ? 'bg-nutri-rose text-white border-nutri-rose' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
+                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'normal' ? 'bg-nutri-rose-solid text-white border-nutri-rose-solid' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
                                     Normal (A)
                                 </button>
                                 <button type="button" (click)="accessibilityService.setFontSize('large')"
                                         class="touch-target rounded-xl border text-sm font-bold transition-all active:scale-95 cursor-pointer"
-                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'large' ? 'bg-nutri-rose text-white border-nutri-rose' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
+                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'large' ? 'bg-nutri-rose-solid text-white border-nutri-rose-solid' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
                                     Grande (A+)
                                 </button>
                                 <button type="button" (click)="accessibilityService.setFontSize('extra-large')"
                                         class="touch-target rounded-xl border text-base font-bold transition-all active:scale-95 cursor-pointer"
-                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'extra-large' ? 'bg-nutri-rose text-white border-nutri-rose' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
+                                        [ngClass]="(accessibilityService.fontSize$ | async) === 'extra-large' ? 'bg-nutri-rose-solid text-white border-nutri-rose-solid' : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.08]'">
                                     Extra (A++)
                                 </button>
                             </div>

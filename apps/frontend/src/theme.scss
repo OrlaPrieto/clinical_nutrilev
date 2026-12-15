@@ -64,8 +64,8 @@
 }
 
 // 2. LIGHT ACCENT: SALVIA (VERDE ORGÁNICO)
-:root[data-accent="sage"],
-.theme-vibrant {
+:root:not(.dark)[data-accent="sage"],
+:root:not(.dark).theme-vibrant {
   --nutri-rose-rgb: 74 107 93; // #4A6B5D Sage Green
   --nutri-rose-light-rgb: 118 160 140; // #76A08C Soft Sage
   --nutri-rose-soft-rgb: 194 214 204;
@@ -89,8 +89,8 @@
 }
 
 // 3. LIGHT ACCENT: LAVANDA (ÍNDIGO ZEN)
-:root[data-accent="lavender"],
-.theme-purple {
+:root:not(.dark)[data-accent="lavender"],
+:root:not(.dark).theme-purple {
   --nutri-rose-rgb: 92 107 192; // #5C6BC0 Indigo Lavender
   --nutri-rose-light-rgb: 147 158 218;
   --nutri-rose-soft-rgb: 197 202 233;
@@ -114,7 +114,7 @@
 }
 
 // 4. DARK BASE + DEFAULT ACCENT: CLÁSICO (ROSA NUTRILEV OSCURO)
-.dark {
+:root.dark {
   color-scheme: dark;
 
   // Unified 3-level Dark Surface Scale
@@ -153,10 +153,13 @@
 }
 
 // 5. DARK ACCENT: SALVIA OSCURO
-.dark[data-accent="sage"] {
+:root.dark[data-accent="sage"] {
   --nutri-bg-rgb: 13 18 16; // #0D1210 Deep Forest Slate
+  --nutri-text-rgb: 240 247 244; // Crisp soft mint-white
+  --nutri-muted-rgb: 148 175 163; // Readable sage-slate
   --nutri-surface-rgb: 21 28 25; // #151C19
   --nutri-surface-elevated-rgb: 31 41 37; // #1F2925
+  --nutri-border-rgb: 255 255 255;
   --nutri-rose-extra-rgb: 26 36 32;
 
   --nutri-rose-rgb: 123 196 166; // #7BC4A6 Luminous Sage (WCAG AA on dark)
@@ -174,10 +177,13 @@
 }
 
 // 6. DARK ACCENT: LAVANDA OSCURO
-.dark[data-accent="lavender"] {
+:root.dark[data-accent="lavender"] {
   --nutri-bg-rgb: 14 15 23; // #0E0F17 Deep Midnight Indigo
+  --nutri-text-rgb: 241 243 255; // Crisp soft indigo-white
+  --nutri-muted-rgb: 156 163 196; // Readable lavender-slate
   --nutri-surface-rgb: 23 24 36; // #171824
   --nutri-surface-elevated-rgb: 34 36 52; // #222434
+  --nutri-border-rgb: 255 255 255;
   --nutri-rose-extra-rgb: 30 32 48;
 
   --nutri-rose-rgb: 165 180 252; // #A5B4FC Luminous Lavender (WCAG AA on dark)
