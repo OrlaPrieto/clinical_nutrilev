@@ -15,8 +15,8 @@ const extract = (name) => {
   return match ? match[1] : null;
 };
 
-const appVersion = extract('APP_VERSION') || '1.0.0';
-const patientVersion = extract('PATIENT_VERSION') || appVersion;
+const patientVersion = extract('PATIENT_VERSION') || extract('APP_VERSION') || '1.0.0';
+const appVersion = extract('APP_VERSION') || patientVersion;
 const adminVersion = extract('ADMIN_VERSION') || appVersion;
 
 const ngswConfig = JSON.parse(fs.readFileSync(ngswFile, 'utf8'));
