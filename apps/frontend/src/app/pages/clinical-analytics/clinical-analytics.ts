@@ -179,22 +179,28 @@ export class ClinicalAnalyticsPage implements OnInit {
     const sliced = raw.slice(-sliceCount);
 
     const fieldMap: Record<EvolutionMetric, string> = {
-      weight: 'avgWeightKg',
-      fat: 'avgFatPct',
-      muscle: 'avgMuscleKg',
-      waist: 'avgWaistCm',
+      weight: 'weightLostKg',
+      fat: 'fatLostKg',
+      muscle: 'muscleGainedKg',
+      waist: 'waistLostCm',
     };
     const unitMap: Record<EvolutionMetric, string> = {
       weight: 'kg',
-      fat: '%',
+      fat: 'kg',
       muscle: 'kg',
       waist: 'cm',
     };
+    const signMap: Record<EvolutionMetric, string> = {
+      weight: '−',
+      fat: '−',
+      muscle: '+',
+      waist: '−',
+    };
     const metricTitleMap: Record<EvolutionMetric, string> = {
-      weight: 'Peso promedio de pacientes',
-      fat: '% de grasa corporal promedio',
-      muscle: 'Masa muscular promedio',
-      waist: 'Cintura promedio',
+      weight: 'Peso perdido por mes',
+      fat: 'Grasa perdida por mes',
+      muscle: 'Músculo ganado por mes',
+      waist: 'Cintura reducida por mes',
     };
     const colorMap: Record<EvolutionMetric, string> = {
       weight: '#C81E57',
@@ -204,24 +210,26 @@ export class ClinicalAnalyticsPage implements OnInit {
     };
 
     const key = fieldMap[metric];
-    const validPoints = sliced
+    // Keep months that had at least 1 measurement (or positive delta)
+    const activeMonths = sliced
+      .filter((item) => (item.measurementsCount || 0) > 0 || (item[key] || 0) > 0)
       .map((item) => ({
         monthKey: item.monthKey,
         label: item.label,
         fullLabel: item.fullLabel,
-        value: item[key] as number | null,
-      }))
-      .filter((p): p is { monthKey: string; label: string; fullLabel: string; value: number } => p.value !== null);
+        value: this.cleanZero(Number(item[key] || 0)),
+      }));
 
-    if (validPoints.length < 3) {
+    if (activeMonths.length < 3) {
       return {
         hasEnoughPoints: false,
-        points: validPoints,
+        points: activeMonths,
         polyline: '',
-        coords: [] as Array<{ x: number; y: number; label: string; value: number }>,
+        coords: [] as Array<{ x: number; y: number; label: string; value: number; formatted: string }>,
         minVal: 0,
         maxVal: 0,
         unit: unitMap[metric],
+        sign: signMap[metric],
         color: colorMap[metric],
         metricTitle: metricTitleMap[metric],
         deltaLabel: '',
@@ -229,73 +237,64 @@ export class ClinicalAnalyticsPage implements OnInit {
       };
     }
 
-    const firstPt = validPoints[0];
-    const lastPt = validPoints[validPoints.length - 1];
-    const rawDelta = this.cleanZero(Number((lastPt.value - firstPt.value).toFixed(1)));
-    const absDelta = Math.abs(rawDelta);
+    const firstPt = activeMonths[0];
+    const lastPt = activeMonths[activeMonths.length - 1];
+    const totalSum = this.cleanZero(
+      Number(activeMonths.reduce((acc, p) => acc + p.value, 0).toFixed(1)),
+    );
 
-    let deltaLabel = 'Sin cambios en el periodo';
+    let deltaLabel = 'Sin cambios registrados en el periodo';
     let isFavorable: boolean | null = null;
-    if (rawDelta !== 0) {
-      const gained = rawDelta > 0;
+    if (totalSum > 0) {
+      isFavorable = true;
       if (metric === 'weight') {
-        deltaLabel = gained
-          ? `+${absDelta} kg de peso ganado (${firstPt.label} → ${lastPt.label})`
-          : `−${absDelta} kg de peso perdido (${firstPt.label} → ${lastPt.label})`;
-        isFavorable = !gained;
+        deltaLabel = `Total: −${totalSum} kg de peso perdido (${firstPt.label} → ${lastPt.label})`;
       } else if (metric === 'fat') {
-        deltaLabel = gained
-          ? `+${absDelta}% de grasa aumentada (${firstPt.label} → ${lastPt.label})`
-          : `−${absDelta}% de grasa perdida (${firstPt.label} → ${lastPt.label})`;
-        isFavorable = !gained;
+        deltaLabel = `Total: −${totalSum} kg de grasa perdida (${firstPt.label} → ${lastPt.label})`;
       } else if (metric === 'muscle') {
-        deltaLabel = gained
-          ? `+${absDelta} kg de músculo ganado (${firstPt.label} → ${lastPt.label})`
-          : `−${absDelta} kg de músculo perdido (${firstPt.label} → ${lastPt.label})`;
-        isFavorable = gained;
+        deltaLabel = `Total: +${totalSum} kg de músculo ganado (${firstPt.label} → ${lastPt.label})`;
       } else {
-        deltaLabel = gained
-          ? `+${absDelta} cm de cintura ganados (${firstPt.label} → ${lastPt.label})`
-          : `−${absDelta} cm de cintura perdidos (${firstPt.label} → ${lastPt.label})`;
-        isFavorable = !gained;
+        deltaLabel = `Total: −${totalSum} cm de cintura reducidos (${firstPt.label} → ${lastPt.label})`;
       }
     }
 
-    const vals = validPoints.map((p) => p.value);
-    const rawMin = Math.min(...vals);
-    const rawMax = Math.max(...vals);
-    const pad = Math.max(0.5, (rawMax - rawMin) * 0.15);
-    const minVal = this.cleanZero(rawMin - pad);
-    const maxVal = this.cleanZero(rawMax + pad);
-    const range = maxVal - minVal || 1;
+    const vals = activeMonths.map((p) => p.value);
+    const rawMin = 0;
+    const rawMax = Math.max(1, ...vals);
+    const maxVal = this.cleanZero(Number((rawMax * 1.15).toFixed(1)));
+    const range = maxVal - rawMin || 1;
 
     const svgW = 640;
     const svgH = 200;
-    const padX = 48;
+    const padX = 52;
     const padY = 24;
     const plotW = svgW - padX * 2;
     const plotH = svgH - padY * 2;
+    const sign = signMap[metric];
+    const unit = unitMap[metric];
 
-    const coords = validPoints.map((pt, i) => {
-      const x = padX + (i / Math.max(1, validPoints.length - 1)) * plotW;
-      const y = padY + plotH - ((pt.value - minVal) / range) * plotH;
+    const coords = activeMonths.map((pt, i) => {
+      const x = padX + (i / Math.max(1, activeMonths.length - 1)) * plotW;
+      const y = padY + plotH - ((pt.value - rawMin) / range) * plotH;
       return {
         x: Number(x.toFixed(1)),
         y: Number(y.toFixed(1)),
         label: pt.label,
-        value: this.cleanZero(pt.value),
+        value: pt.value,
+        formatted: pt.value > 0 ? `${sign}${pt.value} ${unit}` : `0 ${unit}`,
       };
     });
 
     const polyline = coords.map((c) => `${c.x},${c.y}`).join(' ');
     return {
       hasEnoughPoints: true,
-      points: validPoints,
+      points: activeMonths,
       polyline,
       coords,
-      minVal: this.cleanZero(rawMin),
+      minVal: 0,
       maxVal: this.cleanZero(rawMax),
-      unit: unitMap[metric],
+      unit,
+      sign,
       color: colorMap[metric],
       metricTitle: metricTitleMap[metric],
       deltaLabel,
