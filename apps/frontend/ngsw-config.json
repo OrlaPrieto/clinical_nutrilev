@@ -56,8 +56,8 @@
     }
   ],
   "appData": {
-    "version": "2.1.6",
+    "version": "2.2.0",
     "patientVersion": "2.0.7",
-    "adminVersion": "2.1.6"
+    "adminVersion": "2.2.0"
   }
 }

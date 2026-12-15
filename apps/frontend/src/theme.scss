@@ -41,6 +41,14 @@
   --nutri-gradient-from: #D81B60;
   --nutri-gradient-to: #FF7043;
 
+  // Semantic Clinical Analytics Tokens (WCAG AA >= 4.5:1)
+  --positive: #047857;
+  --positive-soft: rgba(4, 120, 87, 0.10);
+  --attention: #B45309;
+  --attention-soft: rgba(180, 83, 9, 0.11);
+  --brand: #C81E57;
+  --brand-soft: rgba(200, 30, 87, 0.10);
+
   // Seasonal Festive Tokens (Recetario Navideño)
   --seasonal-bg: #102820;
   --seasonal-bg-deep: #0a1a14;
@@ -140,6 +148,14 @@
 
   --nutri-gradient-from: #F48FB1;
   --nutri-gradient-to: #FF8A65;
+
+  // Semantic Clinical Analytics Tokens (Dark Mode, WCAG AA >= 4.5:1)
+  --positive: #34D399;
+  --positive-soft: rgba(52, 211, 153, 0.14);
+  --attention: #FBBF24;
+  --attention-soft: rgba(251, 191, 36, 0.14);
+  --brand: #E11D62;
+  --brand-soft: rgba(225, 29, 98, 0.16);
 
   // Slightly crisper border on dark canvases so seasonal strip separates cleanly
   --seasonal-border: rgba(251, 183, 58, 0.30);
