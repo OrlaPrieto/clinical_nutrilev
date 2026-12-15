@@ -8,7 +8,7 @@ import { AuthService } from './services/auth.service';
 import { DashboardFooterComponent } from './shared/components/organisms/dashboard-footer/dashboard-footer';
 import { PwaBannerComponent } from './shared/components/molecules/pwa-banner/pwa-banner';
 import { PwaUpdateBannerComponent } from './shared/components/molecules/pwa-update-banner/pwa-update-banner';
-import { APP_VERSION } from './version';
+import { ADMIN_VERSION } from './version';
 import { PortalModule } from '@angular/cdk/portal';
 import { AnalyticsService } from './shared/services/analytics.service';
 import { ToastService } from './shared/services/toast.service';
@@ -62,7 +62,7 @@ import { IconComponent } from './shared/components/atoms/icon/icon';
   `,
 })
 export class App implements OnInit {
-  public version = APP_VERSION;
+  public version = ADMIN_VERSION;
   title = 'clinical-nutrilev';
   public authService = inject(AuthService);
   public toastService = inject(ToastService);

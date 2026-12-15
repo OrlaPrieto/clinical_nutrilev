@@ -21,7 +21,9 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2|pdf)"]
+        "files": [
+          "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2|pdf)"
+        ]
       }
     }
   ],
@@ -52,5 +54,10 @@
         "strategy": "performance"
       }
     }
-  ]
+  ],
+  "appData": {
+    "version": "2.1.1",
+    "patientVersion": "2.0.7",
+    "adminVersion": "2.1.1"
+  }
 }
