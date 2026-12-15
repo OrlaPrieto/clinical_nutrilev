@@ -1,24 +1,35 @@
 @use '@angular/material' as mat;
 
-// --- Design Tokens (CSS Variables) ---
-// We use RGB format to allow Tailwind opacity modifiers (/90, etc.)
-:root {
-  --nutri-rose-rgb: 216 27 96; // Brand Pink
-  --nutri-rose-light-rgb: 255 107 155;
-  --nutri-rose-soft-rgb: 255 209 220;
-  --nutri-rose-extra-rgb: 255 240 245;
-  --nutri-bg-rgb: 250 249 246; // Warm White
-  --nutri-text-rgb: 24 24 27; // Crisp Charcoal
-  --nutri-muted-rgb: 100 116 139; // Slate 500
-  --nutri-surface-rgb: 255 255 255; // Primary Card Surface
-  --nutri-surface-elevated-rgb: 244 243 239; // Subtle Inset / Pill Surface
-  --nutri-border-rgb: 15 23 42; // Neutral Border Base (used with low alpha)
+// =========================================================================
+// NUTRILEV 2-AXIS DESIGN TOKENS (Appearance: Light / Dark × Accent Palette)
+// Uses RGB triplets to support Tailwind opacity modifiers (/10, /20, etc.)
+// =========================================================================
 
-  // Resolved colors for standard usage
+// 1. LIGHT BASE + DEFAULT ACCENT: CLÁSICO (ROSA NUTRILEV)
+:root {
+  color-scheme: light;
+
+  // Brand & Accent Tokens
+  --nutri-rose-rgb: 216 27 96; // #D81B60
+  --nutri-rose-light-rgb: 255 107 155; // #FF6B9B
+  --nutri-rose-soft-rgb: 255 209 220; // #FFD1DC
+  --nutri-rose-extra-rgb: 255 240 245; // #FFF0F5
+  --nutri-accent-solid-rgb: 216 27 96; // High-contrast solid fill for white text
+
+  // Surface & Neutral Hierarchy (Light)
+  --nutri-bg-rgb: 250 249 246; // #FAF9F6 Warm White Canvas
+  --nutri-text-rgb: 24 24 27; // #18181B Crisp Charcoal
+  --nutri-muted-rgb: 100 116 139; // #64748B Slate 500
+  --nutri-surface-rgb: 255 255 255; // #FFFFFF Card Surface
+  --nutri-surface-elevated-rgb: 244 243 239; // #F4F3EF Pill / Inset Surface
+  --nutri-border-rgb: 15 23 42; // Neutral border base
+
+  // Resolved Color Tokens
   --nutri-rose: rgb(var(--nutri-rose-rgb));
   --nutri-rose-light: rgb(var(--nutri-rose-light-rgb));
   --nutri-rose-soft: rgb(var(--nutri-rose-soft-rgb));
   --nutri-rose-extra: rgb(var(--nutri-rose-extra-rgb));
+  --nutri-accent-solid: rgb(var(--nutri-accent-solid-rgb));
   --nutri-bg: rgb(var(--nutri-bg-rgb));
   --nutri-text: rgb(var(--nutri-text-rgb));
   --nutri-muted: rgb(var(--nutri-muted-rgb));
@@ -26,21 +37,25 @@
   --nutri-surface-elevated: rgb(var(--nutri-surface-elevated-rgb));
   --nutri-border: rgb(var(--nutri-border-rgb) / 0.08);
 
-  // Theme-tinted Nutrilev card borders & shadows (with crisp top inner sheen)
+  // Coherent Accent Gradients
+  --nutri-gradient-from: #D81B60;
+  --nutri-gradient-to: #FF7043;
+
+  // Theme-tinted card borders & shadows (with subtle top sheen)
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.12);
   --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.28);
   --nutri-card-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.8), 0 2px 10px -2px rgb(var(--nutri-rose-rgb) / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.03);
   --nutri-card-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 8px 20px -6px rgb(var(--nutri-rose-rgb) / 0.14), 0 2px 6px 0 rgb(15 23 42 / 0.04);
 
-  // Soft Hero Greeting Mesh Gradient (Clásico: cream, warm peach, blush rose)
+  // Soft Hero Greeting Mesh Gradient (Clásico Light)
   --nutri-hero-mesh:
     radial-gradient(at 0% 0%, rgba(255, 224, 235, 0.72) 0px, transparent 58%),
     radial-gradient(at 92% 14%, rgba(255, 224, 198, 0.68) 0px, transparent 54%),
     radial-gradient(at 52% 100%, rgba(255, 246, 240, 0.92) 0px, transparent 62%),
     linear-gradient(135deg, #fffdf9 0%, #fff6f3 100%);
-  
+
   // Material 3 Color System Overrides
-  --mat-sys-primary: var(--nutri-rose);
+  --mat-sys-primary: var(--nutri-accent-solid);
   --mat-sys-on-primary: #ffffff;
   --mat-sys-primary-container: var(--nutri-rose-soft);
   --mat-sys-on-primary-container: var(--nutri-rose);
@@ -48,85 +63,136 @@
   --mat-sys-on-surface: var(--nutri-text);
 }
 
+// 2. LIGHT ACCENT: SALVIA (VERDE ORGÁNICO)
+:root[data-accent="sage"],
+.theme-vibrant {
+  --nutri-rose-rgb: 74 107 93; // #4A6B5D Sage Green
+  --nutri-rose-light-rgb: 118 160 140; // #76A08C Soft Sage
+  --nutri-rose-soft-rgb: 194 214 204;
+  --nutri-rose-extra-rgb: 233 242 238;
+  --nutri-accent-solid-rgb: 63 102 86; // #3F6656 WCAG AA white text
+
+  --nutri-bg-rgb: 246 250 247; // #F6FAF7
+  --nutri-text-rgb: 28 45 38;
+  --nutri-muted-rgb: 92 115 104;
+  --nutri-surface-rgb: 255 255 255;
+  --nutri-surface-elevated-rgb: 236 243 239;
+  --nutri-border-rgb: 32 51 43;
+
+  --nutri-gradient-from: #3F6656;
+  --nutri-gradient-to: #6B9E87;
+
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(194, 214, 204, 0.65) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(232, 242, 224, 0.72) 0px, transparent 54%),
+    linear-gradient(135deg, #fbfdfb 0%, #eff6f1 100%);
+}
+
+// 3. LIGHT ACCENT: LAVANDA (ÍNDIGO ZEN)
+:root[data-accent="lavender"],
+.theme-purple {
+  --nutri-rose-rgb: 92 107 192; // #5C6BC0 Indigo Lavender
+  --nutri-rose-light-rgb: 147 158 218;
+  --nutri-rose-soft-rgb: 197 202 233;
+  --nutri-rose-extra-rgb: 234 236 248;
+  --nutri-accent-solid-rgb: 83 97 184; // #5361B8 WCAG AA white text
+
+  --nutri-bg-rgb: 248 248 252; // #F8F8FC
+  --nutri-text-rgb: 30 37 77;
+  --nutri-muted-rgb: 99 107 148;
+  --nutri-surface-rgb: 255 255 255;
+  --nutri-surface-elevated-rgb: 239 240 249;
+  --nutri-border-rgb: 40 53 147;
+
+  --nutri-gradient-from: #5361B8;
+  --nutri-gradient-to: #8B7FE6;
+
+  --nutri-hero-mesh:
+    radial-gradient(at 0% 0%, rgba(197, 202, 233, 0.65) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(233, 226, 249, 0.72) 0px, transparent 54%),
+    linear-gradient(135deg, #fcfbff 0%, #f2f3fb 100%);
+}
+
+// 4. DARK BASE + DEFAULT ACCENT: CLÁSICO (ROSA NUTRILEV OSCURO)
 .dark {
-  --nutri-bg-rgb: 15 15 17; // Softer carbon background (preventing OLED glare/halation)
-  --nutri-text-rgb: 241 245 249; // High readability slate-100 text
-  --nutri-muted-rgb: 148 163 184; // Slate 400
-  --nutri-surface-rgb: 26 26 30; // Elevated Carbon Card Surface
-  --nutri-surface-elevated-rgb: 36 36 42; // Interactive / Pill Surface
-  --nutri-border-rgb: 255 255 255; // Subtle Light Border Base
-  --nutri-rose-extra-rgb: 30 30 36;
-  
-  // Accessible brand pink accent colors for dark mode (WCAG AA 4.5:1+ contrast)
-  --nutri-rose-rgb: 244 143 177; // #F48FB1 (vibrant pastel pink)
-  --nutri-rose-light-rgb: 244 143 177;
+  color-scheme: dark;
+
+  // Unified 3-level Dark Surface Scale
+  --nutri-bg-rgb: 15 15 18; // #0F0F12 Canvas
+  --nutri-text-rgb: 241 245 249; // #F1F5F9 Slate 100
+  --nutri-muted-rgb: 148 163 184; // #94A3B8 Slate 400
+  --nutri-surface-rgb: 24 24 29; // #18181D Cards & Modals
+  --nutri-surface-elevated-rgb: 35 35 42; // #23232A Pills & Controls
+  --nutri-border-rgb: 255 255 255;
+
+  // WCAG AA Accessible Dark Accents (pastel for text, rich solid for white-text buttons)
+  --nutri-rose-rgb: 244 143 177; // #F48FB1 Readable on dark surface
+  --nutri-rose-light-rgb: 248 187 208;
   --nutri-rose-soft-rgb: 252 228 236;
+  --nutri-rose-extra-rgb: 34 30 38;
+  --nutri-accent-solid-rgb: 225 29 98; // #E11D62 High contrast with white text
+
+  --nutri-gradient-from: #F48FB1;
+  --nutri-gradient-to: #FF8A65;
 
   // Subtle dark-mode tinted border & top sheen
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.14);
   --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.30);
-  --nutri-card-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
-  --nutri-card-shadow-hover: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(var(--nutri-rose-rgb) / 0.16), inset 0 1px 0 0 rgb(255 255 255 / 0.09);
+  --nutri-card-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.48), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --nutri-card-shadow-hover: 0 8px 24px -4px rgb(0 0 0 / 0.58), 0 0 0 1px rgb(var(--nutri-rose-rgb) / 0.18), inset 0 1px 0 0 rgb(255 255 255 / 0.09);
 
-  // Dark Hero Greeting Mesh Gradient
+  // Dark Hero Greeting Mesh Gradient (Clásico Dark)
   --nutri-hero-mesh:
     radial-gradient(at 0% 0%, rgba(244, 143, 177, 0.14) 0px, transparent 58%),
     radial-gradient(at 92% 14%, rgba(255, 138, 101, 0.11) 0px, transparent 55%),
-    linear-gradient(135deg, #1f1e24 0%, #17171c 100%);
-  
+    linear-gradient(135deg, #1d1b22 0%, #15151a 100%);
+
   // Material 3 Palette Overrides for Dark Mode
-  --mat-sys-surface: #1A1A1E; // Softer elevated cards background
-  --mat-sys-on-surface: #f1f5f9;
+  --mat-sys-surface: var(--nutri-surface);
+  --mat-sys-on-surface: var(--nutri-text);
 }
 
-// Nutri-Sage Organic Theme (Verde Salvia)
-.theme-vibrant {
-  --nutri-rose-rgb: 74 107 93; // Sage Green
-  --nutri-rose-light-rgb: 140 174 158;
-  --nutri-rose-soft-rgb: 194 214 204;
-  --nutri-rose-extra-rgb: 233 242 238;
-  --nutri-bg-rgb: 248 250 248;
-  --nutri-text-rgb: 32 51 43;
-  --nutri-muted-rgb: 92 115 104;
-  --nutri-surface-rgb: 255 255 255;
-  --nutri-surface-elevated-rgb: 238 244 240;
-  --nutri-border-rgb: 32 51 43;
+// 5. DARK ACCENT: SALVIA OSCURO
+.dark[data-accent="sage"] {
+  --nutri-bg-rgb: 13 18 16; // #0D1210 Deep Forest Slate
+  --nutri-surface-rgb: 21 28 25; // #151C19
+  --nutri-surface-elevated-rgb: 31 41 37; // #1F2925
+  --nutri-rose-extra-rgb: 26 36 32;
 
-  --mat-sys-primary: var(--nutri-rose);
-  --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: var(--nutri-rose-extra);
+  --nutri-rose-rgb: 123 196 166; // #7BC4A6 Luminous Sage (WCAG AA on dark)
+  --nutri-rose-light-rgb: 162 217 194;
+  --nutri-rose-soft-rgb: 205 236 223;
+  --nutri-accent-solid-rgb: 54 128 99; // #368063 Rich Sage for white text
 
-  // Sage Hero Greeting Mesh Gradient
+  --nutri-gradient-from: #7BC4A6;
+  --nutri-gradient-to: #5EEAD4;
+
   --nutri-hero-mesh:
-    radial-gradient(at 0% 0%, rgba(194, 214, 204, 0.65) 0px, transparent 58%),
-    radial-gradient(at 92% 14%, rgba(232, 242, 224, 0.72) 0px, transparent 54%),
-    linear-gradient(135deg, #fbfdfb 0%, #f1f7f3 100%);
+    radial-gradient(at 0% 0%, rgba(123, 196, 166, 0.15) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(94, 234, 212, 0.10) 0px, transparent 55%),
+    linear-gradient(135deg, #17211d 0%, #121816 100%);
 }
 
-// Nutri-Lavender Zen Theme (Morado Zen)
-.theme-purple {
-  --nutri-rose-rgb: 92 107 192; // Lavender
-  --nutri-rose-light-rgb: 159 168 218;
-  --nutri-rose-soft-rgb: 197 202 233;
-  --nutri-rose-extra-rgb: 232 234 246;
-  --nutri-bg-rgb: 250 249 252;
-  --nutri-text-rgb: 30 37 77;
-  --nutri-muted-rgb: 99 107 148;
-  --nutri-surface-rgb: 255 255 255;
-  --nutri-surface-elevated-rgb: 240 241 249;
-  --nutri-border-rgb: 40 53 147;
+// 6. DARK ACCENT: LAVANDA OSCURO
+.dark[data-accent="lavender"] {
+  --nutri-bg-rgb: 14 15 23; // #0E0F17 Deep Midnight Indigo
+  --nutri-surface-rgb: 23 24 36; // #171824
+  --nutri-surface-elevated-rgb: 34 36 52; // #222434
+  --nutri-rose-extra-rgb: 30 32 48;
 
-  --mat-sys-primary: var(--nutri-rose);
-  --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: var(--nutri-rose-light);
+  --nutri-rose-rgb: 165 180 252; // #A5B4FC Luminous Lavender (WCAG AA on dark)
+  --nutri-rose-light-rgb: 199 210 254;
+  --nutri-rose-soft-rgb: 224 231 255;
+  --nutri-accent-solid-rgb: 92 103 224; // #5C67E0 Rich Indigo for white text
 
-  // Lavender Hero Greeting Mesh Gradient
+  --nutri-gradient-from: #A5B4FC;
+  --nutri-gradient-to: #C4B5FD;
+
   --nutri-hero-mesh:
-    radial-gradient(at 0% 0%, rgba(197, 202, 233, 0.65) 0px, transparent 58%),
-    radial-gradient(at 92% 14%, rgba(233, 226, 249, 0.72) 0px, transparent 54%),
-    linear-gradient(135deg, #fcfbff 0%, #f3f4fb 100%);
+    radial-gradient(at 0% 0%, rgba(165, 180, 252, 0.15) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(196, 181, 253, 0.11) 0px, transparent 55%),
+    linear-gradient(135deg, #1a1b2a 0%, #131420 100%);
 }
-
 
 // --- Angular Material Theme Configuration ---
 @include mat.core();
@@ -139,17 +205,17 @@ $nutri-theme: mat.define-theme((
 
 @include mat.all-component-themes($nutri-theme);
 
-// --- global mdc overrides ---
+// --- Global MDC Overrides ---
 .mat-mdc-form-field {
   --mdc-filled-form-field-container-color: transparent !important;
   --mdc-filled-form-field-focus-active-indicator-color: var(--nutri-rose) !important;
 }
 
 .dark {
-  --mat-datepicker-calendar-container-background-color: #111111;
+  --mat-datepicker-calendar-container-background-color: var(--nutri-surface);
   --mat-datepicker-calendar-body-label-text-color: var(--nutri-text);
-  
+
   .mat-calendar-body-cell-content {
-      color: var(--nutri-text) !important;
+    color: var(--nutri-text) !important;
   }
 }
