@@ -1,0 +1,137 @@
+@if (isVisible()) {
+  @if (!isMinimized()) {
+    <!-- Compact Seasonal Strip (68-76px height, subordinate to Menu & Shopping List) -->
+    <div class="seasonal-strip-enter relative flex items-center rounded-[1.5rem] overflow-hidden border border-[color:var(--seasonal-border)] transition-transform duration-200 active:scale-[0.99]"
+         style="background: linear-gradient(125deg, var(--seasonal-bg-deep) 0%, var(--seasonal-bg) 68%, #153127 100%);">
+      <!-- Subtle Festive Texture Overlay -->
+      <img [src]="config().bannerImage"
+           alt=""
+           aria-hidden="true"
+           loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover object-right opacity-[0.18] pointer-events-none select-none" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#091712]/90 via-[#0e221b]/75 to-transparent pointer-events-none"></div>
+
+      <!-- Main Touchable Strip Area -->
+      <button type="button"
+              (click)="openSheet()"
+              [attr.aria-label]="'Abrir ' + config().title.toLowerCase()"
+              class="relative z-10 flex-1 min-w-0 min-h-[70px] py-2.5 pl-3.5 pr-1 flex items-center gap-3 text-left cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--seasonal-accent)] rounded-l-[1.5rem]">
+        <!-- Circular Festive Thumbnail -->
+        <div class="w-11 h-11 rounded-full overflow-hidden shrink-0 ring-1 ring-[var(--seasonal-accent)]/45 bg-[#091712]">
+          <img [src]="config().bannerImage"
+               alt=""
+               aria-hidden="true"
+               loading="lazy"
+               class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Center: Badge + Title + Subtitle -->
+        <div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[10px] font-bold tracking-wide uppercase text-[var(--seasonal-accent)] leading-none truncate">
+              {{ config().badge }}
+            </span>
+          </div>
+          <p class="text-sm font-semibold text-white leading-tight truncate">
+            {{ config().title }}
+          </p>
+          <p class="text-[11px] text-emerald-100/85 leading-tight truncate">
+            {{ config().subtitle }}
+          </p>
+        </div>
+
+        <!-- Right Golden Chevron -->
+        <app-a-icon name="chevron_right"
+                    size="20px"
+                    customClass="text-[var(--seasonal-accent)] shrink-0"></app-a-icon>
+      </button>
+
+      <!-- Discrete Minimize Button (44x44px touch target) -->
+      <button type="button"
+              (click)="minimizeStrip()"
+              aria-label="Minimizar recetario navideño"
+              class="relative z-10 touch-target w-11 h-11 shrink-0 mr-1 rounded-full flex items-center justify-center text-emerald-100/65 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--seasonal-accent)]">
+        <app-a-icon name="close" size="16px"></app-a-icon>
+      </button>
+    </div>
+  } @else {
+    <!-- Minimized Left-Aligned Chip -->
+    <div class="seasonal-strip-enter flex justify-start">
+      <button type="button"
+              (click)="openSheet()"
+              [attr.aria-label]="'Abrir ' + config().title.toLowerCase()"
+              class="touch-target inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border border-[color:var(--seasonal-border)] text-white active:scale-95 transition-transform cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--seasonal-accent)]"
+              style="background: linear-gradient(125deg, var(--seasonal-bg-deep) 0%, var(--seasonal-bg) 100%);">
+        <span class="w-7 h-7 rounded-full overflow-hidden ring-1 ring-[var(--seasonal-accent)]/50 shrink-0">
+          <img [src]="config().bannerImage"
+               alt=""
+               aria-hidden="true"
+               loading="lazy"
+               class="w-full h-full object-cover" />
+        </span>
+        <span class="text-xs font-semibold tracking-tight text-white">{{ config().chipLabel }}</span>
+        <app-a-icon name="chevron_right" size="16px" customClass="text-[var(--seasonal-accent)]"></app-a-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Seasonal Recipe Bottom Sheet (Password + External Link) -->
+  <app-m-bottom-sheet
+    [open]="isSheetOpen()"
+    [title]="config().title"
+    [subtitle]="config().subtitle"
+    zIndexClass="z-[115]"
+    (closed)="closeSheet()">
+    <div sheet-icon
+         class="w-11 h-11 rounded-full overflow-hidden ring-2 ring-[var(--seasonal-accent)]/50 shrink-0 bg-[#091712]">
+      <img [src]="config().bannerImage"
+           [alt]="config().title"
+           class="w-full h-full object-cover" />
+    </div>
+
+    <div class="space-y-4">
+      <!-- Read-Only Monospace Password Field + Copy Button -->
+      <div class="space-y-2">
+        <label for="seasonal-recipe-password" class="text-xs font-bold uppercase tracking-wider text-nutri-muted">
+          Contraseña de acceso
+        </label>
+        <div class="flex items-center gap-2">
+          <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-12 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.12]">
+            <app-a-icon name="lock_open" size="18px" customClass="text-amber-500 dark:text-[var(--seasonal-accent)] shrink-0"></app-a-icon>
+            <input id="seasonal-recipe-password"
+                   type="text"
+                   readonly
+                   [value]="config().password"
+                   aria-label="Contraseña del recetario"
+                   class="w-full bg-transparent font-mono text-sm font-bold tracking-wide text-nutri-text outline-none selectable-text" />
+          </div>
+
+          <button type="button"
+                  (click)="copyPassword()"
+                  class="touch-target h-12 px-4 rounded-2xl font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0 border"
+                  [ngClass]="copiedPassword()
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                    : 'bg-nutri-surface-elevated text-nutri-text border-nutri-border/[0.12] hover:border-nutri-rose/30'">
+            <app-a-icon [name]="copiedPassword() ? 'check' : 'content_copy'" size="16px"></app-a-icon>
+            <span>{{ copiedPassword() ? '¡Copiado!' : 'Copiar' }}</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-nutri-muted leading-relaxed">
+          {{ config().helperText }}
+        </p>
+      </div>
+
+      <!-- Primary Golden CTA -->
+      <a [href]="config().url"
+         target="_blank"
+         rel="noopener noreferrer external"
+         (click)="onOpenRecipeUrl($event)"
+         class="touch-target w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-sm text-[#091712] shadow-md active:scale-[0.98] transition-transform cursor-pointer"
+         style="background-color: var(--seasonal-accent);">
+        <span>{{ config().ctaLabel }}</span>
+        <app-a-icon name="open_in_new" size="18px"></app-a-icon>
+      </a>
+    </div>
+  </app-m-bottom-sheet>
+}

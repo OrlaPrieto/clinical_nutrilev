@@ -36,6 +36,7 @@ import { PortalStateService, PortalTab, LegacyPortalTab } from '../../services/p
 import { GlucoseTrackerComponent } from './components/glucose-tracker/glucose-tracker';
 import { AppointmentPoliciesModalComponent } from './components/appointment-policies-modal/appointment-policies-modal';
 import { BottomSheetComponent } from '../../shared/components/molecules/bottom-sheet/bottom-sheet';
+import { SeasonalRecipeStripComponent } from '../../shared/components/molecules/seasonal-recipe-strip/seasonal-recipe-strip';
 
 @Component({
   selector: 'app-portal-page',
@@ -60,7 +61,8 @@ import { BottomSheetComponent } from '../../shared/components/molecules/bottom-s
     PushNotificationBannerComponent,
     GlucoseTrackerComponent,
     AppointmentPoliciesModalComponent,
-    BottomSheetComponent
+    BottomSheetComponent,
+    SeasonalRecipeStripComponent
   ],
   templateUrl: './portal-page.html',
   styleUrl: './portal-page.css',
@@ -411,10 +413,6 @@ export class PortalPage implements OnInit, OnDestroy {
     if (!hasSuplements || !sups) return [];
     return sups.split(',').map(s => s.trim()).filter(Boolean);
   });
-
-  copiedRecipePassword = signal<boolean>(false);
-  readonly recipeBookUrl = 'https://www.nutrilevnutricion.com/recetario-navideno-2026';
-  readonly recipeBookPassword = 'Cuidandomeal100';
 
   isActivePatient = computed(() => {
     const p = this.patient();
@@ -1131,46 +1129,6 @@ export class PortalPage implements OnInit, OnDestroy {
         return '¡META CUMPLIDA! Has alcanzado el 100% de tu gran objetivo de salud. Tu disciplina y perseverancia son admirables, has transformado tu estilo de vida por completo. ¡Muchísimas felicidades por este gran triunfo!';
       default:
         return 'Sigue sumando logros en tu plan nutricional para alcanzar tus objetivos.';
-    }
-  }
-
-  async copyRecipePassword(showCustomToast = true) {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(this.recipeBookPassword);
-      }
-      this.copiedRecipePassword.set(true);
-      if (showCustomToast) {
-        this.toastService.show('Contraseña copiada al portapapeles', 'success', 2500);
-      }
-      setTimeout(() => this.copiedRecipePassword.set(false), 2500);
-    } catch (err) {
-      console.warn('Could not copy recipe password:', err);
-    }
-  }
-
-  onOpenRecipeBook(event?: Event) {
-    this.copyRecipePassword(false);
-    this.toastService.show('Contraseña copiada. Pégala al entrar al recetario.', 'success', 3500);
-    this.analytics.logEvent('open_christmas_recipe_book', {
-      patient_email: this.patient()?.email,
-    });
-
-    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
-    const isStandalone =
-      window.matchMedia?.('(display-mode: standalone)').matches ||
-      (window.navigator as any).standalone === true;
-
-    if (!isStandalone) return;
-
-    const ua = navigator.userAgent || '';
-    if (/Android/i.test(ua)) {
-      event?.preventDefault();
-      const fallback = encodeURIComponent(this.recipeBookUrl);
-      window.location.href = `intent://www.nutrilevnutricion.com/recetario-navideno-2026#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
-    } else if (/iPhone|iPad|iPod/i.test(ua)) {
-      event?.preventDefault();
-      window.location.href = 'x-safari-https://www.nutrilevnutricion.com/recetario-navideno-2026';
     }
   }
 }

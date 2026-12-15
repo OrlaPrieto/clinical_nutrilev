@@ -8,6 +8,8 @@
     (click)="close()">
 
     <div
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
       class="w-full bg-nutri-surface text-nutri-text rounded-t-[2rem] sm:rounded-[2rem] shadow-sheet border-t sm:border border-nutri-border/[0.08] flex flex-col overflow-hidden animate-sheet-up"
       [ngClass]="maxWidthClass()"
       [style.max-height]="maxHeight()"

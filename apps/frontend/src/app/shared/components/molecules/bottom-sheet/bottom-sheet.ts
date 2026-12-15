@@ -1,11 +1,12 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { IconComponent } from '../../atoms/icon/icon';
 
 @Component({
   selector: 'app-m-bottom-sheet',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, A11yModule, IconComponent],
   templateUrl: './bottom-sheet.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
