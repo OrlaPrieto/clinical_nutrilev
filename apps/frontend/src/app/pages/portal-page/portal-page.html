@@ -45,7 +45,7 @@
 
             <!-- Main Scrollable Viewport -->
             <main class="max-w-xl mx-auto px-4 pt-5 space-y-5 flex-1 w-full min-w-0"
-                  style="padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));">
+                  style="padding-bottom: calc(8.5rem + 24px + env(safe-area-inset-bottom, 0px));">
 
                 @if (loading()) {
                     <!-- Native Shimmer Skeleton Loader -->
@@ -158,6 +158,13 @@
                                     </button>
                                 </section>
                             }
+
+                            <!-- 2.5 Compact Seasonal Recipe Strip (Visible Dec 1 – Jan 6) -->
+                            <app-m-seasonal-recipe-strip
+                                [enabled]="isActivePatient() && isMenuValid()"
+                                [patientEmail]="patient()?.email"
+                                class="block">
+                            </app-m-seasonal-recipe-strip>
 
                             <!-- 3. Integrated Daily Habits Card with Subtle Watercolor Drop Watermark -->
                             <section id="daily-habits-section" class="card-mobile p-4 relative overflow-hidden">
@@ -369,49 +376,6 @@
                                 (cancel)="cancelAppointment()"
                                 (openPolicies)="openPoliciesModal()">
                             </app-appointment-card>
-
-                            <!-- Seasonal Recipe Book Banner (Bottom of Today Feed) -->
-                            @if (isActivePatient() && isMenuValid()) {
-                                <section class="relative overflow-hidden rounded-[1.75rem] bg-[#0e2019] text-white p-5 shadow-md border border-amber-300/25">
-                                    <img src="/images/christmas-recipe-banner.jpg"
-                                         alt="Recetario Navideño 2026 Nutrilev"
-                                         loading="lazy"
-                                         class="absolute inset-0 w-full h-full object-cover object-right opacity-65 pointer-events-none select-none" />
-                                    <div class="absolute inset-0 bg-gradient-to-r from-[#0b1914]/95 via-[#0e2019]/85 to-[#0b1914]/50 pointer-events-none"></div>
-
-                                    <div class="relative z-10 space-y-3">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[11px] font-bold">
-                                            <span>🎄</span> Especial de Temporada
-                                        </span>
-                                        <h3 class="text-xl font-bold text-white leading-tight">Recetario Navideño 2026</h3>
-                                        <p class="text-xs text-emerald-50/90 leading-relaxed">
-                                            Platillos deliciosos y equilibrados. Usa esta contraseña al abrir la página:
-                                        </p>
-
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/45 border border-white/20">
-                                                <app-a-icon name="lock_open" size="15px" customClass="text-amber-300"></app-a-icon>
-                                                <code class="text-xs font-bold tracking-wide text-white select-all">{{ recipeBookPassword }}</code>
-                                            </div>
-                                            <button type="button"
-                                                    (click)="copyRecipePassword()"
-                                                    class="touch-target inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-white/15 active:scale-95 text-white text-xs font-semibold border border-white/20 transition-transform cursor-pointer">
-                                                <app-a-icon [name]="copiedRecipePassword() ? 'check' : 'content_copy'" size="15px"></app-a-icon>
-                                                <span>{{ copiedRecipePassword() ? 'Copiada' : 'Copiar' }}</span>
-                                            </button>
-                                        </div>
-
-                                        <a [href]="recipeBookUrl"
-                                           target="_blank"
-                                           rel="noopener noreferrer external"
-                                           (click)="onOpenRecipeBook($event)"
-                                           class="touch-target w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 text-emerald-950 font-bold text-sm shadow-lg active:scale-[0.98] transition-transform cursor-pointer">
-                                            <span>Abrir Recetario</span>
-                                            <app-a-icon name="open_in_new" size="18px"></app-a-icon>
-                                        </a>
-                                    </div>
-                                </section>
-                            }
 
                             <!-- Push Notification Opt-in Banner -->
                             <app-push-notification-banner [userEmail]="patient()?.email || ''" class="block"></app-push-notification-banner>

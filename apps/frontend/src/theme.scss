@@ -41,6 +41,12 @@
   --nutri-gradient-from: #D81B60;
   --nutri-gradient-to: #FF7043;
 
+  // Seasonal Festive Tokens (Recetario Navideño)
+  --seasonal-bg: #102820;
+  --seasonal-bg-deep: #0a1a14;
+  --seasonal-accent: #FBB73A;
+  --seasonal-border: rgba(251, 183, 58, 0.22);
+
   // Theme-tinted card borders & shadows (with subtle top sheen)
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.12);
   --nutri-card-border-hover: rgb(var(--nutri-rose-rgb) / 0.28);
@@ -134,6 +140,9 @@
 
   --nutri-gradient-from: #F48FB1;
   --nutri-gradient-to: #FF8A65;
+
+  // Slightly crisper border on dark canvases so seasonal strip separates cleanly
+  --seasonal-border: rgba(251, 183, 58, 0.30);
 
   // Subtle dark-mode tinted border & top sheen
   --nutri-card-border: rgb(var(--nutri-rose-rgb) / 0.14);
