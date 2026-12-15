@@ -752,13 +752,25 @@ export class PatientService {
         parseNum(p.grasa_meta),
       );
 
-      // Patient's validated baseline (first measurement) for Rule 1.4 per-patient avg delta chart
-      const firstEntry = pEntries[0] || null;
-      const baseW = firstEntry ? parseNum(firstEntry.weight) : null;
-      const baseFRaw = firstEntry ? parseNum(firstEntry.pgc ?? firstEntry.body_fat) : null;
-      const baseF = isValidBodyFatPct(baseFRaw, pGender) ? baseFRaw : null;
-      const baseM = firstEntry ? parseNum(firstEntry.musculo_esqueletico ?? firstEntry.muscle_mass) : null;
-      const baseC = firstEntry ? parseNum(firstEntry.cintura) : null;
+      // Patient's per-metric validated baseline (first valid non-null measurement for each metric)
+      // Requires >= 2 valid readings of that metric to contribute to the average-delta chart (Rule 1.4).
+      const validWeights = pEntries
+        .map((e, i) => ({ i, val: parseNum(e.weight) }))
+        .filter((x) => !pPhysValidation.impossibleChangeIndices.has(x.i) && x.val !== null && x.val > 20 && x.val < 300);
+      const validFats = pEntries
+        .map((e, i) => ({ i, val: parseNum(e.pgc ?? e.body_fat) }))
+        .filter((x) => !pPhysValidation.invalidFatIndices.has(x.i) && isValidBodyFatPct(x.val, pGender));
+      const validMuscles = pEntries
+        .map((e, i) => ({ i, val: parseNum(e.musculo_esqueletico ?? e.muscle_mass) }))
+        .filter((x) => !pPhysValidation.impossibleChangeIndices.has(x.i) && x.val !== null && x.val > 5 && x.val < 120);
+      const validWaists = pEntries
+        .map((e, i) => ({ i, val: parseNum(e.cintura) }))
+        .filter((x) => x.val !== null && x.val > 30 && x.val < 220);
+
+      const baseW = validWeights.length >= 2 ? validWeights[0].val! : null;
+      const baseF = validFats.length >= 2 ? validFats[0].val! : null;
+      const baseM = validMuscles.length >= 2 ? validMuscles[0].val! : null;
+      const baseC = validWaists.length >= 2 ? validWaists[0].val! : null;
 
       for (let idx = 0; idx < pEntries.length; idx++) {
         const e = pEntries[idx];
@@ -770,29 +782,31 @@ export class PatientService {
         bucket.checkinsCount++;
         bucket.patientIdsSeen.add(p.id);
 
-        // Rule 1.2: Skip physiologically impossible measurements from KPIs, podiums, and charts
-        if (pPhysValidation.impossibleChangeIndices.has(idx)) {
-          continue;
-        }
-
-        // Rule 1.4: Per-patient delta from their own first measurement (only for patients with >= 2 valid measurements)
-        if (pEntries.length >= 2 && pPhysValidation.valid) {
+        // Rule 1.4: Per-patient delta from their own first valid measurement of each metric
+        if (!pPhysValidation.impossibleChangeIndices.has(idx)) {
           const currW = parseNum(e.weight);
           if (baseW !== null && currW !== null && currW > 20 && currW < 300) {
             bucket.weightDeltaSamples.set(p.id, currW - baseW);
-          }
-          const currF = parseNum(e.pgc ?? e.body_fat);
-          if (baseF !== null && isValidBodyFatPct(currF, pGender)) {
-            bucket.fatDeltaSamples.set(p.id, currF! - baseF);
           }
           const currM = parseNum(e.musculo_esqueletico ?? e.muscle_mass);
           if (baseM !== null && currM !== null && currM > 5 && currM < 120) {
             bucket.muscleDeltaSamples.set(p.id, currM - baseM);
           }
-          const currC = parseNum(e.cintura);
-          if (baseC !== null && currC !== null && currC > 30 && currC < 220) {
-            bucket.waistDeltaSamples.set(p.id, currC - baseC);
+        }
+        if (!pPhysValidation.invalidFatIndices.has(idx)) {
+          const currF = parseNum(e.pgc ?? e.body_fat);
+          if (baseF !== null && isValidBodyFatPct(currF, pGender)) {
+            bucket.fatDeltaSamples.set(p.id, currF! - baseF);
           }
+        }
+        const currC = parseNum(e.cintura);
+        if (baseC !== null && currC !== null && currC > 30 && currC < 220) {
+          bucket.waistDeltaSamples.set(p.id, currC - baseC);
+        }
+
+        // Rule 1.2: Skip physiologically impossible measurements from KPIs & podiums
+        if (pPhysValidation.impossibleChangeIndices.has(idx)) {
+          continue;
         }
 
         if (idx > 0 && pPhysValidation.valid) {
