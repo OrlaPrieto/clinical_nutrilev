@@ -664,7 +664,7 @@
 
                     <!-- Sub-Tab 2.1: Interactive AI Menu (Lazy-mounted once and kept alive in memory) -->
                     @if (hasOpenedMenuIa()) {
-                        <div [class.hidden]="!(activeTab() === 'menu' && menuSubTab() === 'interactive')" class="space-y-5 animate-fade-in">
+                        <div [class.hidden]="!(activeTab() === 'menu' && menuSubTab() === 'interactive')" class="space-y-5">
                             <app-o-portal-plan [patient]="patient()"></app-o-portal-plan>
                         </div>
                     }
