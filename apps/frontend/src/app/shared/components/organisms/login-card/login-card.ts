@@ -37,6 +37,12 @@ export class LoginCardOrganism {
   // UI Mode: 'login' | 'request-reset'
   currentMode: 'login' | 'request-reset' = 'login';
 
+  // Responsive pixel width (200–400px per GSI spec) matching the login form inner width
+  readonly googleBtnWidth: number =
+    typeof window !== 'undefined'
+      ? Math.round(Math.min(376, Math.max(220, window.innerWidth - 96)))
+      : 360;
+
   constructor(public authService: AuthService) {}
 
   togglePasswordVisibility() {

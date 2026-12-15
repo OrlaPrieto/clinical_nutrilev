@@ -4,6 +4,8 @@ import { PatientService } from '../../../../services/patient';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { IconComponent } from '../../atoms/icon/icon';
 import { ButtonComponent } from '../../atoms/button/button';
+import { DishImageComponent } from '../../molecules/dish-image/dish-image';
+import { DishImageService } from '../../../../shared/services/dish-image.service';
 import { ThemeService } from '../../../../shared/services/theme.service';
 import { Patient } from '@shared/models/interfaces';
 import { AnalyticsService } from '../../../../shared/services/analytics.service';
@@ -12,7 +14,7 @@ import { SMAE_DATABASE, SmaeFood } from '../../../../shared/data/smae-db';
 @Component({
   selector: 'app-o-portal-plan',
   standalone: true,
-  imports: [CommonModule, IconComponent, ButtonComponent],
+  imports: [CommonModule, IconComponent, ButtonComponent, DishImageComponent],
   templateUrl: './portal-plan.html',
   styleUrl: './portal-plan.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -27,6 +29,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   private toastService = inject(ToastService);
   public themeService = inject(ThemeService);
   private analytics = inject(AnalyticsService);
+  private dishImageService = inject(DishImageService);
 
   parsedMenu = signal<any | null>(null);
   loading = signal<boolean>(false);
@@ -36,11 +39,13 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   selectedMenuIdx = signal<number>(0);
   selectedIngredientForReplacement = signal<any | null>(null);
   showDayDropdown = signal<boolean>(false);
+  showAiDisclaimer = signal<boolean>(false);
   menuProgress = signal<number>(0);
   menuLoadingMessage = signal<string>('Iniciando lectura de tu plan...');
-  showMealImages = signal<boolean>(false);
+  showMealImages = signal<boolean>(true);
   brokenImages = signal<Set<string>>(new Set());
   completedMeals = signal<Set<string>>(new Set());
+  lightboxMeal = signal<{ src: string; title: string; time?: string; suggestedHour?: string } | null>(null);
 
   availableMenus = computed(() => {
     const p = this.patient();
@@ -88,6 +93,15 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     setTimeout(() => {
       this.scrollToCurrentMeal();
     }, 150);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.lightboxMeal()) {
+      this.closeImageLightbox();
+    } else if (this.selectedIngredientForReplacement()) {
+      this.closeReplacements();
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -216,6 +230,28 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     this.selectedMenuIdx.set(idx);
     this.activeSectionIdx.set(0);
     this.loadPlan(false);
+  }
+
+  getMealImageUrl(meal: any): string | null {
+    const resolved = this.dishImageService.resolveImageUrl(meal?.platillo);
+    if (!resolved || this.brokenImages().has(resolved)) {
+      return null;
+    }
+    return resolved;
+  }
+
+  openImageLightbox(src: string, meal: any) {
+    if (!src) return;
+    this.lightboxMeal.set({
+      src,
+      title: meal?.platillo || '',
+      time: meal?.tiempo || '',
+      suggestedHour: meal?.hora_sugerida || ''
+    });
+  }
+
+  closeImageLightbox() {
+    this.lightboxMeal.set(null);
   }
 
   onImageError(url: string) {
@@ -381,8 +417,8 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         
         // Guardar en caché local
         try {
-          // Limpiar cualquier menú antiguo en caché de este paciente para optimizar almacenamiento
-          for (let i = 0; i < localStorage.length; i++) {
+          // Limpiar cualquier menú antiguo en caché de este paciente (recorrido inverso para no saltar índices)
+          for (let i = localStorage.length - 1; i >= 0; i--) {
             const key = localStorage.key(i);
             if (key && key.startsWith(`parsed_menu_${p?.email}_`) && key !== cacheKey) {
               localStorage.removeItem(key);
@@ -434,10 +470,18 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     
     const enriched = {
       ...ingredient,
+      nombre: this.formatIngredientName(ingredient.nombre),
       reemplazos: reps
     };
     
     this.selectedIngredientForReplacement.set(enriched);
+  }
+
+  formatIngredientName(name?: string | null): string {
+    if (!name) return '';
+    const trimmed = name.trim();
+    if (!trimmed) return '';
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   }
 
   canReplace(ing: any): boolean {
@@ -1164,9 +1208,23 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     timelineDotClass: string;
     recipeBtnClass: string;
     topLineClass: string;
+    placeholderClass: string;
+    fallbackIcon: string;
   } {
     const cleanTiempo = tiempo.toLowerCase();
-    
+
+    const fallbackIcon = cleanTiempo.includes('licuado') || cleanTiempo.includes('jugo')
+      ? 'local_drink'
+      : cleanTiempo.includes('colación') || cleanTiempo.includes('colacion') || cleanTiempo.includes('snack')
+        ? 'eco'
+        : cleanTiempo.includes('desayuno')
+          ? 'breakfast_dining'
+          : cleanTiempo.includes('comida')
+            ? 'lunch_dining'
+            : cleanTiempo.includes('cena')
+              ? 'dinner_dining'
+              : 'restaurant';
+
     // Mañana / Desayuno (Yellow/Amber)
     if (
       cleanTiempo.includes('desayuno') || 
@@ -1179,7 +1237,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 px-2 py-0.5 rounded-lg',
         timelineDotClass: 'border-amber-400 bg-amber-400',
         recipeBtnClass: 'text-amber-500 bg-amber-500/5 border-amber-500/10 hover:bg-amber-500 hover:text-white hover:border-amber-500 hover:shadow-amber-500/20',
-        topLineClass: 'bg-gradient-to-r from-yellow-400 to-amber-300'
+        topLineClass: 'bg-gradient-to-r from-yellow-400 to-amber-300',
+        placeholderClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+        fallbackIcon
       };
     }
     
@@ -1194,7 +1254,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         badgeClass: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/25 px-2 py-0.5 rounded-lg',
         timelineDotClass: 'border-orange-500 bg-orange-500',
         recipeBtnClass: 'text-orange-500 bg-orange-500/5 border-orange-500/10 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:shadow-orange-500/20',
-        topLineClass: 'bg-gradient-to-r from-orange-500 to-amber-400'
+        topLineClass: 'bg-gradient-to-r from-orange-500 to-amber-400',
+        placeholderClass: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20',
+        fallbackIcon
       };
     }
     
@@ -1203,7 +1265,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       badgeClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 px-2 py-0.5 rounded-lg',
       timelineDotClass: 'border-indigo-500 bg-indigo-500',
       recipeBtnClass: 'text-indigo-500 bg-indigo-500/5 border-indigo-500/10 hover:bg-indigo-500 hover:text-white hover:border-indigo-500 hover:shadow-indigo-500/20',
-      topLineClass: 'bg-gradient-to-r from-indigo-500 to-violet-300'
+      topLineClass: 'bg-gradient-to-r from-indigo-500 to-violet-300',
+      placeholderClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+      fallbackIcon
     };
   }
 

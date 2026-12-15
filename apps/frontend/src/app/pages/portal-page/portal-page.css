@@ -48,19 +48,18 @@
 }
 
 .dashboard-card {
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 }
 
-.dashboard-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(216, 27, 96, 0.15);
-  box-shadow: 0 16px 32px -12px rgba(216, 27, 96, 0.1), 0 8px 16px -8px rgba(0, 0, 0, 0.03);
-}
+@media (hover: hover) {
+  .dashboard-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(216, 27, 96, 0.15);
+  }
 
-/* Oscurecer el sombreado en modo oscuro */
-:host-context(.dark) .dashboard-card:hover {
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.5);
+  :host-context(.dark) .dashboard-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Transición sincronizada para la barra lateral y el contenido principal */

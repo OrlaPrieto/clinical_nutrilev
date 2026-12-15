@@ -9,7 +9,13 @@ import { StorageService } from '../shared/services/storage.service';
 import { PushNotificationService } from '../shared/services/push-notification.service';
 import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { environment } from '../../environments/environment';
+import { NutriAvatarId, VALID_NUTRI_AVATAR_IDS } from '../shared/components/atoms/nutri-avatar/nutri-avatar';
 import confetti from 'canvas-confetti';
+
+const AVATAR_STORAGE_KEY = 'nutrilev_user_avatar';
+
+export type PortalTab = 'today' | 'menu' | 'progress' | 'guides';
+export type LegacyPortalTab = PortalTab | 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose';
 
 @Injectable({
   providedIn: 'root',
@@ -30,13 +36,59 @@ export class PortalStateService {
   loading = signal<boolean>(true);
   showThemeMenu = signal<boolean>(false);
   showAccessibilityMenu = signal<boolean>(false);
+  showProfileSheet = signal<boolean>(false);
   showCancelConfirmModal = signal<boolean>(false);
   showEquivalentsModal = signal<boolean>(false);
   showCondimentsModal = signal<boolean>(false);
   showPoliciesModal = signal<boolean>(false);
   private policiesAckTick = signal<number>(0);
   activeCelebration = signal<any | null>(null);
-  activeTab = signal<'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose'>('plan');
+  activeTab = signal<PortalTab>('today');
+  selectedAvatar = signal<NutriAvatarId>(this.loadSavedAvatar());
+
+  private loadSavedAvatar(): NutriAvatarId {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const saved = window.localStorage.getItem(AVATAR_STORAGE_KEY);
+        if (saved && VALID_NUTRI_AVATAR_IDS.has(saved)) {
+          return saved as NutriAvatarId;
+        }
+      }
+    } catch {
+      // Ignore storage errors (private mode / SSR)
+    }
+    return 'avocado';
+  }
+
+  setAvatar(avatarId: NutriAvatarId) {
+    this.selectedAvatar.set(avatarId);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(AVATAR_STORAGE_KEY, avatarId);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  /**
+   * Resets all transient overlays/sheets (e.g. on logout or when entering/leaving the portal)
+   * so modals never remain open across sessions.
+   */
+  resetTransientUiState(resetTab = false) {
+    this.showProfileSheet.set(false);
+    this.showThemeMenu.set(false);
+    this.showAccessibilityMenu.set(false);
+    this.showCancelConfirmModal.set(false);
+    this.showEquivalentsModal.set(false);
+    this.showCondimentsModal.set(false);
+    this.showPoliciesModal.set(false);
+    this.showShoppingModal.set(false);
+    this.activeCelebration.set(null);
+    if (resetTab) {
+      this.activeTab.set('today');
+    }
+  }
   
   pullDistance = signal<number>(0);
   isRefreshing = signal<boolean>(false);

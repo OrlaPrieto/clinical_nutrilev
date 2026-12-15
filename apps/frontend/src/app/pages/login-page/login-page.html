@@ -14,7 +14,7 @@
             <button type="button" 
                     aria-haspopup="true"
                     aria-label="Seleccionar tema"
-                    class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:bg-white/20 text-nutri-text/30 dark:text-white/40 group-hover:text-nutri-rose group-focus-within:text-nutri-rose cursor-pointer border-0 outline-none focus:ring-2 focus:ring-nutri-rose/40">
+                    class="flex items-center justify-center w-10 h-10 rounded-full bg-nutri-surface/90 dark:bg-white/10 backdrop-blur-md border border-nutri-border/[0.12] dark:border-white/15 shadow-sm transition-all duration-300 hover:bg-nutri-surface hover:border-nutri-rose/30 text-nutri-text/70 dark:text-white/75 group-hover:text-nutri-rose group-focus-within:text-nutri-rose cursor-pointer outline-none focus:ring-2 focus:ring-nutri-rose/40">
                 <app-a-icon name="palette" size="20px"></app-a-icon>
             </button>
             <div class="absolute right-0 top-full mt-2 flex flex-col items-center gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-300 translate-y-[-10px] group-hover:translate-y-0 group-focus-within:translate-y-0 bg-white dark:bg-[#111111] p-1.5 rounded-xl shadow-xl border border-nutri-rose/10 dark:border-white/5">
@@ -31,7 +31,7 @@
                     aria-haspopup="true"
                     aria-label="Ajustes de Accesibilidad"
                     (click)="showAccessibilityMenu.set(!showAccessibilityMenu()); $event.stopPropagation()"
-                    class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 dark:bg-white/5 backdrop-blur-md transition-all duration-300 hover:bg-white/20 text-nutri-text/30 dark:text-white/40 hover:text-nutri-rose cursor-pointer border-0 outline-none focus:ring-2 focus:ring-nutri-rose/40"
+                    class="flex items-center justify-center w-10 h-10 rounded-full bg-nutri-surface/90 dark:bg-white/10 backdrop-blur-md border border-nutri-border/[0.12] dark:border-white/15 shadow-sm transition-all duration-300 hover:bg-nutri-surface hover:border-nutri-rose/30 text-nutri-text/70 dark:text-white/75 hover:text-nutri-rose cursor-pointer outline-none focus:ring-2 focus:ring-nutri-rose/40"
                     [class.text-nutri-rose]="showAccessibilityMenu()">
                 <app-a-icon name="accessibility" size="20px"></app-a-icon>
             </button>
@@ -82,20 +82,23 @@
         }
     </div>
 
-    <!-- Bottom Section: Trust Footer -->
-    <footer class="w-full relative z-10 animate-fade-up flex-shrink-0 pb-4" style="animation-delay: 800ms;">
-        <div class="max-w-4xl mx-auto px-8 flex flex-col items-center gap-6">
-            <!-- Glassy Footer Card -->
-            <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-white/5 dark:bg-white/5 backdrop-blur-md border border-white/10 shadow-xl">
-                <button (click)="showLegalModal.set('privacy')" class="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-nutri-text/40 dark:text-white/60 hover:text-nutri-rose hover:bg-white/10 dark:hover:bg-white/5 rounded-xl transition-all">Aviso de Privacidad</button>
-                <div class="w-1 h-1 rounded-full bg-nutri-rose/20"></div>
-                <button (click)="showLegalModal.set('support')" class="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-nutri-text/40 dark:text-white/60 hover:text-nutri-rose hover:bg-white/10 dark:hover:bg-white/5 rounded-xl transition-all">Soporte Técnico</button>
+    <!-- Bottom Section: Unified Clean Footer -->
+    <footer class="w-full relative z-10 animate-fade-up flex-shrink-0 pb-4" style="animation-delay: 600ms;">
+        <div class="max-w-md mx-auto px-4 flex flex-col items-center gap-1.5 text-center">
+            <div class="flex items-center justify-center gap-2 text-xs font-medium text-nutri-muted">
+                <button type="button" (click)="showLegalModal.set('privacy')"
+                        class="hover:text-nutri-rose hover:underline underline-offset-2 transition-colors cursor-pointer py-1">
+                    Aviso de privacidad
+                </button>
+                <span aria-hidden="true" class="opacity-50">·</span>
+                <button type="button" (click)="showLegalModal.set('support')"
+                        class="hover:text-nutri-rose hover:underline underline-offset-2 transition-colors cursor-pointer py-1">
+                    Soporte técnico
+                </button>
             </div>
-            
-            <div class="flex flex-col items-center gap-1 opacity-65 text-center">
-                <p class="text-[8px] font-black text-nutri-text dark:text-white uppercase tracking-[0.4em]">Nutrilev</p>
-                <p class="text-[7px] font-bold text-nutri-text/50 dark:text-white/40 uppercase tracking-[0.2em]">Protección de datos clínicos v{{ version }}</p>
-            </div>
+            <p class="text-[11px] font-medium text-nutri-muted/75">
+                &copy; 2026 Nutrilev · Protección de datos clínicos · v{{ version }}
+            </p>
         </div>
     </footer>
 

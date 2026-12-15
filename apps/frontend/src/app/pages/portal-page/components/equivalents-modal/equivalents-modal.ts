@@ -222,6 +222,11 @@ export class EquivalentsModalComponent {
     }
   }
 
+  adjustCalculatorQuantity(delta: number) {
+    const next = Math.max(0.5, Math.round((this.calculatorQuantity() + delta) * 10) / 10);
+    this.calculatorQuantity.set(next);
+  }
+
   getCategoryColor(category: string): string {
     const cat = category.toLowerCase();
     if (cat.includes('verduras')) return '#4caf50'; // Green

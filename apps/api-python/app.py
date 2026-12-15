@@ -58,6 +58,10 @@ def create_app() -> Flask:
 
     @app.errorhandler(Exception)
     def handle_exception(e):
+        from werkzeug.exceptions import HTTPException
+        if isinstance(e, HTTPException):
+            return e
+
         # Log the error with full traceback on the server
         print(f"CRITICAL ERROR: {str(e)}", file=sys.stderr)
         traceback.print_exc()

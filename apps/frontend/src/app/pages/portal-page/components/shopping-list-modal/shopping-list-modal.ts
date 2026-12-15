@@ -2,13 +2,15 @@ import { Component, input, output, signal, computed, effect, inject, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '../../../../shared/components/atoms/button/button';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
+import { PortalIconComponent } from '../../../../shared/components/atoms/portal-icon/portal-icon';
+import { BottomSheetComponent } from '../../../../shared/components/molecules/bottom-sheet/bottom-sheet';
 import { Patient, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ToastService } from '../../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-shopping-list-modal',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, IconComponent],
+  imports: [CommonModule, ButtonComponent, IconComponent, PortalIconComponent, BottomSheetComponent],
   templateUrl: './shopping-list-modal.html',
   styleUrl: './shopping-list-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,6 +28,35 @@ export class ShoppingListModalComponent {
   // Local state signals
   isGeneratingPdf = signal<boolean>(false);
   collapsedCategories = signal<Record<string, boolean>>({});
+  showRefreshConfirm = signal<boolean>(false);
+
+  totalItemsCount = computed(() => {
+    if (this.hasShoppingError()) return 0;
+    return this.shoppingList().reduce((acc, cat) => acc + (cat.items?.length || 0), 0);
+  });
+
+  checkedItemsCount = computed(() => {
+    if (this.hasShoppingError()) return 0;
+    return this.shoppingList().reduce(
+      (acc, cat) => acc + (cat.items ? cat.items.filter(i => i.checked).length : 0),
+      0
+    );
+  });
+
+  overallProgressPct = computed(() => {
+    const total = this.totalItemsCount();
+    if (total === 0) return 0;
+    return Math.round((this.checkedItemsCount() / total) * 100);
+  });
+
+  headerSubtitle = computed(() => {
+    if (this.loadingShoppingList()) return 'Generando lista con IA...';
+    const total = this.totalItemsCount();
+    if (total === 0) return 'Asistente IA Nutrilev';
+    const checked = this.checkedItemsCount();
+    if (checked === total) return `¡Lista completa! (${checked}/${total})`;
+    return `${checked}/${total} en el carrito`;
+  });
 
   isAllCategoriesCollapsed = computed(() => {
     const list = this.shoppingList();
@@ -63,11 +94,25 @@ export class ShoppingListModalComponent {
   }
 
   closeShoppingModal() {
+    this.showRefreshConfirm.set(false);
     this.close.emit();
   }
 
-  retryShoppingList() {
+  requestRetryShoppingList() {
+    if (this.checkedItemsCount() > 0) {
+      this.showRefreshConfirm.set(!this.showRefreshConfirm());
+      return;
+    }
+    this.confirmRetryShoppingList();
+  }
+
+  confirmRetryShoppingList() {
+    this.showRefreshConfirm.set(false);
     this.retry.emit();
+  }
+
+  retryShoppingList() {
+    this.confirmRetryShoppingList();
   }
 
   toggleAllCategoriesAction() {
@@ -283,6 +328,14 @@ export class ShoppingListModalComponent {
         return { dataUrl, heightMm };
       };
 
+      const escapeHtml = (val: unknown): string =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
       // 1. Capture Header
       const headerHtml = `
         <div class="header">
@@ -291,8 +344,8 @@ export class ShoppingListModalComponent {
             <div class="subtitle">Nutrilev · Nutrición Especializada</div>
           </div>
           <div class="meta-info">
-            <div>Paciente: <strong>${p.nombre}</strong></div>
-            <div>Fecha: <strong>${formattedDate}</strong></div>
+            <div>Paciente: <strong>${escapeHtml(p.nombre || 'Paciente')}</strong></div>
+            <div>Fecha: <strong>${escapeHtml(formattedDate)}</strong></div>
           </div>
         </div>
       `;
@@ -306,17 +359,17 @@ export class ShoppingListModalComponent {
             <div class="checkbox"></div>
             <div class="item-content">
               <div class="item-header">
-                <span class="item-name">${item.icon} ${item.name}</span>
-                ${item.amount ? `<span class="item-amount">${item.amount}</span>` : ''}
+                <span class="item-name">${escapeHtml(item.icon)} ${escapeHtml(item.name)}</span>
+                ${item.amount ? `<span class="item-amount">${escapeHtml(item.amount)}</span>` : ''}
               </div>
-              ${item.tip ? `<div class="item-tip">${item.tip}</div>` : ''}
+              ${item.tip ? `<div class="item-tip">${escapeHtml(item.tip)}</div>` : ''}
             </div>
           </div>
         `).join('');
 
         const categoryHtml = `
           <div class="category-group">
-            <div class="category-title">${cat.category}</div>
+            <div class="category-title">${escapeHtml(cat.category)}</div>
             <div class="items-list">
               ${itemsHTML}
             </div>

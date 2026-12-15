@@ -40,9 +40,15 @@ export class PwaUpdateService {
     });
   }
 
-  public activateUpdate() {
+  public async activateUpdate() {
     this.showUpdateBanner.set(false);
-    // Reload window to apply the update immediately
+    try {
+      if (this.swUpdate.isEnabled) {
+        await this.swUpdate.activateUpdate();
+      }
+    } catch (err) {
+      console.warn('PWA: activateUpdate failed, reloading anyway:', err);
+    }
     window.location.reload();
   }
 

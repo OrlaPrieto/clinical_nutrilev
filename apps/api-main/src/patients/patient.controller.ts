@@ -12,6 +12,8 @@ import {
   UploadedFile,
   Logger,
   Query,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PatientService } from './patient.service';
@@ -104,8 +106,13 @@ export class PatientController {
 
   @Post('glucose')
   @UseGuards(PatientAuthGuard)
-  async addGlucoseLog(@Body() body: any): Promise<any> {
-    return this.patientService.addGlucoseLog(body);
+  async addGlucoseLog(@Body() body: any, @Req() req: any): Promise<any> {
+    const authUser = req?.authUser;
+    const safeBody =
+      authUser && authUser.role !== 'admin'
+        ? { ...body, patient_email: authUser.email, email: authUser.email }
+        : body;
+    return this.patientService.addGlucoseLog(safeBody);
   }
 
   @Delete('glucose/:id')
@@ -113,8 +120,11 @@ export class PatientController {
   async deleteGlucoseLog(
     @Param('id') id: string,
     @Query('email') email: string,
+    @Req() req: any,
   ): Promise<{ success: boolean }> {
-    const success = await this.patientService.deleteGlucoseLog(id, email || '');
+    const authUser = req?.authUser;
+    const targetEmail = authUser && authUser.role !== 'admin' ? authUser.email : (email || '');
+    const success = await this.patientService.deleteGlucoseLog(id, targetEmail);
     return { success };
   }
 
@@ -126,6 +136,35 @@ export class PatientController {
     return this.patientService.remove(identifier);
   }
 
+  private assertSafeMenuUrl(menuUrl: string): void {
+    if (!menuUrl || typeof menuUrl !== 'string') {
+      throw new HttpException('Valid menu_url is required', HttpStatus.BAD_REQUEST);
+    }
+    try {
+      const parsed = new URL(menuUrl);
+      const host = parsed.hostname.toLowerCase();
+      const r2Host = process.env.CLOUDFLARE_R2_PUBLIC_URL
+        ? new URL(process.env.CLOUDFLARE_R2_PUBLIC_URL).hostname.toLowerCase()
+        : '';
+      const supabaseHost = process.env.VITE_SUPABASE_URL
+        ? new URL(process.env.VITE_SUPABASE_URL).hostname.toLowerCase()
+        : '';
+
+      const isAllowedHost =
+        (r2Host && host === r2Host) ||
+        (supabaseHost && host === supabaseHost) ||
+        host.endsWith('.r2.dev') ||
+        host.endsWith('.supabase.co');
+
+      if (parsed.protocol !== 'https:' || !isAllowedHost) {
+        throw new HttpException('Invalid or restricted menu_url host', HttpStatus.BAD_REQUEST);
+      }
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new HttpException('Malformed menu_url', HttpStatus.BAD_REQUEST);
+    }
+  }
+
   @Post('shopping-list')
   @UseGuards(PatientAuthGuard)
   async getShoppingList(
@@ -133,8 +172,10 @@ export class PatientController {
     @Body('forceRefresh') forceRefresh: boolean,
     @Req() req: any,
   ): Promise<any> {
+    this.assertSafeMenuUrl(menuUrl);
+    const allowForce = Boolean(forceRefresh) && req?.authUser?.role === 'admin';
     const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    return this.patientService.getShoppingList(menuUrl, clientIp, forceRefresh);
+    return this.patientService.getShoppingList(menuUrl, clientIp, allowForce);
   }
 
   @Post('parsed-menu')
@@ -144,8 +185,10 @@ export class PatientController {
     @Body('forceRefresh') forceRefresh: boolean,
     @Req() req: any,
   ): Promise<any> {
+    this.assertSafeMenuUrl(menuUrl);
+    const allowForce = Boolean(forceRefresh) && req?.authUser?.role === 'admin';
     const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    return this.patientService.getParsedMenu(menuUrl, clientIp, forceRefresh);
+    return this.patientService.getParsedMenu(menuUrl, clientIp, allowForce);
   }
 
   @Post('menu-cache-status')
@@ -158,7 +201,11 @@ export class PatientController {
 
   @Post('upload-menu')
   @UseGuards(AdminGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 15 * 1024 * 1024 },
+    }),
+  )
   async uploadMenu(
     @UploadedFile() file: any,
     @Body('email') email: string,

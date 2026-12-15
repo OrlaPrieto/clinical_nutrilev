@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal, HostListener } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { SocialAuthService } from '@abacritt/angularx-social-login';
 import { AuthService } from '../../services/auth.service';
@@ -37,8 +38,8 @@ export class LoginPage implements OnInit {
   }
 
   constructor() {
-    this.socialAuthService.authState.subscribe(async (user) => {
-      if (user) {
+    this.socialAuthService.authState.pipe(takeUntilDestroyed()).subscribe(async (user) => {
+      if (user && !this.authService.isLoggingOut()) {
         this.isLoggingIn = true;
         const status = await this.authService.login(user);
         this.isLoggingIn = false;

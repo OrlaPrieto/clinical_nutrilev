@@ -1,10 +1,8 @@
+import hmac
 import io
 import json
 import traceback
-import threading
-import uuid
 from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor
 from flask import Blueprint, request, send_file, jsonify
 from docx import Document
 from urllib.parse import urlparse
@@ -36,25 +34,33 @@ def is_safe_url(url: str) -> bool:
             return False
             
         hostname_lower = hostname.lower()
-        # Allow official Supabase domains
-        if hostname_lower.endswith('.supabase.co'):
-            return True
-        # Allow Cloudflare R2 domains
-        if hostname_lower.endswith('.r2.dev'):
-            return True
 
-        # Allow user's configured R2 Public URL custom domain if available
+        # Prefer exact configured hosts when present
         r2_public_url = os.getenv('CLOUDFLARE_R2_PUBLIC_URL')
-        if r2_public_url:
-            try:
-                r2_parsed = urlparse(r2_public_url)
-                if r2_parsed.hostname and hostname_lower == r2_parsed.hostname.lower():
-                    return True
-            except Exception:
-                pass
+        supabase_url = os.getenv('VITE_SUPABASE_URL') or os.getenv('SUPABASE_URL')
 
-        # Allow local development hostnames
-        if hostname_lower in ('localhost', '127.0.0.1', '::1'):
+        configured_hosts = set()
+        for raw_url in (r2_public_url, supabase_url):
+            if raw_url:
+                try:
+                    parsed_cfg = urlparse(raw_url)
+                    if parsed_cfg.hostname:
+                        configured_hosts.add(parsed_cfg.hostname.lower())
+                except Exception:
+                    pass
+
+        if hostname_lower in configured_hosts:
+            return True
+
+        # Fallback to official Supabase / R2 domains only if exact env host wasn't configured
+        if not supabase_url and hostname_lower.endswith('.supabase.co'):
+            return True
+        if not r2_public_url and hostname_lower.endswith('.r2.dev'):
+            return True
+
+        # Allow local development hostnames ONLY in dev/debug mode
+        is_dev = os.getenv('FLASK_DEBUG') == '1' or os.getenv('DEV_MODE', '').lower() == 'true'
+        if is_dev and hostname_lower in ('localhost', '127.0.0.1', '::1'):
             return True
             
         return False
@@ -67,9 +73,9 @@ menu_bp = Blueprint('menu_routes', __name__)
 def check_internal_key():
     if request.method == 'OPTIONS':
         return
-    key = request.headers.get('x-internal-key')
-    # Enforce strictly: key must match and cannot be missing or empty
-    if not INTERNAL_API_KEY or key != INTERNAL_API_KEY:
+    key = request.headers.get('x-internal-key') or ''
+    # Enforce strictly with constant-time comparison
+    if not INTERNAL_API_KEY or not hmac.compare_digest(key, INTERNAL_API_KEY):
         return jsonify({"error": "Unauthorized inter-service request"}), 401
 
 @menu_bp.route('/generate-ai-menu', methods=['POST', 'OPTIONS'])
@@ -298,63 +304,6 @@ def get_shopping_list():
         return jsonify({"error": str(e)}), 500
 
 
-tasks = {}
-tasks_lock = threading.Lock()
-
-def parse_menu_worker(task_id, menu_url, gemini_key):
-    try:
-        from services.ai_service import parse_menu_document_to_json
-        parsed_json = parse_menu_document_to_json(menu_url, gemini_key)
-        
-        # Enriquecer con imágenes hiper-precisas (Unsplash + Pexels + Fallback Mexicano)
-        import os
-        unsplash_key = os.getenv("UNSPLASH_ACCESS_KEY") or os.getenv("UNSPLASH_KEY") or ""
-        pexels_key = os.getenv("PEXELS_API_KEY") or ""
-        
-        def enrich_meal(meal):
-            dish_name = meal.get("platillo", "")
-            search_term = meal.get("termino_busqueda_imagen", "")
-            from services.ai_service import fetch_dish_image_url
-            meal["platillo_imagen_url"] = fetch_dish_image_url(
-                dish_name=dish_name, 
-                search_term=search_term, 
-                unsplash_key=unsplash_key, 
-                pexels_key=pexels_key
-            )
-
-        meals_to_enrich = []
-        for sec in parsed_json.get("secciones", []):
-            for meal in sec.get("tiempos_comida", []):
-                meals_to_enrich.append(meal)
-                
-        if meals_to_enrich:
-            with ThreadPoolExecutor(max_workers=10) as executor:
-                executor.map(enrich_meal, meals_to_enrich)
-                
-        with tasks_lock:
-            if task_id in tasks:
-                tasks[task_id].update({
-                    "status": "completed",
-                    "result": parsed_json,
-                    "error": None
-                })
-    except Exception as e:
-        import traceback
-        print(f"Error in parse_menu_worker: {e}")
-        traceback.print_exc()
-        
-        err_msg = str(e)
-        is_transient = any(kw in err_msg for kw in ["429", "RESOURCE_EXHAUSTED", "quota", "503", "UNAVAILABLE", "high demand"])
-        
-        with tasks_lock:
-            if task_id in tasks:
-                tasks[task_id].update({
-                    "status": "failed",
-                    "result": None,
-                    "error": err_msg,
-                    "is_transient": is_transient
-                })
-
 @menu_bp.route('/parsed-menu', methods=['POST', 'OPTIONS'])
 def get_parsed_menu():
     if request.method == 'OPTIONS':
@@ -363,7 +312,9 @@ def get_parsed_menu():
     import time
     start_time = time.time()
 
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON body"}), 400
     menu_url = data.get('menu_url')
 
     if not menu_url or not is_safe_url(menu_url):
@@ -374,32 +325,6 @@ def get_parsed_menu():
     try:
         from services.ai_service import parse_menu_document_to_json
         parsed_json = parse_menu_document_to_json(menu_url, gemini_key)
-        
-        # Enriquecer con imágenes hiper-precisas (Unsplash + Pexels + Fallback Mexicano)
-        import os
-        unsplash_key = os.getenv("UNSPLASH_ACCESS_KEY") or os.getenv("UNSPLASH_KEY") or ""
-        pexels_key = os.getenv("PEXELS_API_KEY") or ""
-        
-        def enrich_meal(meal):
-            dish_name = meal.get("platillo", "")
-            search_term = meal.get("termino_busqueda_imagen", "")
-            from services.ai_service import fetch_dish_image_url
-            meal["platillo_imagen_url"] = fetch_dish_image_url(
-                dish_name=dish_name, 
-                search_term=search_term, 
-                unsplash_key=unsplash_key, 
-                pexels_key=pexels_key
-            )
-
-        meals_to_enrich = []
-        for sec in parsed_json.get("secciones", []):
-            for meal in sec.get("tiempos_comida", []):
-                meals_to_enrich.append(meal)
-                
-        if meals_to_enrich:
-            with ThreadPoolExecutor(max_workers=10) as executor:
-                # Convertir a lista para forzar la evaluación sincrónica de map
-                list(executor.map(enrich_meal, meals_to_enrich))
                 
         duration = time.time() - start_time
         print(f"[ParsedMenu] Parse completed in {duration:.2f} seconds for URL: {menu_url}")
@@ -421,27 +346,5 @@ def get_parsed_menu():
             }), 429
             
         return jsonify({"error": err_msg}), 500
-
-@menu_bp.route('/tasks/<task_id>', methods=['GET', 'OPTIONS'])
-def get_task_status(task_id):
-    if request.method == 'OPTIONS':
-        return '', 200
-        
-    with tasks_lock:
-        task = tasks.get(task_id)
-        
-    if not task:
-        return jsonify({"error": "Task not found"}), 404
-        
-    if task["status"] == "failed":
-        if task.get("is_transient"):
-            return jsonify({
-                "error": "AI_SERVICE_TEMPORARILY_UNAVAILABLE",
-                "message": "El servicio de IA de Gemini está experimentando alta demanda o límites de cuota. Por favor, espera unos segundos e intenta nuevamente.",
-                "details": task["error"]
-            }), 429
-        return jsonify({"error": task["error"]}), 500
-        
-    return jsonify(task)
 
 

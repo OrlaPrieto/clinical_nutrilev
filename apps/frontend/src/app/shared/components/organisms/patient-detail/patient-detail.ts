@@ -103,6 +103,12 @@ export class PatientDetailComponent implements OnInit {
   newNoteCategory = signal<ClinicalNoteCategory>('general');
   isSavingNote = signal<boolean>(false);
 
+  editingNoteId = signal<string | null>(null);
+  editNoteText = signal<string>('');
+  editNoteCategory = signal<ClinicalNoteCategory>('general');
+  isUpdatingNote = signal<boolean>(false);
+  copiedNoteId = signal<string | null>(null);
+
   localNotes = signal<ClinicalNote[]>([]);
 
   constructor(
@@ -1108,7 +1114,91 @@ export class PatientDetailComponent implements OnInit {
     }
   }
 
+  startEditQuickNote(note: ClinicalNote) {
+    this.editingNoteId.set(note.id);
+    this.editNoteText.set(note.text);
+    this.editNoteCategory.set(note.category || 'general');
+  }
+
+  cancelEditQuickNote() {
+    this.editingNoteId.set(null);
+    this.editNoteText.set('');
+    this.editNoteCategory.set('general');
+  }
+
+  async saveEditQuickNote(noteId: string) {
+    const trimmedText = this.editNoteText().trim();
+    if (!trimmedText) {
+      this.toastService.show('La nota no puede estar vacía', 'info');
+      return;
+    }
+
+    const currentPatient = this.patient();
+    if (!currentPatient) return;
+
+    this.isUpdatingNote.set(true);
+
+    const updatedNotesList = this.localNotes().map(note =>
+      note.id === noteId
+        ? { ...note, text: trimmedText, category: this.editNoteCategory() }
+        : note
+    );
+    const serializedNotes = JSON.stringify(updatedNotesList);
+
+    this.localNotes.set(updatedNotesList);
+    currentPatient.notas = serializedNotes;
+    currentPatient.ultima_actualizacion = new Date().toISOString();
+
+    const payload = {
+      email: currentPatient.email,
+      nombre: currentPatient.nombre,
+      notas: serializedNotes,
+      ultima_actualizacion: currentPatient.ultima_actualizacion,
+      action: 'update'
+    };
+
+    try {
+      await this.sendUpdate(payload, false, 'Nota actualizada correctamente');
+      this.cancelEditQuickNote();
+    } finally {
+      this.isUpdatingNote.set(false);
+    }
+  }
+
+  async copyQuickNote(note: ClinicalNote) {
+    const textToCopy = note.text || '';
+    if (!textToCopy) return;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+
+      this.copiedNoteId.set(note.id);
+      this.toastService.show('Nota copiada al portapapeles', 'success');
+      setTimeout(() => {
+        if (this.copiedNoteId() === note.id) {
+          this.copiedNoteId.set(null);
+        }
+      }, 2000);
+    } catch {
+      this.toastService.show('No se pudo copiar la nota', 'error');
+    }
+  }
+
   async deleteQuickNote(noteId: string) {
+    if (this.editingNoteId() === noteId) {
+      this.cancelEditQuickNote();
+    }
     const currentPatient = this.patient();
     if (!currentPatient) return;
 

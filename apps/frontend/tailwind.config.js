@@ -31,14 +31,20 @@ module.exports = {
         },
         'nutri-bg': 'rgb(var(--nutri-bg-rgb) / <alpha-value>)',
         'nutri-text': 'rgb(var(--nutri-text-rgb) / <alpha-value>)',
+        'nutri-muted': 'rgb(var(--nutri-muted-rgb) / <alpha-value>)',
+        'nutri-surface': 'rgb(var(--nutri-surface-rgb) / <alpha-value>)',
+        'nutri-surface-elevated': 'rgb(var(--nutri-surface-elevated-rgb) / <alpha-value>)',
+        'nutri-border': 'rgb(var(--nutri-border-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        'serif': ['"Playfair Display"', 'serif'],
+        'serif': ['Inter', 'sans-serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       boxShadow: {
         'nutri': '0 10px 30px -5px rgb(var(--nutri-rose-rgb) / 0.1), 0 4px 6px -2px rgb(var(--nutri-rose-rgb) / 0.05)',
         'pink-soft': '0 4px 14px 0 rgb(var(--nutri-rose-rgb) / 0.12)',
+        'card-mobile': '0 2px 12px -2px rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.03)',
+        'sheet': '0 -12px 40px -8px rgb(0 0 0 / 0.22)',
       },
       borderRadius: {
         '4xl': '2rem',

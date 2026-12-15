@@ -67,10 +67,14 @@ def _resolve_model(client=None) -> list:
     return ["gemini-2.5-flash", "gemini-3.1-flash-lite"]
 
 def _call_gemini(historial: dict, calorias: int, notas: str, menu_base_texto: str, gemini_key: str) -> dict:
-    client = genai.Client(api_key=gemini_key)
+    client = genai.Client(
+        api_key=gemini_key,
+        http_options=types.HttpOptions(timeout=35000),
+    )
     models_to_try = _resolve_model(client)
 
     prompt = _build_user_prompt(historial, calorias, notas)
+    last_error = None
     for model in models_to_try:
         try:
             response = client.models.generate_content(
@@ -82,5 +86,8 @@ def _call_gemini(historial: dict, calorias: int, notas: str, menu_base_texto: st
             text = re.sub(r"^```json\s*", "", text); text = re.sub(r"\s*```$", "", text)
             return json.loads(text)
         except Exception as e:
+            last_error = e
             print(f"[Gemini] Error with {model}: {e}")
+    if last_error:
+        raise last_error
     return {}

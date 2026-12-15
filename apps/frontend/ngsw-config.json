@@ -40,15 +40,16 @@
       }
     },
     {
-      "name": "supabase-api",
+      "name": "dish-images-r2",
       "urls": [
-        "https://*.supabase.co/rest/v1/**"
+        "https://pub-8e3ead955e824751aea36dba45c5f50b.r2.dev/dishes/*.webp*",
+        "https://*.r2.dev/dishes/*.webp*"
       ],
       "cacheConfig": {
-        "maxSize": 100,
-        "maxAge": "1d",
-        "timeout": "5s",
-        "strategy": "freshness"
+        "maxSize": 350,
+        "maxAge": "30d",
+        "timeout": "10s",
+        "strategy": "performance"
       }
     }
   ]

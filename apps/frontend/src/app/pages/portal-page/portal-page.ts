@@ -7,6 +7,9 @@ import { Title } from '@angular/platform-browser';
 import { Patient, PatientProgress, ShoppingCategory, ShoppingItem } from '@shared/models/interfaces';
 import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { IconComponent } from '../../shared/components/atoms/icon/icon';
+import { PortalIconComponent, PortalIconName } from '../../shared/components/atoms/portal-icon/portal-icon';
+import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
+import { NUTRI_ILLUSTRATIONS, getMilestoneIllustration } from '../../shared/constants/nutri-illustrations';
 import { ThemeService } from '../../shared/services/theme.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
@@ -15,24 +18,23 @@ import { AnalyticsService } from '../../shared/services/analytics.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { AccessibilityService } from '../../services/accessibility.service';
 
-import { NutriImagePipe } from '../../shared/pipes/nutri-image.pipe';
 import { MilestoneBadgeComponent } from '../../shared/components/molecules/milestone-badge/milestone-badge';
 import { environment } from '../../../environments/environment';
-import { ProgressAnalyticCardComponent } from '../../shared/components/organisms/progress-analytic-card/progress-analytic-card';
+import { PortalBodyAnalysisComponent } from './components/portal-body-analysis/portal-body-analysis';
 import { ProgressHistoryComponent } from '../../shared/components/organisms/progress-history/progress-history';
 import confetti from 'canvas-confetti';
 
 import { AppointmentCardComponent } from './components/appointment-card/appointment-card';
 import { ProgressChartSvgComponent } from './components/progress-chart-svg/progress-chart-svg';
-import { HabitsTrackerComponent } from './components/habits-tracker/habits-tracker';
 import { ShoppingListModalComponent } from './components/shopping-list-modal/shopping-list-modal';
 import { PortalPlanOrganism } from '../../shared/components/organisms/portal-plan/portal-plan';
 import { EquivalentsModalComponent } from './components/equivalents-modal/equivalents-modal';
 import { FreeCondimentsModalComponent } from './components/free-condiments-modal/free-condiments-modal';
 import { PushNotificationBannerComponent } from '../../shared/components/molecules/push-notification-banner/push-notification-banner';
-import { PortalStateService } from '../../services/portal-state.service';
+import { PortalStateService, PortalTab, LegacyPortalTab } from '../../services/portal-state.service';
 import { GlucoseTrackerComponent } from './components/glucose-tracker/glucose-tracker';
 import { AppointmentPoliciesModalComponent } from './components/appointment-policies-modal/appointment-policies-modal';
+import { BottomSheetComponent } from '../../shared/components/molecules/bottom-sheet/bottom-sheet';
 
 @Component({
   selector: 'app-portal-page',
@@ -41,22 +43,23 @@ import { AppointmentPoliciesModalComponent } from './components/appointment-poli
     CommonModule, 
     ButtonComponent, 
     IconComponent, 
-    NutriImagePipe, 
+    PortalIconComponent, 
+    NutriAvatarComponent,
     MilestoneBadgeComponent, 
     NgOptimizedImage, 
     DatePipe, 
-    ProgressAnalyticCardComponent, 
+    PortalBodyAnalysisComponent, 
     ProgressHistoryComponent,
     AppointmentCardComponent,
     ProgressChartSvgComponent,
-    HabitsTrackerComponent,
     ShoppingListModalComponent,
     PortalPlanOrganism,
     EquivalentsModalComponent,
     FreeCondimentsModalComponent,
     PushNotificationBannerComponent,
     GlucoseTrackerComponent,
-    AppointmentPoliciesModalComponent
+    AppointmentPoliciesModalComponent,
+    BottomSheetComponent
   ],
   templateUrl: './portal-page.html',
   styleUrl: './portal-page.css',
@@ -71,8 +74,6 @@ import { AppointmentPoliciesModalComponent } from './components/appointment-poli
   ]
 })
 export class PortalPage implements OnInit, OnDestroy {
-  @ViewChild(HabitsTrackerComponent) habitsTracker?: HabitsTrackerComponent;
-  
   public state = inject(PortalStateService);
   
   patient = this.state.patient;
@@ -81,6 +82,8 @@ export class PortalPage implements OnInit, OnDestroy {
   loading = this.state.loading;
   showThemeMenu = this.state.showThemeMenu;
   showAccessibilityMenu = this.state.showAccessibilityMenu;
+  showProfileSheet = this.state.showProfileSheet;
+  showLogoutConfirm = signal<boolean>(false);
   showCancelConfirmModal = this.state.showCancelConfirmModal;
   showEquivalentsModal = this.state.showEquivalentsModal;
   showCondimentsModal = this.state.showCondimentsModal;
@@ -88,7 +91,18 @@ export class PortalPage implements OnInit, OnDestroy {
   hasUnreadPolicies = this.state.hasUnreadPolicies;
   activeCelebration = this.state.activeCelebration;
   activeTab = this.state.activeTab;
-  
+  selectedAvatar = this.state.selectedAvatar;
+  readonly avatarCatalog = NUTRI_AVATAR_CATALOG;
+  readonly illustrations = NUTRI_ILLUSTRATIONS;
+  readonly getMilestoneIllustration = getMilestoneIllustration;
+
+  patientInitial = computed<string>(() => {
+    const name = this.patient()?.nombre?.trim();
+    return name ? name.charAt(0).toUpperCase() : 'P';
+  });
+
+  menuSubTab = signal<'interactive' | 'files' | 'profile'>('interactive');
+  progressSubTab = signal<'summary' | 'analysis' | 'history'>('summary');
   historySubTab = signal<'history' | 'glucose'>('history');
   
   pullDistance = this.state.pullDistance;
@@ -108,6 +122,14 @@ export class PortalPage implements OnInit, OnDestroy {
   firstName = this.state.firstName;
   greetingPrefix = this.state.greetingPrefix;
   greetingIcon = this.state.greetingIcon;
+  todayDateLabel = computed(() => {
+    const formatted = new Intl.DateTimeFormat('es-MX', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }).format(new Date());
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1).replace(/\./g, '');
+  });
   welcomeMessage = this.state.welcomeMessage;
   currentGoal = this.state.currentGoal;
   goalPercentage = this.state.goalPercentage;
@@ -154,6 +176,8 @@ export class PortalPage implements OnInit, OnDestroy {
   onPopState(event: PopStateEvent) {
     if (this.isHistoryPushed) {
       this.isHistoryPushed = false;
+      this.showProfileSheet.set(false);
+      this.showLogoutConfirm.set(false);
       this.showEquivalentsModal.set(false);
       this.showCondimentsModal.set(false);
       this.showPoliciesModal.set(false);
@@ -175,7 +199,9 @@ export class PortalPage implements OnInit, OnDestroy {
   private isPulling = false;
 
   isAnyModalOpen(): boolean {
-    return this.showEquivalentsModal() || 
+    return this.showProfileSheet() ||
+           this.showLogoutConfirm() ||
+           this.showEquivalentsModal() || 
            this.showCondimentsModal() || 
            this.showPoliciesModal() ||
            this.showShoppingModal() || 
@@ -222,19 +248,13 @@ export class PortalPage implements OnInit, OnDestroy {
     const diffY = event.changedTouches[0].clientY - this.swipeStartY;
 
     if (Math.abs(diffX) > 100 && Math.abs(diffY) < 60) {
-      const tabs: ('dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose')[] = ['plan', 'menu-ia', 'glucose', 'dashboard', 'resources', 'analysis', 'history'];
+      const tabs: PortalTab[] = ['today', 'menu', 'progress', 'guides'];
       const currentIdx = tabs.indexOf(this.activeTab());
       
       if (diffX > 0 && currentIdx > 0) {
         this.setActiveTab(tabs[currentIdx - 1]);
-        if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-          navigator.vibrate(15);
-        }
       } else if (diffX < 0 && currentIdx < tabs.length - 1) {
         this.setActiveTab(tabs[currentIdx + 1]);
-        if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-          navigator.vibrate(15);
-        }
       }
     }
 
@@ -245,7 +265,7 @@ export class PortalPage implements OnInit, OnDestroy {
         this.isRefreshing.set(true);
         this.pullDistance.set(40);
         try {
-          await this.ngOnInit();
+          await this.refreshPortalData();
           if (typeof window !== 'undefined' && 'vibrate' in navigator) {
             navigator.vibrate(30);
           }
@@ -263,12 +283,88 @@ export class PortalPage implements OnInit, OnDestroy {
 
   hasOpenedMenuIa = signal<boolean>(false);
 
-  setActiveTab(tab: 'dashboard' | 'plan' | 'menu-ia' | 'analysis' | 'history' | 'resources' | 'glucose') {
-    if (tab === 'menu-ia') {
+  setActiveTab(tab: LegacyPortalTab) {
+    let targetTab: PortalTab = 'today';
+
+    switch (tab) {
+      case 'today':
+      case 'dashboard':
+        targetTab = 'today';
+        break;
+      case 'menu':
+      case 'menu-ia':
+        targetTab = 'menu';
+        this.menuSubTab.set('interactive');
+        this.hasOpenedMenuIa.set(true);
+        break;
+      case 'plan':
+        targetTab = 'menu';
+        this.menuSubTab.set('files');
+        break;
+      case 'progress':
+        targetTab = 'progress';
+        this.progressSubTab.set('summary');
+        break;
+      case 'analysis':
+        targetTab = 'progress';
+        this.progressSubTab.set('analysis');
+        break;
+      case 'history':
+        targetTab = 'progress';
+        this.progressSubTab.set('history');
+        this.historySubTab.set('history');
+        break;
+      case 'glucose':
+        targetTab = 'progress';
+        this.progressSubTab.set('history');
+        this.historySubTab.set('glucose');
+        break;
+      case 'guides':
+      case 'resources':
+        targetTab = 'guides';
+        break;
+    }
+
+    if (this.activeTab() !== targetTab && typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+
+    this.activeTab.set(targetTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  selectMenuSubTab(sub: 'interactive' | 'files' | 'profile') {
+    if (sub === 'interactive') {
       this.hasOpenedMenuIa.set(true);
     }
-    this.activeTab.set(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.menuSubTab.set(sub);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  }
+
+  selectProgressSubTab(sub: 'summary' | 'analysis' | 'history') {
+    this.progressSubTab.set(sub);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  }
+
+  openProfileSheet() {
+    this.showLogoutConfirm.set(false);
+    this.showProfileSheet.set(true);
+  }
+
+  closeProfileSheet() {
+    this.showLogoutConfirm.set(false);
+    this.showProfileSheet.set(false);
+  }
+
+  selectAvatar(avatarId: NutriAvatarId) {
+    this.state.setAvatar(avatarId);
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
   }
 
   toNumber(val: any): number {
@@ -395,6 +491,30 @@ export class PortalPage implements OnInit, OnDestroy {
     }
   });
 
+  shortExpirationMessage = computed(() => {
+    const menu = this.getActiveMenu();
+    if (!menu || !menu.url || !menu.created_at) return '';
+
+    const limit = this.patient()?.plan_duration_days != null ? Number(this.patient()!.plan_duration_days) : environment.menuDurationDays;
+    if (limit >= 9999) return 'Acceso permanente';
+
+    const createdAt = new Date(menu.created_at).getTime();
+    const remainingMs = createdAt + limit * 24 * 60 * 60 * 1000 - Date.now();
+    if (remainingMs <= 0) return 'Expirado';
+
+    const remainingDays = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+    const remainingHours = Math.floor((remainingMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+    if (remainingDays >= 1) {
+      return `Activo: ${remainingDays}d${remainingHours > 0 ? ' ' + remainingHours + 'h' : ''}`;
+    }
+    const remainingMinutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+    if (remainingHours > 0) {
+      return `Activo: ${remainingHours}h${remainingMinutes > 0 ? ' ' + remainingMinutes + 'm' : ''}`;
+    }
+    return `Activo: ${remainingMinutes}m`;
+  });
+
   menuDurationDays = computed(() => {
     const limit = this.patient()?.plan_duration_days;
     return limit != null ? Number(limit) : environment.menuDurationDays;
@@ -407,8 +527,10 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].weight || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)} kg` : `${diff.toFixed(1)} kg`
     };
@@ -421,8 +543,10 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].body_fat || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)}%` : `${diff.toFixed(1)}%`
     };
@@ -435,14 +559,58 @@ export class PortalPage implements OnInit, OnDestroy {
     const prev = Number(history[1].muscle_mass || 0);
     if (!current || !prev) return null;
     const diff = current - prev;
+    const formatted = Math.abs(diff).toFixed(1);
     return {
-      value: Math.abs(diff).toFixed(1),
+      value: formatted,
+      isZero: formatted === '0.0',
       isIncrease: diff > 0,
       text: diff > 0 ? `+${diff.toFixed(1)} kg` : `${diff.toFixed(1)} kg`
     };
   });
 
   latestProgress = computed(() => this.progress().length > 0 ? this.progress()[0] : null);
+
+  goalProgressHint = computed(() => {
+    const p = this.patient();
+    const goal = this.currentGoal();
+    const latest = this.latestProgress();
+    const pct = this.goalPercentage();
+
+    if (!p || !goal) return 'Consulta tu evolución física';
+    if (pct >= 100) return '¡Meta alcanzada! Excelente constancia';
+
+    if (goal === 'bajar_grasa' && p.grasa_meta != null) {
+      const target = Number(p.grasa_meta);
+      const current = latest?.body_fat != null ? Number(latest.body_fat) : null;
+      if (current != null && current > target) {
+        const diff = (current - target).toFixed(1).replace(/\.0$/, '');
+        return `Te falta ${diff}% para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target}% de grasa`;
+    }
+
+    if (goal === 'bajar_peso' && p.peso_meta != null) {
+      const target = Number(p.peso_meta);
+      const current = latest?.weight != null ? Number(latest.weight) : null;
+      if (current != null && current > target) {
+        const diff = (current - target).toFixed(1).replace(/\.0$/, '');
+        return `Te faltan ${diff} kg para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target} kg`;
+    }
+
+    if (goal === 'subir_musculo' && p.musculo_meta != null) {
+      const target = Number(p.musculo_meta);
+      const current = latest?.muscle_mass != null ? Number(latest.muscle_mass) : null;
+      if (current != null && current < target) {
+        const diff = (target - current).toFixed(1).replace(/\.0$/, '');
+        return `Te faltan ${diff} kg para tu objetivo`;
+      }
+      return `Objetivo clínico: ${target} kg de músculo`;
+    }
+
+    return 'Avance hacia tu objetivo clínico';
+  });
 
   rescheduleWhatsappUrl = computed(() => {
     const apt = this.nextAppointment();
@@ -474,6 +642,14 @@ export class PortalPage implements OnInit, OnDestroy {
       dateStr
         ? `Hola, no podré asistir presencialmente a mi cita del ${dateStr} y me gustaría cambiarla a modalidad virtual para no perder mi sesión.`
         : `Hola, me gustaría cambiar mi próxima cita presencial a modalidad virtual para no perder mi sesión.`
+    );
+    return `https://wa.me/526143958598?text=${message}`;
+  });
+
+  preferencesWhatsappUrl = computed(() => {
+    const name = this.firstName();
+    const message = encodeURIComponent(
+      `Hola, soy ${name}. Me gustaría solicitar una actualización en mis preferencias alimentarias o alergias de mi plan nutricional.`
     );
     return `https://wa.me/526143958598?text=${message}`;
   });
@@ -529,22 +705,29 @@ export class PortalPage implements OnInit, OnDestroy {
     const user = this.authService.user;
     if (user && user.email) {
       const userEmail = user.email.toLowerCase();
-      try {
-        this.state.loadPortalDataFromCache(userEmail);
-        await this.state.loadPortalData(userEmail, true); 
-        this.handleUrlActions();
+      await this.refreshPortalData();
+      this.handleUrlActions();
 
-        if (typeof window !== 'undefined') {
-          this.focusListener = () => this.refreshDataIfVisible(userEmail);
-          this.visibilityListener = () => this.refreshDataIfVisible(userEmail);
-          window.addEventListener('focus', this.focusListener);
-          document.addEventListener('visibilitychange', this.visibilityListener);
-        }
-      } catch (err) {
-        console.error('Error in ngOnInit:', err);
-      } finally {
-        this.loading.set(false);
+      if (typeof window !== 'undefined' && !this.focusListener) {
+        this.focusListener = () => this.refreshDataIfVisible(userEmail);
+        this.visibilityListener = () => this.refreshDataIfVisible(userEmail);
+        window.addEventListener('focus', this.focusListener);
+        document.addEventListener('visibilitychange', this.visibilityListener);
       }
+    }
+  }
+
+  private async refreshPortalData() {
+    const user = this.authService.user;
+    if (!user?.email) return;
+    const userEmail = user.email.toLowerCase();
+    try {
+      this.state.loadPortalDataFromCache(userEmail);
+      await this.state.loadPortalData(userEmail, true);
+    } catch (err) {
+      console.error('Error loading portal data:', err);
+    } finally {
+      this.loading.set(false);
     }
   }
 
@@ -570,6 +753,8 @@ export class PortalPage implements OnInit, OnDestroy {
     if (this.state.shoppingListInterval) {
       clearInterval(this.state.shoppingListInterval);
     }
+    this.showLogoutConfirm.set(false);
+    this.state.resetTransientUiState();
   }
 
   async handleUrlActions() {
@@ -579,13 +764,14 @@ export class PortalPage implements OnInit, OnDestroy {
       const id = params.get('id');
       const tab = params.get('tab');
 
-      if (tab && ['dashboard', 'plan', 'menu-ia', 'analysis', 'history', 'resources', 'glucose'].includes(tab)) {
-        this.setActiveTab(tab as any);
+      if (tab && ['today', 'menu', 'progress', 'guides', 'dashboard', 'plan', 'menu-ia', 'analysis', 'history', 'resources', 'glucose'].includes(tab)) {
+        this.setActiveTab(tab as LegacyPortalTab);
       }
 
       if (action === 'habits') {
+        this.setActiveTab('today');
         setTimeout(() => {
-          this.habitsTracker?.showHabitsFloatingModal.set(true);
+          document.getElementById('daily-habits-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 300);
       }
 
@@ -644,6 +830,8 @@ export class PortalPage implements OnInit, OnDestroy {
   }
 
   logout() {
+    this.showLogoutConfirm.set(false);
+    this.state.resetTransientUiState(true);
     this.authService.logout();
   }
 
@@ -831,17 +1019,12 @@ export class PortalPage implements OnInit, OnDestroy {
     this.showShoppingModal.set(false);
   }
 
-  generateBadgePng(svgElement: SVGElement, id: string, title: string): Promise<File | null> {
-    const svgString = new XMLSerializer().serializeToString(svgElement);
-    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const URL = window.URL || window.webkitURL || window;
-    const blobURL = URL.createObjectURL(svgBlob);
-
+  generateBadgePng(id: string, title: string): Promise<File | null> {
     const logoImg = new Image();
     logoImg.src = 'images/logo.png';
 
-    const svgImg = new Image();
-    svgImg.src = blobURL;
+    const medalImg = new Image();
+    medalImg.src = getMilestoneIllustration(id);
 
     return new Promise((resolve) => {
       let loadedCount = 0;
@@ -869,71 +1052,57 @@ export class PortalPage implements OnInit, OnDestroy {
           context.lineTo(0, r);
           context.quadraticCurveTo(0, 0, r, 0);
           context.closePath();
-          
-          const gradient = context.createRadialGradient(240, 320, 50, 240, 320, 380);
+
+          const gradient = context.createLinearGradient(0, 0, 480, 640);
           if (id === '25-percent') {
-            gradient.addColorStop(0, '#f97316');
-            gradient.addColorStop(1, '#d97706');
+            gradient.addColorStop(0, '#fffdf9');
+            gradient.addColorStop(1, '#ffedd5');
           } else if (id === 'halfway') {
-            gradient.addColorStop(0, '#facc15');
-            gradient.addColorStop(1, '#f97316');
+            gradient.addColorStop(0, '#fffef9');
+            gradient.addColorStop(1, '#fef3c7');
           } else {
-            gradient.addColorStop(0, '#38bdf8');
-            gradient.addColorStop(1, '#4f46e5');
+            gradient.addColorStop(0, '#fffdfd');
+            gradient.addColorStop(1, '#dcfce7');
           }
           context.fillStyle = gradient;
           context.fill();
 
-          context.fillStyle = 'rgba(255, 255, 255, 0.15)';
-          context.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-          context.lineWidth = 1;
-          context.beginPath();
-          context.arc(240, 150, 64, 0, 2 * Math.PI);
-          context.fill();
-          context.stroke();
-
-          context.drawImage(svgImg, 188, 98, 104, 104);
+          context.drawImage(medalImg, 140, 56, 200, 200);
 
           context.textAlign = 'center';
-          context.font = '900 11px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.75)';
-          context.fillText('🏆 LOGRO ALCANZADO', 240, 260);
+          context.font = '800 12px system-ui, -apple-system, sans-serif';
+          context.fillStyle = id === '25-percent' ? '#c2410c' : id === 'halfway' ? '#b45309' : '#d81b60';
+          context.fillText('LOGRO ALCANZADO', 240, 290);
 
-          context.font = '800 24px system-ui, -apple-system, sans-serif';
-          context.fillStyle = '#ffffff';
-          context.fillText(title.toUpperCase(), 240, 295);
+          context.font = '800 26px system-ui, -apple-system, sans-serif';
+          context.fillStyle = '#18181b';
+          context.fillText(title, 240, 330);
 
-          context.font = '500 14px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          
-          const words = '¡He desbloqueado esta medalla en mi plan de nutrición!'.split(' ');
+          context.font = '500 15px system-ui, -apple-system, sans-serif';
+          context.fillStyle = '#52525b';
+
+          const words = this.getCelebrationMessage(id).split(' ');
           let line = '';
-          let y = 330;
+          let y = 368;
           for (let n = 0; n < words.length; n++) {
             const testLine = line + words[n] + ' ';
             const metrics = context.measureText(testLine);
             if (metrics.width > 380 && n > 0) {
-              context.fillText(line, 240, y);
+              context.fillText(line.trim(), 240, y);
               line = words[n] + ' ';
-              y += 20;
+              y += 22;
             } else {
               line = testLine;
             }
           }
-          context.fillText(line, 240, y);
+          context.fillText(line.trim(), 240, y);
 
-          context.fillStyle = 'rgba(255, 255, 255, 0.1)';
-          context.fillRect(40, 480, 400, 2);
+          context.fillStyle = 'rgba(24, 24, 27, 0.08)';
+          context.fillRect(60, 496, 360, 1.5);
 
-          context.drawImage(logoImg, 240 - 24, 505, 48, 48);
-
-          context.font = '800 14px system-ui, -apple-system, sans-serif';
-          context.fillStyle = '#ffffff';
-          context.fillText('CLÍNICA NUTRILEV', 240, 575);
-
-          context.font = '500 10px system-ui, -apple-system, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.6)';
-          context.fillText('Tu salud en equilibrio', 240, 595);
+          const logoHeight = 44;
+          const logoWidth = (logoImg.width / Math.max(1, logoImg.height)) * logoHeight;
+          context.drawImage(logoImg, 240 - logoWidth / 2, 524, logoWidth, logoHeight);
 
           canvas.toBlob((blob) => {
             if (blob) {
@@ -946,9 +1115,9 @@ export class PortalPage implements OnInit, OnDestroy {
         }
       };
       logoImg.onload = checkLoaded;
-      svgImg.onload = checkLoaded;
+      medalImg.onload = checkLoaded;
       logoImg.onerror = () => resolve(null);
-      svgImg.onerror = () => resolve(null);
+      medalImg.onerror = () => resolve(null);
     });
   }
 
@@ -958,13 +1127,7 @@ export class PortalPage implements OnInit, OnDestroy {
 
     this.toastService.show('Generando imagen del logro...', undefined, 2000);
     try {
-      const svgElement = document.getElementById('celebration-svg') as SVGElement | null;
-      if (!svgElement) {
-        this.toastService.show('No se encontró el elemento visual del logro.', 'error', 3000);
-        return;
-      }
-
-      const file = await this.generateBadgePng(svgElement, ms.id, ms.title);
+      const file = await this.generateBadgePng(ms.id, ms.title);
       const trophy = '\u{1F3C6}';
       const apple = '\u{1F34E}';
       const sparkle = '\u{2728}';

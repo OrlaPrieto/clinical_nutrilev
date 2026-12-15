@@ -31,6 +31,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/push-notifications/push-notifications').then(c => c.PushNotificationsPage), 
     canActivate: [roleGuard(['admin'])] 
   },
+  { 
+    path: 'dish-images', 
+    loadComponent: () => import('./pages/dish-images/dish-images').then(c => c.DishImagesPage), 
+    canActivate: [roleGuard(['admin'])] 
+  },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

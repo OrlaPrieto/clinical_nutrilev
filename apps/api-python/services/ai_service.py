@@ -208,7 +208,7 @@ def sanitize_copilot_response(data: dict) -> dict:
 def get_base_menu_text() -> str:
     try:
         import os
-        base_path = "/Users/orla09i/Desktop/Projects/clinical_nutrilev/apps/api-python/utils/menu_examples/menu edited.docx"
+        base_path = os.path.join(os.path.dirname(__file__), "..", "utils", "menu_examples", "menu edited.docx")
         if not os.path.exists(base_path): return "Standard Nutrilev Structure"
         doc = Document(base_path)
         text = "\n".join([p.text for p in doc.paragraphs] + [c.text for t in doc.tables for r in t.rows for c in r.cells])
@@ -1133,10 +1133,27 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
     from docx import Document
 
     print(f"[MenuParser AI] Downloading menu from: {menu_url}")
-    response = requests.get(menu_url, timeout=15)
-    response.raise_for_status()
-    file_bytes = response.content
-    content_type = response.headers.get('Content-Type', '')
+    MAX_DOWNLOAD_BYTES = 15 * 1024 * 1024  # 15 MB hard cap to protect Render worker RAM
+    MAX_PDF_PAGES = 25
+
+    with requests.get(menu_url, timeout=15, stream=True, allow_redirects=False) as response:
+        if 300 <= response.status_code < 400:
+            raise ValueError("HTTP redirects are not allowed for menu downloads")
+        response.raise_for_status()
+        content_length = response.headers.get('Content-Length')
+        if content_length and content_length.isdigit() and int(content_length) > MAX_DOWNLOAD_BYTES:
+            raise ValueError("Menu file exceeds maximum allowed size (15 MB)")
+        content_type = response.headers.get('Content-Type', '')
+        chunks = []
+        downloaded = 0
+        for chunk in response.iter_content(chunk_size=65536):
+            if not chunk:
+                continue
+            downloaded += len(chunk)
+            if downloaded > MAX_DOWNLOAD_BYTES:
+                raise ValueError("Menu file exceeds maximum allowed size (15 MB)")
+            chunks.append(chunk)
+        file_bytes = b"".join(chunks)
 
     # 1. Extraer texto con preservación de estructura tabular (DOCX/PDF) y preparar PDF multimodal
     full_text = ""
@@ -1157,7 +1174,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
         if file_bytes[:4] == b'%PDF' or 'pdf' in content_type.lower() or menu_url.lower().split('?')[0].endswith('.pdf'):
             pdf_bytes = file_bytes
         reader = PdfReader(io.BytesIO(file_bytes))
-        for page_idx, page in enumerate(reader.pages):
+        for page_idx, page in enumerate(reader.pages[:MAX_PDF_PAGES]):
             try:
                 page_text = page.extract_text(extraction_mode="layout") or ""
             except TypeError:
@@ -1590,7 +1607,10 @@ def generate_menu_copilot_suggestion(
     if not gemini_key:
         raise ValueError("GEMINI_API_KEY no está configurada")
 
-    client = genai.Client(api_key=gemini_key)
+    client = genai.Client(
+        api_key=gemini_key,
+        http_options=types.HttpOptions(timeout=35000),
+    )
     resolved_format = detect_target_menu_format(menu_format, previous_menu_summary or "")
     num_menus = 5 if int(num_options) == 5 else 3
 
@@ -1858,7 +1878,7 @@ Genera la sugerencia clínica en formato JSON cumpliendo con el schema requerido
     models_to_try = ["gemini-2.5-flash", "gemini-3.1-flash-lite"]
     last_error = None
 
-    for model in models_to_try:
+    for idx, model in enumerate(models_to_try):
         try:
             print(f"[MenuCopilot] Llamando a Gemini con modelo: {model} (formato: {resolved_format}, platillos catálogo: {len(dishes_catalog)})")
             response = client.models.generate_content(
@@ -1881,10 +1901,11 @@ Genera la sugerencia clínica en formato JSON cumpliendo con el schema requerido
             last_error = e
             delay = extract_retry_delay(e)
             print(f"[MenuCopilot] Error con modelo {model}: {e}")
-            if delay > 0 and delay <= 10.0:
-                print(f"[MenuCopilot] Esperando {delay}s por límite de tasa...")
+            has_next_model = idx < len(models_to_try) - 1
+            if has_next_model and 0 < delay <= 10.0:
+                print(f"[MenuCopilot] Esperando {delay}s antes de probar fallback...")
                 time.sleep(delay)
             else:
-                print(f"[MenuCopilot] Descartando {model} inmediatamente y probando fallback...")
+                print(f"[MenuCopilot] Descartando {model} inmediatamente...")
 
     raise RuntimeError(f"No fue posible generar la sugerencia con IA: {last_error}")

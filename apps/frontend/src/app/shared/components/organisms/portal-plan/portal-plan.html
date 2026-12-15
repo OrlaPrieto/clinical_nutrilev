@@ -54,17 +54,28 @@
 } @else if (parsedMenu()) {
   <div class="space-y-8 animate-fade-in">
     
-    <!-- Disclaimer Informativo de IA -->
-    <div class="bg-amber-500/[0.03] dark:bg-amber-500/[0.05] border border-amber-500/10 dark:border-amber-500/20 p-4 sm:p-5 rounded-3xl flex gap-3.5 items-start">
-      <div class="w-8 h-8 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-        <app-a-icon name="info" size="18px"></app-a-icon>
-      </div>
-      <div class="space-y-1">
-        <h4 class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Guía de Referencia Interactiva</h4>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-          Esta vista digital ha sido generada automáticamente mediante Inteligencia Artificial con base en el plan original diseñado y cargado por tu nutrióloga. Debido a que el procesamiento automatizado puede presentar variaciones menores, este portal sirve como una guía de apoyo y referencia rápida. Te recomendamos verificar siempre tu documento PDF original ante cualquier discrepancia.
-        </p>
-      </div>
+    <!-- Collapsible AI Reference Disclaimer (Collapsed by Default) -->
+    <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.07] border border-amber-200/70 dark:border-amber-500/20 overflow-hidden transition-colors">
+      <button type="button"
+              (click)="showAiDisclaimer.set(!showAiDisclaimer())"
+              [attr.aria-expanded]="showAiDisclaimer()"
+              class="touch-target w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer active:opacity-80 transition-opacity">
+        <div class="flex items-center gap-2 min-w-0">
+          <app-a-icon name="info" size="16px" class="text-amber-600 dark:text-amber-400 shrink-0"></app-a-icon>
+          <span class="text-xs font-semibold text-amber-800 dark:text-amber-300 truncate">
+            Guía generada con IA · {{ showAiDisclaimer() ? 'Ocultar aviso' : 'Ver aviso' }}
+          </span>
+        </div>
+        <app-a-icon [name]="showAiDisclaimer() ? 'expand_less' : 'expand_more'" size="18px" class="text-amber-700 dark:text-amber-400 shrink-0"></app-a-icon>
+      </button>
+
+      @if (showAiDisclaimer()) {
+        <div class="px-3.5 pb-3 pt-0.5 border-t border-amber-200/50 dark:border-amber-500/15 animate-fade-in">
+          <p class="text-xs text-amber-900/80 dark:text-amber-200/85 leading-relaxed pt-2">
+            Esta vista digital ha sido generada automáticamente mediante Inteligencia Artificial con base en el plan original diseñado y cargado por tu nutrióloga. Debido a que el procesamiento automatizado puede presentar variaciones menores, este portal sirve como una guía de apoyo y referencia rápida. Te recomendamos verificar siempre tu documento PDF original ante cualquier discrepancia.
+          </p>
+        </div>
+      }
     </div>
     
     <!-- Alerta de digitalización parcial si faltó alguna opción -->
@@ -111,23 +122,26 @@
         </span>
       }
     </div>
-    <div class="day-selector-container sticky z-30 backdrop-blur-md transition-all"
-         [style.top]="isPreview() ? '-1px' : null"
-         [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-nutri-bg dark:bg-[#080808] border-b border-nutri-rose/10 dark:border-white/5 !mt-0' : 'top-[64px] md:top-4 bg-nutri-bg/95 dark:bg-[#080808]/95 pt-3 pb-2 px-1 !mt-2'">
+    <div class="day-selector-container sticky z-20 backdrop-blur-md transition-all"
+         [style.top]="isPreview() ? '-1px' : 'calc(8.75rem + env(safe-area-inset-top, 0px))'"
+         [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-nutri-bg border-b border-nutri-border/[0.08] !mt-0' : '-mx-4 px-4 pt-2.5 pb-2.5 bg-nutri-bg/95 border-b border-nutri-border/[0.06] !mt-2'">
       
       <div class="relative w-full">
-        <!-- Dropdown trigger button (Vibrant Hero Gradient Card) -->
-        <button (click)="toggleDayDropdown()" 
-                [ngClass]="getHeroGradientClass()"
-                class="w-full flex items-center justify-between text-white rounded-2xl px-5 py-3 text-xs font-bold tracking-wider uppercase transition-all hover:shadow-xl active:scale-[0.99] cursor-pointer">
-          <div class="flex items-center gap-3">
-            <app-a-icon name="calendar_today" customClass="text-white text-lg"></app-a-icon>
-            <div class="text-left">
-              <span class="block text-[8px] font-black uppercase tracking-widest text-white/70 mb-0.5">Menú Activo</span>
-              <span class="text-white font-sans font-bold leading-tight">{{ activeSection?.nombre }}</span>
+        <!-- Dropdown trigger button (Clean Light Surface) -->
+        <button type="button"
+                (click)="toggleDayDropdown()"
+                [attr.aria-expanded]="showDayDropdown()"
+                class="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-rose/20 dark:border-white/10 shadow-card-mobile hover:border-nutri-rose/40 active:scale-[0.99] transition-all cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+              <app-a-icon name="calendar_today" size="18px"></app-a-icon>
+            </div>
+            <div class="text-left min-w-0">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-nutri-muted leading-none mb-1">Menú activo</span>
+              <span class="block text-sm font-bold text-nutri-text leading-tight truncate">{{ activeSection?.nombre }}</span>
             </div>
           </div>
-          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" customClass="text-white/80 text-lg"></app-a-icon>
+          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" size="20px" class="text-nutri-rose shrink-0"></app-a-icon>
         </button>
 
         <!-- Dropdown Options List -->
@@ -156,84 +170,77 @@
     </div>
 
     <!-- 3. Timeline / Meal Cards -->
-    <div class="relative pl-6 sm:pl-8 space-y-8 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-nutri-rose before:to-nutri-rose/20">
+    <div class="relative pl-4 sm:pl-6 space-y-6 before:absolute before:left-[7px] sm:before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-nutri-rose before:to-nutri-rose/20">
       
       @for (meal of activeSection?.tiempos_comida; track meal.tiempo; let idx = $index) {
         <div [id]="'meal-card-' + idx" class="relative group/timeline animate-fade-up">
            <!-- Chronology Dot (Dynamic meal color) -->
-          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[23px] sm:-left-[33px] top-4 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white dark:bg-[#080808] border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
-            <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[16px] sm:-left-[22px] top-4 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-[#080808] border-[3px] sm:border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
+            <div class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-white"></div>
           </div>
 
           <!-- Premium Meal Card -->
-          <div class="bg-white dark:bg-[#0c0c0c] border rounded-[2rem] sm:rounded-[2.5rem] shadow-sm hover:shadow-xl hover:shadow-nutri-rose/5 transition-all overflow-hidden flex flex-col relative group"
-               [class.border-emerald-500\/30]="isCurrentMeal(meal.tiempo)"
-               [class.dark:border-emerald-500\/20]="isCurrentMeal(meal.tiempo)"
-               [class.shadow-md]="isCurrentMeal(meal.tiempo)"
-               [class.shadow-emerald-500\/5]="isCurrentMeal(meal.tiempo)"
-               [class.border-nutri-rose/10]="!isCurrentMeal(meal.tiempo)"
-               [class.dark:border-white/5]="!isCurrentMeal(meal.tiempo)">
+          <div class="card-mobile rounded-[2rem] sm:rounded-[2.5rem] transition-all duration-200 overflow-hidden flex flex-col relative group"
+               [class.!border-emerald-500/35]="isCurrentMeal(meal.tiempo)"
+               [class.dark:!border-emerald-500/30]="isCurrentMeal(meal.tiempo)">
             
             <!-- Visual Time Header Line (Always shown on top of the card) -->
-            <div [class]="getMealTimeColorClasses(meal.tiempo).topLineClass" class="absolute top-0 left-0 right-0 h-1.5 z-10"></div>
+            @let mealColors = getMealTimeColorClasses(meal.tiempo);
+            @let mealImgUrl = showMealImages() ? getMealImageUrl(meal) : null;
+            <div [class]="mealColors.topLineClass" class="absolute top-0 left-0 right-0 h-1.5 z-10"></div>
 
-            <!-- Premium Meal Card Header Image -->
-            @if (showMealImages() && meal.platillo_imagen_url && !brokenImages().has(meal.platillo_imagen_url)) {
-              <div class="relative h-44 sm:h-56 w-full overflow-hidden shrink-0">
-                <img [src]="meal.platillo_imagen_url" 
-                     [alt]="meal.platillo"
-                     loading="lazy"
-                     (error)="onImageError(meal.platillo_imagen_url)"
-                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div class="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent dark:from-[#0c0c0c] dark:via-[#0c0c0c]/10 dark:to-transparent"></div>
-                
-                <!-- suggested time badge overlay -->
-                @if (meal.hora_sugerida) {
-                  <span class="absolute top-4 right-4 px-2.5 py-1 text-[8px] font-black uppercase rounded-lg bg-white/90 dark:bg-black/60 backdrop-blur-md text-slate-500 dark:text-slate-300 tracking-wider shadow-sm">
-                    {{ meal.hora_sugerida }}
-                  </span>
-                }
-              </div>
-            }
+            <div class="relative z-10 p-5 sm:p-7 space-y-5 sm:space-y-6">
+              <!-- Compact Horizontal Header: 1:1 Dish Thumbnail + Metadata & Title -->
+              <div class="flex items-start gap-3.5 sm:gap-4">
+                <app-m-dish-image
+                  [src]="mealImgUrl"
+                  [alt]="meal.platillo"
+                  [priority]="idx === 0 || isCurrentMeal(meal.tiempo)"
+                  [fallbackIcon]="mealColors.fallbackIcon"
+                  [fallbackBgClass]="mealColors.placeholderClass"
+                  (imageError)="mealImgUrl && onImageError(mealImgUrl)"
+                  (imageClick)="mealImgUrl && openImageLightbox(mealImgUrl, meal)">
+                </app-m-dish-image>
 
-            <div class="p-5 sm:p-8 space-y-5 sm:space-y-6">
-              <!-- Header info -->
-              <div class="flex items-start justify-between gap-3">
-                <div class="space-y-1 flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xl">{{ meal.emoji }}</span>
-                    <!-- Dynamic color badge for Meal Time -->
-                    <span [class]="getMealTimeColorClasses(meal.tiempo).badgeClass" class="text-[8px] font-black uppercase tracking-widest">{{ meal.tiempo }}</span>
-                    @if (isCurrentMeal(meal.tiempo)) {
-                      <span class="px-2 py-0.5 text-[8px] font-black uppercase tracking-wider rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <span class="w-1 h-1 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Ahora
-                      </span>
-                    }
-                    @if (meal.hora_sugerida && (!showMealImages() || !meal.platillo_imagen_url || brokenImages().has(meal.platillo_imagen_url))) {
-                      <span class="px-2 py-0.5 text-[8px] font-bold rounded-lg bg-slate-100 dark:bg-white/5 text-slate-400 tracking-wider">
-                        {{ meal.hora_sugerida }}
-                      </span>
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                  <!-- Top Row: Meal Time Badge, Current Pill, Suggested Hour & Comido Button -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span [class]="mealColors.badgeClass" class="text-[8px] font-black uppercase tracking-widest">{{ meal.tiempo }}</span>
+                      @if (isCurrentMeal(meal.tiempo)) {
+                        <span class="px-2 py-0.5 text-[8px] font-black uppercase tracking-wider rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                          <span class="w-1 h-1 rounded-full bg-emerald-500 animate-pulse"></span>
+                          Ahora
+                        </span>
+                      }
+                      @if (meal.hora_sugerida) {
+                        <span class="px-2 py-0.5 text-[8px] font-bold rounded-lg bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 tracking-wider">
+                          {{ meal.hora_sugerida }}
+                        </span>
+                      }
+                    </div>
+
+                    <!-- Meal completion check-in button -->
+                    @if (!isPreview()) {
+                      <button type="button"
+                              (click)="toggleMealCompleted(activeSection?.nombre || '', meal.tiempo, $event)"
+                              class="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer"
+                              [ngClass]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)
+                                ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/20'
+                                : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 hover:text-emerald-600'">
+                        <app-a-icon [name]="isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'check_circle' : 'radio_button_unchecked'" size="14px"></app-a-icon>
+                        <span>Comido</span>
+                      </button>
                     }
                   </div>
-                  <h3 class="text-lg sm:text-xl font-bold serif text-nutri-text dark:text-white mt-2 leading-snug"
+
+                  <!-- Dish Title -->
+                  <h3 class="text-base sm:text-xl font-bold serif text-nutri-text dark:text-white mt-2 leading-snug break-words"
                       [class.line-through]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)"
                       [class.opacity-60]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)">
                     {{ meal.platillo }}
                   </h3>
                 </div>
-
-                <!-- Meal completion check-in button -->
-                @if (!isPreview()) {
-                  <button (click)="toggleMealCompleted(activeSection?.nombre || '', meal.tiempo, $event)"
-                          class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider border transition-all active:scale-95 cursor-pointer"
-                          [ngClass]="isMealCompleted(activeSection?.nombre || '', meal.tiempo)
-                            ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/20'
-                            : 'bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-white/10 hover:border-emerald-500/40 hover:text-emerald-600'">
-                    <app-a-icon [name]="isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'check_circle' : 'radio_button_unchecked'" size="14px"></app-a-icon>
-                    <span class="hidden sm:inline">{{ isMealCompleted(activeSection?.nombre || '', meal.tiempo) ? 'Completada' : 'Marcar' }}</span>
-                  </button>
-                }
               </div>
 
               <!-- Preparation notes if provided -->
@@ -249,27 +256,41 @@
 
 
               <!-- Ingredients section -->
-              <div class="space-y-3">
-                <p class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-300 dark:text-white/20">Ingredientes y Porciones</p>
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                  <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-nutri-muted">Ingredientes y porciones</p>
+                  <span class="text-[11px] font-medium text-nutri-muted/80">Toca un ingrediente para ver equivalentes</span>
+                </div>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   @for (ing of meal.ingredientes; track ing.nombre) {
-                    <div class="bg-nutri-bg/25 dark:bg-white/[0.02] border-y border-r border-nutri-rose/[0.03] dark:border-white/[0.02] rounded-xl sm:rounded-2xl py-2 px-3 sm:py-3 sm:px-4 flex items-center justify-between gap-2.5 group/ing hover:bg-white dark:hover:bg-[#111111] hover:border-nutri-rose/10 dark:hover:border-white/5 transition-all duration-300 border-l-[4px]"
-                         [class]="getIngredientIcon(ing.grupo, ing.nombre).borderClass">
+                    <div (click)="canReplace(ing) && openReplacements(ing, $event)"
+                         (keydown.enter)="canReplace(ing) && openReplacements(ing, $event)"
+                         (keydown.space)="canReplace(ing) && openReplacements(ing, $event)"
+                         [attr.role]="canReplace(ing) ? 'button' : null"
+                         [attr.tabindex]="canReplace(ing) ? 0 : null"
+                         [attr.aria-label]="canReplace(ing) ? 'Ver equivalentes de ' + formatIngredientName(ing.nombre) : null"
+                         class="bg-nutri-bg/35 dark:bg-white/[0.025] border-y border-r border-nutri-border/[0.08] dark:border-white/[0.06] rounded-xl sm:rounded-2xl py-2.5 px-3 sm:py-3 sm:px-3.5 flex items-center justify-between gap-2.5 group/ing transition-all duration-200 border-l-[4px]"
+                         [ngClass]="[
+                           getIngredientIcon(ing.grupo, ing.nombre).borderClass,
+                           canReplace(ing)
+                             ? 'cursor-pointer hover:bg-white dark:hover:bg-[#141414] hover:border-nutri-rose/30 dark:hover:border-nutri-rose/35 hover:shadow-sm active:scale-[0.98]'
+                             : ''
+                         ]">
                       <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
-                          <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="14px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
+                        <div class="w-8 h-8 nutri-leaf-icon-sm flex items-center justify-center shrink-0 transition-colors" [class]="getIngredientIcon(ing.grupo, ing.nombre).bgClass">
+                          <app-a-icon [name]="getIngredientIcon(ing.grupo, ing.nombre).name" size="15px" [customClass]="getIngredientIcon(ing.grupo, ing.nombre).colorClass"></app-a-icon>
                         </div>
                         <div class="min-w-0">
-                          <p class="text-[10px] font-bold text-nutri-text dark:text-slate-300 leading-snug break-words">{{ ing.nombre }}</p>
-                          <p class="text-[9px] font-bold text-nutri-rose/70 mt-0.5">{{ ing.cantidad }}</p>
+                          <p class="text-xs font-bold text-nutri-text dark:text-slate-100 leading-snug break-words">{{ formatIngredientName(ing.nombre) }}</p>
+                          <p class="text-[11px] font-semibold text-nutri-rose/85 mt-0.5">{{ ing.cantidad }}</p>
                           @if (ing.grupo) {
-                            <span class="inline-block text-[8px] font-black tracking-wider uppercase text-slate-400 dark:text-slate-600 mt-1 truncate max-w-full">
+                            <span class="inline-block text-[9px] font-bold tracking-wider uppercase text-nutri-muted/80 mt-0.5 truncate max-w-full">
                               {{ ing.grupo }}
                             </span>
                           }
                           @if (ing.peso_cocido_crudo) {
-                            <p class="text-[8px] font-medium text-emerald-600/90 dark:text-emerald-400/90 mt-1 flex items-center gap-0.5">
+                            <p class="text-[9px] font-medium text-emerald-600/90 dark:text-emerald-400/90 mt-1 flex items-center gap-0.5">
                               <app-a-icon name="restaurant" size="10px"></app-a-icon>
                               {{ ing.peso_cocido_crudo }}
                             </p>
@@ -277,12 +298,14 @@
                         </div>
                       </div>
 
-                      <!-- Sustitutos button -->
+                      <!-- High-contrast Sustitutos Pill Button -->
                       @if (canReplace(ing)) {
-                        <button (click)="openReplacements(ing, $event)"
-                                class="w-7 h-7 rounded-md flex items-center justify-center text-slate-300 dark:text-slate-700 hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-emerald-500/5 dark:hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
-                                title="Ver sustitutos autorizados">
+                        <button type="button"
+                                (click)="openReplacements(ing, $event)"
+                                class="shrink-0 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:p-0 sm:w-8 sm:h-8 rounded-full bg-nutri-surface dark:bg-white/10 border border-nutri-border/[0.15] dark:border-white/15 text-nutri-text/80 dark:text-slate-100 shadow-sm group-hover/ing:border-nutri-rose/35 group-hover/ing:bg-nutri-rose/10 group-hover/ing:text-nutri-rose active:scale-95 transition-all cursor-pointer"
+                                title="Ver equivalentes autorizados">
                           <app-a-icon name="swap_horiz" size="16px"></app-a-icon>
+                          <span class="text-[11px] font-semibold leading-none sm:hidden">Equivalencia</span>
                         </button>
                       }
                     </div>
@@ -398,6 +421,56 @@
         <app-a-button label="Cerrar" variant="secondary" size="sm" (onClick)="closeReplacements()" customClass="w-full !rounded-xl"></app-a-button>
       </div>
 
+    </div>
+  </div>
+}
+
+<!-- ========================================== -->
+<!-- LIGHTBOX: VISTA AMPLIADA DE PLATILLO       -->
+<!-- ========================================== -->
+
+@if (lightboxMeal(); as lb) {
+  <div class="fixed inset-0 z-[160] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" [attr.aria-label]="lb.title">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" (click)="closeImageLightbox()"></div>
+
+    <div class="relative z-10 w-full max-w-2xl flex flex-col items-center gap-4 animate-scale-up">
+      <!-- Close button -->
+      <button
+        type="button"
+        (click)="closeImageLightbox()"
+        aria-label="Cerrar vista ampliada"
+        class="self-end w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all cursor-pointer active:scale-90">
+        <app-a-icon name="close" size="20px"></app-a-icon>
+      </button>
+
+      <!-- Full uncropped image -->
+      <div class="w-full rounded-3xl overflow-hidden bg-black/40 border border-white/10 shadow-2xl">
+        <img
+          [src]="lb.src"
+          [alt]="lb.title"
+          class="w-full max-h-[72vh] object-contain mx-auto" />
+      </div>
+
+      <!-- Caption -->
+      <div class="text-center space-y-1.5 px-2">
+        @if (lb.time || lb.suggestedHour) {
+          <div class="flex items-center justify-center gap-2">
+            @if (lb.time) {
+              <span class="px-2.5 py-0.5 rounded-lg bg-white/15 text-white/90 text-[9px] font-black uppercase tracking-widest backdrop-blur-sm">
+                {{ lb.time }}
+              </span>
+            }
+            @if (lb.suggestedHour) {
+              <span class="text-[10px] font-semibold text-white/65 tracking-wider">
+                {{ lb.suggestedHour }}
+              </span>
+            }
+          </div>
+        }
+        <h3 class="text-lg sm:text-xl font-bold serif text-white leading-snug">
+          {{ lb.title }}
+        </h3>
+      </div>
     </div>
   </div>
 }

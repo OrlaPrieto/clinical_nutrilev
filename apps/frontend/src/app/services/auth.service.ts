@@ -27,6 +27,7 @@ export class AuthService {
   public currentUser = signal<User | null>(null);
   public userRole = signal<'admin' | 'patient' | 'pending' | 'denied' | null>(null);
   public isInitialLoading = signal<boolean>(true);
+  public isLoggingOut = signal<boolean>(false);
   public isRecoveryMode = signal<boolean>(false);
   private _accessToken = signal<string | null>(null);
   
@@ -73,6 +74,10 @@ export class AuthService {
   }
 
   private checkDevMode() {
+    if (environment.production) {
+      this.storage.removeItem('nutrilev_dev_mode');
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get('dev') === 'true' || this.storage.getItem('nutrilev_dev_mode') === 'true') {
       this.enableDevMode();
@@ -80,6 +85,9 @@ export class AuthService {
   }
 
   public enableDevMode() {
+    if (environment.production) {
+      return;
+    }
     console.log('Auth: ENABLING DEV MODE');
     this.isDevMode.set(true);
     this.storage.setItem('nutrilev_dev_mode', 'true');
@@ -286,6 +294,10 @@ export class AuthService {
       
       if (error || !data.user) return 'denied';
 
+      // Set session state immediately so determineRole() and roleGuard never race with onAuthStateChange
+      this._accessToken.set(data.session?.access_token ?? null);
+      this.currentUser.set(data.user);
+
       // 2. Una vez autenticados, validamos el rol con permisos de usuario logueado
       const role = await this.determineRole(data.user.email!);
       this.userRole.set(role);
@@ -343,25 +355,59 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    // Navigate immediately to improve perceived performance and avoid being stuck in an invalid state
-    this.router.navigate(['/login']);
-    
-    // Clear local state
+    this.isLoggingOut.set(true);
+
+    // 1. Clear local session state FIRST so LoginPage never sees stale user/role
     this.clearLocalSession();
 
-    // Perform background sign-outs without blocking the main thread
-    Promise.allSettled([
-      supabase.auth.signOut(),
-      this.socialAuthService.signOut().catch(() => {})
-    ]).catch(err => {
-      console.warn('Background sign-out handled errors:', err);
-    });
+    // 2. Await Supabase & Google SocialAuth sign-out (capped at 1.5s) BEFORE mounting LoginPage,
+    //    so SocialAuthService's ReplaySubject doesn't re-emit the previous Google user and auto-relogin.
+    try {
+      await Promise.race([
+        Promise.allSettled([
+          supabase.auth.signOut(),
+          this.socialAuthService.signOut().catch(() => {})
+        ]),
+        new Promise((resolve) => setTimeout(resolve, 1500))
+      ]);
+    } catch (err) {
+      console.warn('Sign-out handled errors:', err);
+    } finally {
+      this.isLoggingOut.set(false);
+    }
+
+    // 3. Navigate cleanly to /login replacing history
+    await this.router.navigate(['/login'], { replaceUrl: true });
   }
 
   private clearLocalSession() {
     this.storage.removeItem('nutrilev_role');
+    this.storage.removeItem('google_calendar_access_token');
+    this.storage.removeItem('google_calendar_token_expiry');
+    this.storage.removeItem('nutrilev_dev_mode');
+
+    // Purge user-scoped clinical PHI caches on logout
+    if (typeof localStorage !== 'undefined') {
+      const phiPrefixes = [
+        'portal_patient_',
+        'portal_progress_',
+        'portal_next_appointment_',
+        'parsed_menu_',
+        'nutri_shop_',
+        'nutri_meals_done_',
+      ];
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && phiPrefixes.some((prefix) => key.startsWith(prefix))) {
+          localStorage.removeItem(key);
+        }
+      }
+    }
+
+    this._accessToken.set(null);
     this.currentUser.set(null);
     this.userRole.set(null);
+    this.roleReady.set(false);
   }
 
   isLoggedIn(): boolean {
@@ -372,13 +418,6 @@ export class AuthService {
     if (this.roleReady()) return;
     
     return new Promise((resolve) => {
-      const timeout = setTimeout(() => {
-        console.warn('Auth: waitForRole timed out after 15s');
-        resolve();
-      }, 15000);
-
-      // Re-use check interval or use a more reactive approach if preferred
-      // For now, simple polling of the signal is very reliable in guards
       const interval = setInterval(() => {
         if (this.roleReady()) {
           clearTimeout(timeout);
@@ -386,6 +425,12 @@ export class AuthService {
           resolve();
         }
       }, 100);
+
+      const timeout = setTimeout(() => {
+        clearInterval(interval);
+        console.warn('Auth: waitForRole timed out after 15s');
+        resolve();
+      }, 15000);
     });
   }
 

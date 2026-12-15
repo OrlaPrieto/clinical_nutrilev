@@ -1,40 +1,39 @@
 <div class="space-y-4 mb-6">
     <!-- Widget de Siguiente Cita (Ancho Completo) -->
     @if (nextAppointment() && nextAppointment()?.hasAppointment) {
-        <div class="relative overflow-hidden rounded-[1.75rem] bg-indigo-500/[0.04] dark:bg-indigo-500/[0.06] border border-indigo-100/50 dark:border-indigo-950/20 p-4 sm:p-5 shadow-sm transition-all duration-300 border-l-4"
-             [class.border-l-amber-500]="nextAppointment()?.status === 'pending'"
-             [class.border-l-emerald-500]="nextAppointment()?.status === 'confirmed'"
-             [class.border-l-rose-500]="nextAppointment()?.status === 'cancelled'">
-            <div class="absolute -right-8 -top-8 w-28 h-28 bg-indigo-500/5 dark:bg-white/[0.01] rounded-full blur-xl"></div>
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 h-full">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/10 border border-indigo-500/10 flex items-center justify-center text-indigo-500 shrink-0 shadow-inner">
+        <div class="card-mobile relative overflow-hidden p-4 border-l-4"
+             [class.!border-l-amber-500]="nextAppointment()?.status === 'pending'"
+             [class.!border-l-emerald-500]="nextAppointment()?.status === 'confirmed'"
+             [class.!border-l-rose-500]="nextAppointment()?.status === 'cancelled'">
+            <div class="relative z-10 flex flex-col gap-3.5">
+                <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 nutri-leaf-icon bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
                         <app-a-icon name="calendar_today" size="20px"></app-a-icon>
                     </div>
-                    <div class="space-y-0.5">
+                    <div class="space-y-1 min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[9px] font-black uppercase tracking-widest text-indigo-500/70 dark:text-indigo-400/70">Próxima Consulta</span>
+                            <span class="text-xs font-semibold text-nutri-muted">Próxima consulta</span>
                             @if (nextAppointment()?.status === 'pending') {
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-200/50">Pendiente 🟡</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">Pendiente</span>
                             } @else if (nextAppointment()?.status === 'confirmed') {
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200/50">Confirmada ✅</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Confirmada</span>
                             } @else if (nextAppointment()?.status === 'cancelled') {
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 dark:bg-rose-500/10 dark:text-rose-400 border border-rose-200/50">Cancelada ❌</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400">Cancelada</span>
                             }
                         </div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-nutri-text dark:text-white leading-tight font-sans">
+                        <h3 class="text-base font-bold text-nutri-text leading-snug">
                             {{ appointmentDateStr() }}
                         </h3>
                         @if (totalPlanCitas() === 0) {
                             <button type="button"
                                     (click)="triggerOpenPolicies()"
-                                    class="inline-flex items-center gap-1.5 pt-1 text-[10px] font-bold text-indigo-600/80 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer">
-                                <app-a-icon name="policy" size="12px"></app-a-icon>
+                                    class="inline-flex items-center gap-1.5 pt-0.5 text-xs font-semibold text-nutri-rose cursor-pointer">
+                                <app-a-icon name="policy" size="14px"></app-a-icon>
                                 <span>Políticas de citas</span>
                                 @if (hasUnreadPolicies()) {
-                                    <span class="relative flex h-1.5 w-1.5">
-                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-75"></span>
-                                        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-indigo-500"></span>
+                                    <span class="relative flex h-2 w-2">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-2 w-2 bg-nutri-rose"></span>
                                     </span>
                                 }
                             </button>
@@ -42,44 +41,47 @@
                     </div>
                 </div>
 
-                <!-- Acciones de confirmación -->
-                <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                <!-- Acciones de confirmación (44px+ touch targets) -->
+                <div class="flex items-center gap-2.5 w-full">
                     @if (nextAppointment()?.status === 'pending') {
                         @if (showConfirmButtons()) {
-                            <button (click)="confirmAppointment()" 
+                            <button type="button"
+                                    (click)="confirmAppointment()"
                                     [disabled]="loadingAppointmentAction()"
-                                    class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-500/10 active:scale-[0.98] transition-all disabled:opacity-50 h-10">
+                                    class="touch-target flex-1 flex items-center justify-center gap-1.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm active:scale-[0.98] transition-transform disabled:opacity-50 cursor-pointer">
                                 @if (loadingAppointmentAction()) {
-                                    <span class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                    <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                                 } @else {
-                                    <app-a-icon name="check" size="13px"></app-a-icon>
+                                    <app-a-icon name="check" size="16px"></app-a-icon>
                                 }
-                                Confirmar cita
+                                <span>Confirmar cita</span>
                             </button>
-                            <button (click)="cancelAppointment()" 
+                            <button type="button"
+                                    (click)="cancelAppointment()"
                                     [disabled]="loadingAppointmentAction()"
-                                    class="flex items-center justify-center px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5 active:scale-[0.98] transition-all disabled:opacity-50 h-10">
+                                    class="touch-target px-4 rounded-xl text-xs font-semibold bg-nutri-surface-elevated text-nutri-text border border-nutri-border/[0.08] active:scale-[0.98] transition-transform disabled:opacity-50 cursor-pointer">
                                 Cancelar
                             </button>
                         } @else {
-                            <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/40 dark:border-white/5">
-                                <app-a-icon name="info" customClass="text-slate-400 dark:text-slate-500" size="13px"></app-a-icon>
-                                <span class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                    Confirmación 1 día antes
+                            <div class="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-nutri-surface-elevated/70 border border-nutri-border/[0.06]">
+                                <app-a-icon name="info" customClass="text-nutri-muted" size="16px"></app-a-icon>
+                                <span class="text-xs font-medium text-nutri-muted">
+                                    Podrás confirmar tu cita 1 día antes
                                 </span>
                             </div>
                         }
                     } @else if (nextAppointment()?.status === 'cancelled') {
                         <a [href]="rescheduleWhatsappUrl()" target="_blank" rel="noopener"
-                           class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-[#25D366] hover:bg-[#20ba56] text-white shadow-md shadow-[#25D366]/15 active:scale-[0.98] transition-all h-10">
-                            <app-a-icon name="event_repeat" size="14px"></app-a-icon>
-                            Reagendar
+                           class="touch-target flex-1 flex items-center justify-center gap-2 px-4 rounded-xl text-xs font-bold bg-[#25D366] text-white shadow-sm active:scale-[0.98] transition-transform">
+                            <app-a-icon name="event_repeat" size="16px"></app-a-icon>
+                            <span>Reagendar por WhatsApp</span>
                         </a>
                     } @else if (nextAppointment()?.status === 'confirmed') {
-                        <button (click)="showDetailsModal.set(true)"
-                                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-white/5 active:scale-[0.98] transition-all h-10">
-                            <app-a-icon name="visibility" size="13px"></app-a-icon>
-                            Detalles
+                        <button type="button"
+                                (click)="showDetailsModal.set(true)"
+                                class="touch-target w-full flex items-center justify-center gap-2 px-4 rounded-xl text-xs font-bold bg-nutri-surface-elevated text-nutri-text border border-nutri-border/[0.08] active:scale-[0.98] transition-transform cursor-pointer">
+                            <app-a-icon name="visibility" size="16px"></app-a-icon>
+                            <span>Ver detalles de tu cita</span>
                         </button>
                     }
                 </div>
@@ -163,258 +165,197 @@
         </div>
     }
 
-    <!-- SECCIÓN DE PAQUETE DE CITAS (ROADMAP / TIMELINE) -->
+    <!-- SECCIÓN DE PAQUETE DE CITAS (EDITORIAL WATERCOLOR CARD) -->
     @if (totalPlanCitas() > 0) {
-        <div class="rounded-[1.75rem] bg-white dark:bg-[#141414] border border-slate-100 dark:border-white/5 p-4 sm:p-5 shadow-sm space-y-4">
-            
-            <!-- Encabezado del Paquete -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-inner">
-                        <app-a-icon name="payments" size="20px"></app-a-icon>
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white">
-                                Paquete de Citas
-                            </span>
-                            <!-- Badge de Modalidad (Semanal Rosa / Quincenal Azul) -->
-                            @if (packageModality() === 'biweekly') {
-                                <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300 border border-cyan-200/70 dark:border-cyan-500/25">
-                                    Cada 15 días
-                                </span>
-                            } @else if (packageModality() === 'weekly') {
-                                <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-pink-50 text-nutri-rose dark:bg-pink-500/15 dark:text-pink-300 border border-pink-200/70 dark:border-pink-500/25">
-                                    Semanal
-                                </span>
-                            }
-                            <!-- Badge de Status: En Curso o Finalizado -->
-                            <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider"
-                                  [ngClass]="isPackageCompleted()
-                                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200/60'
-                                      : 'bg-rose-50 text-nutri-rose dark:bg-rose-500/15 dark:text-rose-300 border border-rose-200/60 dark:border-rose-500/20'">
-                                {{ isPackageCompleted() ? 'Finalizado 🎓' : 'En Curso ⏳' }}
-                            </span>
-                        </div>
-                        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                            <strong class="text-slate-800 dark:text-white font-extrabold">{{ completedPlanCitas() }}</strong> de {{ totalPlanCitas() }} completadas
-                            @if (!isPackageCompleted()) {
-                                <span class="text-nutri-rose dark:text-rose-400 font-bold">({{ remainingPlanCitas() }} restantes)</span>
-                            }
-                        </p>
-                    </div>
-                </div>
-                
-                <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-1 sm:pt-0">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                        {{ percentageCompleted() }}% completado
-                    </span>
+        <section class="card-mobile p-5 relative overflow-hidden">
+            <div class="relative z-10 space-y-4">
 
-                    <button (click)="showDetailedTimeline.set(!showDetailedTimeline())" 
-                            class="text-[10px] font-bold text-nutri-rose hover:text-nutri-rose/80 flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-nutri-rose/5">
-                        <span>{{ showDetailedTimeline() ? 'Ocultar fechas' : 'Ver fechas' }}</span>
-                        <app-a-icon [name]="showDetailedTimeline() ? 'expand_less' : 'expand_more'" size="14px"></app-a-icon>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Fila Horizontal de Hitos Conectados (Líneas entre nodos que nunca se sobreponen) -->
-            <div class="py-2 px-1 sm:px-4 overflow-x-auto no-scrollbar">
-                <div class="flex items-start justify-between min-w-[280px] sm:min-w-0">
-                    @for (s of sessionsTimeline(); track s.sessionNumber; let idx = $index; let last = $last) {
-                        <!-- Nodo Individual -->
-                        <div class="flex flex-col items-center text-center group cursor-pointer shrink-0 z-10"
-                             (click)="showDetailedTimeline.set(!showDetailedTimeline())">
-                            
-                            <!-- Círculo del Nodo -->
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all duration-300 ring-4 ring-white dark:ring-[#141414]"
-                                 [ngClass]="{
-                                     'bg-emerald-500 text-white shadow-md shadow-emerald-500/25': s.status === 'completed',
-                                     'bg-gradient-to-tr from-nutri-rose to-[#ff7043] text-white shadow-lg shadow-nutri-rose/30 ring-4 ring-nutri-rose/25 scale-105 animate-pulse': s.isNextActive,
-                                     'bg-rose-50 dark:bg-white/10 text-nutri-rose dark:text-rose-300 border border-rose-200/60 dark:border-white/10': s.badgeVariant === 'confirmed' && !s.isNextActive,
-                                     'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400': s.badgeVariant === 'pending' && !s.isNextActive,
-                                     'bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500': s.status === 'pending' && s.badgeVariant !== 'pending'
-                                 }">
-                                @if (s.status === 'completed') {
-                                    <app-a-icon name="check" size="14px"></app-a-icon>
-                                } @else if (s.status === 'scheduled') {
-                                    <app-a-icon name="event" size="14px"></app-a-icon>
-                                } @else {
-                                    <span class="text-[10px]">{{ s.sessionNumber }}</span>
+            <!-- Header: Title, Subtitle & Progress Bar on Left · Watercolor Calendar Illustration on Right -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="text-base font-bold text-nutri-text leading-tight truncate">Paquete de citas</h3>
+                            <p class="text-xs text-nutri-muted mt-0.5 truncate">
+                                @if (packageModality() === 'biweekly') {
+                                    <span>Cada 15 días</span>
+                                } @else if (packageModality() === 'weekly') {
+                                    <span>Semanal</span>
                                 }
-                            </div>
-
-                            <!-- Etiqueta de Sesión -->
-                            <span class="text-[10px] font-bold mt-1.5 text-slate-800 dark:text-slate-200">
-                                S{{ s.sessionNumber }}
-                            </span>
-
-                            <!-- Estado / Fecha Corta -->
-                            <span class="text-[9px] font-medium tracking-tight mt-0.5 truncate max-w-[65px] sm:max-w-[90px]"
-                                  [ngClass]="{
-                                      'text-emerald-600 dark:text-emerald-400 font-semibold': s.status === 'completed',
-                                      'text-nutri-rose dark:text-rose-400 font-bold': s.isNextActive,
-                                      'text-rose-600/80 dark:text-rose-300 font-medium': s.badgeVariant === 'confirmed' && !s.isNextActive,
-                                      'text-slate-500 dark:text-slate-400': s.badgeVariant === 'pending' && !s.isNextActive,
-                                      'text-slate-400 dark:text-slate-500': s.status === 'pending' && s.badgeVariant !== 'pending'
-                                  }">
-                                {{ s.shortDateLabel }}
-                            </span>
+                                @if (packageModality()) {
+                                    <span> · </span>
+                                }
+                                <strong class="font-bold text-nutri-text tabular-nums">{{ completedPlanCitas() }}/{{ totalPlanCitas() }}</strong> sesiones
+                            </p>
                         </div>
 
-                        <!-- Segmento de Línea de Conexión entre Nodos -->
-                        @if (!last) {
-                            <div class="flex-1 h-[3px] mx-1.5 sm:mx-2.5 mt-[14px] rounded-full transition-all duration-500"
-                                 [ngClass]="idx < completedPlanCitas()
-                                     ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 shadow-sm shadow-emerald-500/20'
-                                     : 'bg-slate-100 dark:bg-white/5'">
-                            </div>
-                        }
-                    }
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0"
+                              [ngClass]="isPackageCompleted()
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-nutri-rose/10 text-nutri-rose'">
+                            {{ percentageCompleted() }}%
+                        </span>
+                    </div>
+
+                    <!-- Smooth Progress Bar -->
+                    <div class="h-2 w-full bg-nutri-surface-elevated rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500 ease-out"
+                             [ngClass]="isPackageCompleted() ? 'bg-emerald-500' : 'bg-nutri-rose'"
+                             [style.width.%]="percentageCompleted()"></div>
+                    </div>
                 </div>
+
+                <img [src]="citasIllustration"
+                     alt=""
+                     aria-hidden="true"
+                     width="64"
+                     height="64"
+                     class="w-16 h-16 object-contain shrink-0 pointer-events-none select-none drop-shadow-[0_4px_10px_rgba(216,27,96,0.12)] dark:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
             </div>
 
-            <!-- ACORDEÓN DESPLEGABLE: Detalle de Fechas, Horas y Notas -->
+            <!-- Next Pending Session Highlight Pill (Visible While Collapsed) -->
+            @if (!isPackageCompleted() && nextPendingSession()) {
+                <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-nutri-rose/10 border border-nutri-rose/15">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <app-a-icon name="event" size="16px" class="text-nutri-rose shrink-0"></app-a-icon>
+                        <span class="text-xs font-semibold text-nutri-text truncate">
+                            Próxima cita: <strong class="font-bold text-nutri-rose">{{ nextPendingSession()!.shortDateLabel }}</strong>
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-bold text-nutri-muted shrink-0 tabular-nums">
+                        {{ remainingPlanCitas() === 1 ? '1 restante' : remainingPlanCitas() + ' restantes' }}
+                    </span>
+                </div>
+            }
+
+            <!-- Card Footer: Prominent Secondary Policies Pill Button + Expand Dates Toggle -->
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-nutri-border/[0.06]">
+                <button type="button"
+                        (click)="triggerOpenPolicies()"
+                        class="touch-target inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.12] text-xs font-semibold text-nutri-text shadow-2xs active:scale-95 transition-transform cursor-pointer">
+                    <app-a-icon name="policy" size="16px" class="text-nutri-rose shrink-0"></app-a-icon>
+                    <span>Políticas del paquete</span>
+                    @if (hasUnreadPolicies()) {
+                        <span class="relative flex h-2 w-2 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nutri-rose opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-nutri-rose"></span>
+                        </span>
+                    }
+                    <app-a-icon name="chevron_right" size="16px" class="text-nutri-muted -mr-1 shrink-0"></app-a-icon>
+                </button>
+
+                <button type="button"
+                        (click)="showDetailedTimeline.set(!showDetailedTimeline())"
+                        class="touch-target inline-flex items-center gap-1 px-2 text-xs font-bold text-nutri-rose active:scale-95 transition-transform cursor-pointer shrink-0">
+                    <span>{{ showDetailedTimeline() ? 'Ocultar fechas' : 'Ver fechas' }}</span>
+                    <app-a-icon [name]="showDetailedTimeline() ? 'expand_less' : 'expand_more'" size="18px"></app-a-icon>
+                </button>
+            </div>
+
+            <!-- Expandable Session Stepper, Dates Detail & Package Policies (Collapsed by Default) -->
             @if (showDetailedTimeline()) {
-                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/5 space-y-2 animate-fadeIn">
-                    <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
-                        Detalle por Sesión
-                    </h4>
-                    <div class="divide-y divide-slate-100 dark:divide-white/5 bg-slate-50/50 dark:bg-white/[0.02] rounded-2xl border border-slate-100 dark:border-white/5 p-1">
-                        @for (s of sessionsTimeline(); track s.sessionNumber) {
-                            <div class="flex items-center justify-between py-2 px-2.5 rounded-xl transition-colors hover:bg-slate-100/60 dark:hover:bg-white/[0.04] gap-2 text-xs">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0"
+                <div class="space-y-3.5 pt-1 animate-fade-in">
+                    <!-- Sleek Inset Session Stepper -->
+                    <div class="rounded-2xl bg-nutri-surface-elevated/60 border border-nutri-border/[0.06] px-3 py-3.5 overflow-x-auto no-scrollbar">
+                        <div class="flex items-start justify-between min-w-[260px]">
+                            @for (s of sessionsTimeline(); track s.sessionNumber; let idx = $index; let last = $last) {
+                                <div class="flex flex-col items-center text-center shrink-0 z-10">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all tabular-nums"
                                          [ngClass]="{
-                                             'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60': s.status === 'completed',
-                                             'bg-rose-500/10 text-nutri-rose': s.badgeVariant === 'confirmed',
-                                             'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300': s.badgeVariant === 'pending',
-                                             'bg-slate-100/60 text-slate-400 dark:bg-white/5 dark:text-slate-500': s.status === 'pending' && s.badgeVariant !== 'pending'
+                                             'bg-emerald-500 text-white shadow-sm': s.status === 'completed',
+                                             'bg-nutri-rose text-white ring-4 ring-nutri-rose/20': s.isNextActive,
+                                             'bg-nutri-rose/15 text-nutri-rose border border-nutri-rose/30': s.badgeVariant === 'confirmed' && !s.isNextActive,
+                                             'bg-nutri-surface text-nutri-muted border border-nutri-border/[0.12]': s.status !== 'completed' && !s.isNextActive && s.badgeVariant !== 'confirmed'
                                          }">
                                         @if (s.status === 'completed') {
-                                            <app-a-icon name="check" size="12px"></app-a-icon>
+                                            <app-a-icon name="check" size="16px"></app-a-icon>
+                                        } @else if (s.status === 'scheduled') {
+                                            <app-a-icon name="event" size="15px"></app-a-icon>
+                                        } @else {
+                                            <span>{{ s.sessionNumber }}</span>
+                                        }
+                                    </div>
+                                    <span class="text-[11px] font-bold mt-1.5 text-nutri-text tabular-nums">S{{ s.sessionNumber }}</span>
+                                    <span class="text-[11px] font-medium mt-0.5 truncate max-w-[70px]"
+                                          [ngClass]="{
+                                              'text-emerald-600 dark:text-emerald-400': s.status === 'completed',
+                                              'text-nutri-rose font-semibold': s.isNextActive,
+                                              'text-nutri-muted': s.status !== 'completed' && !s.isNextActive
+                                          }">
+                                        {{ s.shortDateLabel }}
+                                    </span>
+                                </div>
+
+                                @if (!last) {
+                                    <div class="flex-1 h-[3px] mx-1.5 mt-[14px] rounded-full transition-colors duration-500"
+                                         [ngClass]="idx < completedPlanCitas() ? 'bg-emerald-500' : 'bg-nutri-border/[0.10]'">
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Detailed Session List -->
+                    <div class="divide-y divide-nutri-border/[0.06] rounded-2xl bg-nutri-surface-elevated/50 border border-nutri-border/[0.06] px-3">
+                        @for (s of sessionsTimeline(); track s.sessionNumber) {
+                            <div class="flex items-center justify-between py-3 gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 tabular-nums"
+                                         [ngClass]="{
+                                             'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400': s.status === 'completed',
+                                             'bg-nutri-rose/15 text-nutri-rose': s.badgeVariant === 'confirmed',
+                                             'bg-nutri-surface text-nutri-muted border border-nutri-border/[0.08]': s.status !== 'completed' && s.badgeVariant !== 'confirmed'
+                                         }">
+                                        @if (s.status === 'completed') {
+                                            <app-a-icon name="check" size="14px"></app-a-icon>
                                         } @else {
                                             {{ s.sessionNumber }}
                                         }
                                     </div>
-                                    <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                                        <span class="font-bold text-slate-800 dark:text-white shrink-0">Sesión {{ s.sessionNumber }}</span>
-                                        <span class="text-slate-400 dark:text-slate-500">·</span>
-                                        <span class="text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">{{ s.dateLabel }}</span>
-                                        @if (s.timeLabel) {
-                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[9px] font-bold text-slate-600 dark:text-slate-400 shrink-0">
-                                                <app-a-icon name="schedule" size="10px"></app-a-icon>
-                                                {{ s.timeLabel }}
-                                            </span>
-                                        }
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-nutri-text leading-tight">
+                                            Sesión {{ s.sessionNumber }}
+                                            @if (s.timeLabel) {
+                                                <span class="font-medium text-nutri-muted"> · {{ s.timeLabel }}</span>
+                                            }
+                                        </p>
+                                        <p class="text-xs text-nutri-muted truncate mt-0.5">{{ s.dateLabel }}</p>
                                     </div>
                                 </div>
-                                <div class="shrink-0 ml-1">
-                                    <span class="px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider whitespace-nowrap inline-block"
-                                          [ngClass]="{
-                                              'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40': s.badgeVariant === 'completed',
-                                              'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200 border border-rose-200/60 dark:border-rose-800/40': s.badgeVariant === 'confirmed',
-                                              'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300 border border-slate-200/60 dark:border-white/10': s.badgeVariant === 'pending',
-                                              'bg-slate-50 text-slate-400 dark:bg-white/[0.02] dark:text-slate-500 border border-slate-200/40 dark:border-white/5': s.badgeVariant === 'tentative'
-                                          }">
-                                        {{ s.badgeText }}
-                                    </span>
-                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0"
+                                      [ngClass]="{
+                                          'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': s.badgeVariant === 'completed',
+                                          'bg-nutri-rose/15 text-nutri-rose': s.badgeVariant === 'confirmed',
+                                          'bg-amber-500/15 text-amber-700 dark:text-amber-300': s.badgeVariant === 'pending',
+                                          'bg-nutri-surface text-nutri-muted border border-nutri-border/[0.08]': s.badgeVariant === 'tentative'
+                                      }">
+                                    {{ s.badgeText }}
+                                </span>
                             </div>
                         }
                     </div>
 
-                    <!-- Nota aclaratoria de fechas tentativas -->
-                    <p class="text-[9px] text-slate-400 dark:text-slate-500 italic px-1 pt-1">
-                        * Las fechas de las citas restantes se calculan de manera tentativa según la vigencia de tu menú (cada {{ menuDurationDays() }} días) y se actualizarán automáticamente cuando agendes cada sesión con tu nutrióloga.
+                    <p class="text-[11px] text-nutri-muted leading-relaxed px-1">
+                        Las fechas restantes son estimadas según tu plan (cada {{ menuDurationDays() }} días) y se actualizan al agendar con tu nutrióloga.
                     </p>
                 </div>
             }
 
-            <!-- BANNER DE PAQUETE FINALIZADO -->
+            <!-- Completed Package Banner -->
             @if (isPackageCompleted()) {
-                <div class="relative overflow-hidden rounded-2xl bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06] border border-emerald-200/60 dark:border-emerald-500/20 p-4 sm:p-5 shadow-sm space-y-2 mt-2 animate-fadeIn">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-inner">
-                            <app-a-icon name="task_alt" size="20px"></app-a-icon>
-                        </div>
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white font-sans">
-                                    Paquete de Citas Concluido
-                                </h4>
-                                <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200/60">
-                                    100% Completado
-                                </span>
-                            </div>
-                            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                                Terminaste tu paquete de citas ({{ totalPlanCitas() }} de {{ totalPlanCitas() }} sesiones completadas). Para renovarlo, modificarlo o planificar la siguiente etapa de tu seguimiento, platícalo directamente con tu nutrióloga <strong class="text-slate-800 dark:text-white font-bold">L.N. Velvet De la Cruz</strong>.
-                            </p>
-                        </div>
+                <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-4 flex items-start gap-3 animate-fade-in">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                        <app-a-icon name="task_alt" size="18px"></app-a-icon>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-bold text-nutri-text leading-tight">Paquete concluido</h4>
+                        <p class="text-xs text-nutri-muted leading-relaxed">
+                            Completaste tus {{ totalPlanCitas() }} sesiones. Para renovar o planificar tu siguiente etapa, platícalo con tu nutrióloga <strong class="text-nutri-text">L.N. Velvet De la Cruz</strong>.
+                        </p>
                     </div>
                 </div>
             }
-            <!-- Banner Interactivo de Políticas del Paquete (Alta visibilidad, sin recortes) -->
-            <button type="button"
-                    (click)="triggerOpenPolicies()"
-                    class="w-full text-left group rounded-2xl p-3.5 border transition-all duration-200 active:scale-[0.99] cursor-pointer space-y-2.5"
-                    [ngClass]="packageModality() === 'biweekly'
-                        ? 'bg-cyan-500/[0.06] hover:bg-cyan-500/[0.11] dark:bg-cyan-500/[0.08] dark:hover:bg-cyan-500/[0.14] border-cyan-200/80 dark:border-cyan-500/25'
-                        : 'bg-nutri-rose/[0.05] hover:bg-nutri-rose/[0.10] dark:bg-nutri-rose/[0.08] dark:hover:bg-nutri-rose/[0.14] border-rose-200/80 dark:border-rose-500/25'">
-                
-                <!-- Fila superior: Título + Indicador + Acción -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-inner"
-                              [ngClass]="packageModality() === 'biweekly'
-                                  ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
-                                  : 'bg-nutri-rose/15 text-nutri-rose dark:text-rose-300'">
-                            <app-a-icon name="policy" size="15px"></app-a-icon>
-                        </span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] font-black uppercase tracking-wider"
-                                  [ngClass]="packageModality() === 'biweekly'
-                                      ? 'text-cyan-800 dark:text-cyan-200'
-                                      : 'text-nutri-rose dark:text-rose-200'">
-                                Políticas de tu paquete
-                            </span>
-                            @if (hasUnreadPolicies()) {
-                                <span class="relative flex h-2 w-2">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                                          [ngClass]="packageModality() === 'biweekly' ? 'bg-cyan-500' : 'bg-nutri-rose'"></span>
-                                    <span class="relative inline-flex rounded-full h-2 w-2"
-                                          [ngClass]="packageModality() === 'biweekly' ? 'bg-cyan-500' : 'bg-nutri-rose'"></span>
-                                </span>
-                            }
-                        </div>
-                    </div>
-
-                    <span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold shrink-0 transition-transform group-hover:translate-x-0.5"
-                          [ngClass]="packageModality() === 'biweekly'
-                              ? 'text-cyan-700 dark:text-cyan-300'
-                              : 'text-nutri-rose dark:text-rose-300'">
-                        <span>Ver detalle</span>
-                        <app-a-icon name="chevron_right" size="14px"></app-a-icon>
-                    </span>
-                </div>
-
-                <!-- Fila inferior: Chips escaneables con las reglas clave (flex-wrap, nunca se cortan) -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-white/80 dark:bg-black/25 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-white/10">
-                        <app-a-icon name="schedule" size="12px"
-                                    [customClass]="packageModality() === 'biweekly' ? 'text-cyan-600 dark:text-cyan-400' : 'text-nutri-rose dark:text-rose-400'"></app-a-icon>
-                        <span>Confirmar 24h antes</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-white/80 dark:bg-black/25 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-white/10">
-                        <app-a-icon name="event_busy" size="12px" customClass="text-amber-500"></app-a-icon>
-                        <span>Cancelar mismo día cuenta</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-white/80 dark:bg-black/25 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-white/10">
-                        <app-a-icon name="videocam" size="12px" customClass="text-emerald-500"></app-a-icon>
-                        <span>Opción virtual</span>
-                    </span>
-                </div>
-            </button>
-        </div>
+            </div>
+        </section>
     }
 </div>

@@ -1,0 +1,79 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm animate-fade-in overscroll-contain sm:p-4"
+    [ngClass]="zIndexClass()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="title() || 'Panel'"
+    (click)="close()">
+
+    <div
+      class="w-full bg-nutri-surface text-nutri-text rounded-t-[2rem] sm:rounded-[2rem] shadow-sheet border-t sm:border border-nutri-border/[0.08] flex flex-col overflow-hidden animate-sheet-up"
+      [ngClass]="maxWidthClass()"
+      [style.max-height]="maxHeight()"
+      [style.transform]="dragOffset() > 0 ? 'translateY(' + dragOffset() + 'px)' : null"
+      [class.transition-transform]="!isDragging()"
+      [class.duration-200]="!isDragging()"
+      (click)="$event.stopPropagation()">
+
+      <!-- Native Drag Handle (Touch Swipe-to-Dismiss) -->
+      <div
+        class="pt-3 pb-1 flex justify-center shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        (touchstart)="onHandleTouchStart($event)"
+        (touchmove)="onHandleTouchMove($event)"
+        (touchend)="onHandleTouchEnd()">
+        <div class="w-10 h-1.5 rounded-full bg-nutri-border/[0.16]"></div>
+      </div>
+
+      @if (showHeader()) {
+        <div
+          class="px-5 pt-2 pb-4 border-b border-nutri-border/[0.08] flex items-center justify-between gap-3 shrink-0"
+          (touchstart)="onHandleTouchStart($event)"
+          (touchmove)="onHandleTouchMove($event)"
+          (touchend)="onHandleTouchEnd()">
+          <div class="flex items-center gap-3 min-w-0">
+            <ng-content select="[sheet-icon]"></ng-content>
+            @if (icon()) {
+              <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                <app-a-icon [name]="icon()!" size="20px"></app-a-icon>
+              </div>
+            }
+            <div class="min-w-0">
+              @if (title()) {
+                <h3 class="text-lg font-bold text-nutri-text leading-tight truncate">{{ title() }}</h3>
+              }
+              @if (subtitle()) {
+                <p class="text-xs font-medium text-nutri-muted mt-0.5 truncate">{{ subtitle() }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <ng-content select="[sheet-header-actions]"></ng-content>
+            <button
+              type="button"
+              (click)="close()"
+              aria-label="Cerrar"
+              class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated active:scale-95 flex items-center justify-center text-nutri-muted transition-transform cursor-pointer">
+              <app-a-icon name="close" size="20px"></app-a-icon>
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Optional Sticky Subheader (e.g. Global Progress Bar / Confirmation Strip) -->
+      <ng-content select="[sheet-subheader]"></ng-content>
+
+      <!-- Scrollable Body -->
+      <div
+        class="flex-1 overflow-y-auto overscroll-contain"
+        [class.p-5]="padded()"
+        [style.padding-bottom]="'calc(1.25rem + env(safe-area-inset-bottom, 0px))'">
+        <ng-content></ng-content>
+      </div>
+
+      <!-- Optional Sticky Footer -->
+      <ng-content select="[sheet-footer]"></ng-content>
+    </div>
+  </div>
+}

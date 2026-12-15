@@ -41,6 +41,7 @@ export class ClinicalAnalyticsPage implements OnInit {
   genderFilter = signal<'all' | 'femenino' | 'masculino' | 'otro'>('all');
   ageGroupFilter = signal<string>('all');
   searchTerm = signal<string>('');
+  selectedMonthKey = signal<string>('latest');
 
   selectedPatient = signal<Patient | null>(null);
   displayDetail = signal<boolean>(false);
@@ -66,6 +67,41 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   byGoal = computed(() => this.overview()?.byGoal || []);
   monthlyTrend = computed(() => this.overview()?.monthlyTrend || []);
+  monthlyBreakdown = computed<any[]>(() => this.overview()?.monthlyBreakdown || []);
+
+  monthOptions = computed(() => [...this.monthlyBreakdown()].reverse());
+
+  effectiveMonthKey = computed(() => {
+    const sel = this.selectedMonthKey();
+    const list = this.monthlyBreakdown();
+    if (sel === 'all' || list.length === 0) return 'all';
+    if (sel === 'latest') return list[list.length - 1].monthKey;
+    return list.some((m) => m.monthKey === sel) ? sel : list[list.length - 1].monthKey;
+  });
+
+  selectedMonthIndex = computed(() => {
+    const key = this.effectiveMonthKey();
+    if (key === 'all') return -1;
+    return this.monthlyBreakdown().findIndex((m) => m.monthKey === key);
+  });
+
+  selectedMonthStats = computed(() => {
+    const idx = this.selectedMonthIndex();
+    if (idx < 0) return null;
+    return this.monthlyBreakdown()[idx] || null;
+  });
+
+  previousMonthStats = computed(() => {
+    const idx = this.selectedMonthIndex();
+    if (idx <= 0) return null;
+    return this.monthlyBreakdown()[idx - 1] || null;
+  });
+
+  canGoPrevMonth = computed(() => this.selectedMonthIndex() > 0);
+  canGoNextMonth = computed(() => {
+    const idx = this.selectedMonthIndex();
+    return idx >= 0 && idx < this.monthlyBreakdown().length - 1;
+  });
   demographics = computed(() => this.overview()?.demographics || {
     totalPatients: 0,
     avgAge: null,
@@ -199,6 +235,27 @@ export class ClinicalAnalyticsPage implements OnInit {
     this.genderFilter.set('all');
     this.ageGroupFilter.set('all');
     this.searchTerm.set('');
+  }
+
+  selectMonth(monthKey: string) {
+    this.selectedMonthKey.set(monthKey);
+  }
+
+  stepMonth(delta: -1 | 1) {
+    const list = this.monthlyBreakdown();
+    const idx = this.selectedMonthIndex();
+    if (idx < 0) return;
+    const nextIdx = idx + delta;
+    if (nextIdx >= 0 && nextIdx < list.length) {
+      this.selectedMonthKey.set(list[nextIdx].monthKey);
+    }
+  }
+
+  formatDelta(curr: number, prev: number | null | undefined, unit = ''): string | null {
+    if (prev === null || prev === undefined) return null;
+    const diff = Number((curr - prev).toFixed(1));
+    if (diff === 0) return `0${unit} vs mes ant.`;
+    return `${diff > 0 ? '+' : ''}${diff}${unit} vs mes ant.`;
   }
 
   getSparklinePoints(values: number[]): string {

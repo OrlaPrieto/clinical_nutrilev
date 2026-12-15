@@ -40,6 +40,209 @@
         <div class="lg:col-span-2 h-72 rounded-3xl bg-white dark:bg-[#111111]"></div>
       </div>
     } @else {
+      <!-- 0. Monthly Granular Selector & Executive Spotlight -->
+      @if (monthlyBreakdown().length > 0) {
+        <section class="bg-white dark:bg-[#111111] rounded-3xl p-4 sm:p-6 border border-nutri-rose/15 dark:border-white/10 shadow-sm space-y-5 animate-fade-up">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-nutri-rose/10 text-nutri-rose flex items-center justify-center shrink-0">
+                <app-a-icon name="calendar_month" size="20px"></app-a-icon>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white leading-tight">
+                  Desglose Mensual Clínico
+                </h2>
+                <p class="text-[10px] text-slate-400">
+                  Explora altas, deserciones, peso perdido y actividad de cualquier mes
+                </p>
+              </div>
+            </div>
+
+            <!-- Month Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              @if (effectiveMonthKey() !== 'all') {
+                <div class="inline-flex items-center gap-1 bg-nutri-bg dark:bg-white/5 p-1 rounded-xl border border-nutri-rose/10 dark:border-white/10">
+                  <button type="button"
+                          (click)="stepMonth(-1)"
+                          [disabled]="!canGoPrevMonth()"
+                          aria-label="Mes anterior"
+                          class="w-7 h-7 rounded-lg flex items-center justify-center text-nutri-text/70 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10 hover:text-nutri-rose disabled:opacity-30 cursor-pointer transition-all">
+                    <app-a-icon name="chevron_left" size="18px"></app-a-icon>
+                  </button>
+
+                  <select [ngModel]="effectiveMonthKey()"
+                          (ngModelChange)="selectMonth($event)"
+                          class="bg-transparent text-xs font-bold text-nutri-text dark:text-white px-2 py-1 outline-none cursor-pointer">
+                    @for (m of monthOptions(); track m.monthKey) {
+                      <option [value]="m.monthKey" class="bg-white dark:bg-[#111111]">{{ m.fullLabel }}</option>
+                    }
+                  </select>
+
+                  <button type="button"
+                          (click)="stepMonth(1)"
+                          [disabled]="!canGoNextMonth()"
+                          aria-label="Mes siguiente"
+                          class="w-7 h-7 rounded-lg flex items-center justify-center text-nutri-text/70 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10 hover:text-nutri-rose disabled:opacity-30 cursor-pointer transition-all">
+                    <app-a-icon name="chevron_right" size="18px"></app-a-icon>
+                  </button>
+                </div>
+              }
+
+              <button type="button"
+                      (click)="selectMonth(effectiveMonthKey() === 'all' ? 'latest' : 'all')"
+                      class="h-9 px-3 rounded-xl text-[11px] font-bold border transition-all cursor-pointer"
+                      [ngClass]="effectiveMonthKey() === 'all'
+                        ? 'bg-nutri-rose text-white border-nutri-rose'
+                        : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-nutri-rose/40 hover:text-nutri-rose'">
+                {{ effectiveMonthKey() === 'all' ? 'Ver por mes' : 'Solo histórico global' }}
+              </button>
+            </div>
+          </div>
+
+          @if (selectedMonthStats(); as mStats) {
+            <!-- 4 Monthly KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Nuevos Pacientes -->
+              <div class="p-4 rounded-2xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] border border-emerald-500/15">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Nuevos Registros</span>
+                  <app-a-icon name="person_add" size="16px" customClass="text-emerald-600 dark:text-emerald-400"></app-a-icon>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.newPatientsCount }}</span>
+                  <span class="text-[10px] font-bold"
+                        [ngClass]="mStats.netGrowth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'">
+                    {{ mStats.netGrowth >= 0 ? '+' : '' }}{{ mStats.netGrowth }} neto
+                  </span>
+                </div>
+                @if (formatDelta(mStats.newPatientsCount, previousMonthStats()?.newPatientsCount); as dNew) {
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{{ dNew }}</p>
+                }
+              </div>
+
+              <!-- Deserciones / Bajas -->
+              <div class="p-4 rounded-2xl bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border border-rose-500/15">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">Bajas / Desistieron</span>
+                  <app-a-icon name="person_off" size="16px" customClass="text-rose-600 dark:text-rose-400"></app-a-icon>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.dropoutsCount }}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">en {{ mStats.label }}</span>
+                </div>
+                @if (formatDelta(mStats.dropoutsCount, previousMonthStats()?.dropoutsCount); as dDrop) {
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{{ dDrop }}</p>
+                }
+              </div>
+
+              <!-- Peso Perdido en el Mes -->
+              <div class="p-4 rounded-2xl bg-nutri-rose/[0.06] dark:bg-nutri-rose/[0.09] border border-nutri-rose/15">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-nutri-rose">Peso Perdido ({{ mStats.label }})</span>
+                  <app-a-icon name="monitor_weight" size="16px" customClass="text-nutri-rose"></app-a-icon>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">-{{ mStats.weightLostKg }} kg</span>
+                  @if (mStats.fatLostKg > 0) {
+                    <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">-{{ mStats.fatLostKg }} kg grasa</span>
+                  }
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                  Prom: {{ mStats.avgWeightLostPerPatientKg }} kg/pac ·
+                  @if (formatDelta(mStats.weightLostKg, previousMonthStats()?.weightLostKg, ' kg'); as dW) {
+                    {{ dW }}
+                  }
+                </p>
+              </div>
+
+              <!-- Actividad y Composición -->
+              <div class="p-4 rounded-2xl bg-cyan-500/[0.06] dark:bg-cyan-500/[0.08] border border-cyan-500/15">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Actividad Clínica</span>
+                  <app-a-icon name="fact_check" size="16px" customClass="text-cyan-600 dark:text-cyan-400"></app-a-icon>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+                  <span class="text-2xl font-bold serif text-nutri-text dark:text-white">{{ mStats.checkinsCount }}</span>
+                  <span class="text-[10px] font-bold text-cyan-600 dark:text-cyan-400">{{ mStats.uniquePatientsSeen }} pacientes</span>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                  +{{ mStats.muscleGainedKg }} kg músc. · -{{ mStats.waistLostCm }} cm cintura
+                </p>
+              </div>
+            </div>
+
+            <!-- Granular Lists for Selected Month (Top Performers, New Patients, Dropouts) -->
+            @if (mStats.topPerformers.length > 0 || mStats.newPatients.length > 0 || mStats.dropouts.length > 0) {
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                <!-- Top Performers -->
+                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+                  <p class="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                    <app-a-icon name="workspace_premium" size="14px"></app-a-icon>
+                    <span>Mayor pérdida en {{ mStats.label }}</span>
+                  </p>
+                  @if (mStats.topPerformers.length === 0) {
+                    <p class="text-[11px] text-slate-400">Sin registros de pérdida este mes</p>
+                  } @else {
+                    <div class="space-y-1.5">
+                      @for (tp of mStats.topPerformers.slice(0, 3); track tp.id) {
+                        <button type="button"
+                                (click)="openPatientDetail(tp)"
+                                class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:border-emerald-500/40 border border-transparent text-left text-xs transition-all cursor-pointer">
+                          <span class="font-semibold text-nutri-text dark:text-slate-200 truncate">{{ tp.nombre }}</span>
+                          <span class="font-black text-emerald-600 dark:text-emerald-400 shrink-0">-{{ tp.weightLostKg }} kg</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- New Patients -->
+                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+                  <p class="text-[10px] font-black uppercase tracking-wider text-nutri-rose flex items-center gap-1">
+                    <app-a-icon name="how_to_reg" size="14px"></app-a-icon>
+                    <span>Nuevos en {{ mStats.label }} ({{ mStats.newPatients.length }})</span>
+                  </p>
+                  @if (mStats.newPatients.length === 0) {
+                    <p class="text-[11px] text-slate-400">Sin registros nuevos este mes</p>
+                  } @else {
+                    <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
+                      @for (np of mStats.newPatients; track np.id) {
+                        <button type="button"
+                                (click)="openPatientDetail(np)"
+                                class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200/70 dark:border-white/10 hover:border-nutri-rose/40 text-[11px] font-semibold text-nutri-text dark:text-slate-200 cursor-pointer transition-all">
+                          {{ np.nombre }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Dropouts -->
+                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+                  <p class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                    <app-a-icon name="person_remove" size="14px"></app-a-icon>
+                    <span>Bajas en {{ mStats.label }} ({{ mStats.dropouts.length }})</span>
+                  </p>
+                  @if (mStats.dropouts.length === 0) {
+                    <p class="text-[11px] text-slate-400">Sin bajas registradas este mes</p>
+                  } @else {
+                    <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin">
+                      @for (dp of mStats.dropouts; track dp.id) {
+                        <button type="button"
+                                (click)="openPatientDetail(dp)"
+                                class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-700 dark:text-rose-300 cursor-pointer transition-all">
+                          {{ dp.nombre }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+
       <!-- 1. Hero KPI Cards -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 animate-fade-up">
         <!-- Metas Logradas -->
@@ -181,7 +384,10 @@
 
             <div class="grid grid-cols-6 gap-2 sm:gap-4 items-end h-32 pt-4 px-2 border-b border-slate-100 dark:border-white/5">
               @for (m of monthlyTrend(); track m.monthKey) {
-                <div class="flex flex-col items-center h-full justify-end group">
+                <button type="button"
+                        (click)="selectMonth(m.monthKey)"
+                        class="flex flex-col items-center h-full justify-end group cursor-pointer rounded-xl px-1 transition-all"
+                        [ngClass]="effectiveMonthKey() === m.monthKey ? 'bg-nutri-rose/8 ring-1 ring-nutri-rose/30' : 'hover:bg-slate-50 dark:hover:bg-white/5'">
                   <div class="flex items-end gap-1 w-full justify-center h-24">
                     <!-- Weight Lost Bar -->
                     <div class="w-3 sm:w-4 rounded-t-md bg-gradient-to-t from-emerald-500 to-emerald-400 transition-all duration-500 relative group-hover:opacity-90"
@@ -192,8 +398,9 @@
                          [style.height.%]="Math.max(4, (m.muscleGainedKg / maxMonthlyKg()) * 100)"
                          [title]="m.label + ': +' + m.muscleGainedKg + ' kg músculo'"></div>
                   </div>
-                  <span class="text-[10px] font-bold text-slate-400 mt-2">{{ m.label }}</span>
-                </div>
+                  <span class="text-[10px] font-bold mt-2"
+                        [ngClass]="effectiveMonthKey() === m.monthKey ? 'text-nutri-rose' : 'text-slate-400'">{{ m.label }}</span>
+                </button>
               }
             </div>
           </div>

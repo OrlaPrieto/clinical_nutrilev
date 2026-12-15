@@ -27,17 +27,18 @@ export class EmailService {
 
     const { email, nombre, menu_url, menus } = data;
 
-    // Fetch plan_duration_days for the patient
+    // Fetch plan_duration_days for the patient (avoid .maybeSingle() due to historical duplicate emails)
     let planDurationDays = 7;
     try {
       const client = this.supabaseService.getClient();
-      const { data: patient } = await client
+      const { data: patients } = await client
         .from('patients')
-        .select('plan_duration_days')
+        .select('plan_duration_days, ultima_actualizacion')
         .ilike('email', email)
-        .maybeSingle() as any;
-      if (patient && patient.plan_duration_days != null) {
-        planDurationDays = Number(patient.plan_duration_days);
+        .order('ultima_actualizacion', { ascending: false }) as any;
+      const latest = Array.isArray(patients) ? patients[0] : null;
+      if (latest && latest.plan_duration_days != null) {
+        planDurationDays = Number(latest.plan_duration_days);
       }
     } catch (err: any) {
       this.logger.error(`Failed to fetch patient plan duration for email notification: ${err.message}`);

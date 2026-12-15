@@ -1,6 +1,7 @@
 import { Component, input, output, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
+import { NUTRI_ILLUSTRATIONS } from '../../../../shared/constants/nutri-illustrations';
 import { Patient, PatientProgress } from '@shared/models/interfaces';
 import { Appointment } from '../../../../services/appointment.service';
 import { environment } from '../../../../../environments/environment';
@@ -77,6 +78,7 @@ export class AppointmentCardComponent {
   openPolicies = output<void>();
 
   showDetailsModal = signal<boolean>(false);
+  readonly citasIllustration = NUTRI_ILLUSTRATIONS.citas;
   showDetailedTimeline = signal<boolean>(false);
 
   totalPlanCitas = computed(() => Number(this.patient()?.plan_citas || 0));
@@ -87,6 +89,10 @@ export class AppointmentCardComponent {
     const total = this.totalPlanCitas();
     if (!total) return 0;
     return Math.min(100, Math.round((this.completedPlanCitas() / total) * 100));
+  });
+
+  nextPendingSession = computed<PackageSessionItem | null>(() => {
+    return this.sessionsTimeline().find(s => s.status !== 'completed') || null;
   });
 
   progressLineWidth = computed(() => {
