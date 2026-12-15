@@ -172,16 +172,16 @@
               </div>
             </div>
 
-            <!-- Granular Lists for Selected Month (Top Performers, New Patients, Dropouts) -->
-            @if (mStats.topPerformers.length > 0 || mStats.newPatients.length > 0 || mStats.dropouts.length > 0) {
+            <!-- Granular Top Performers for Selected Month (Weight, Fat, Muscle) -->
+            @if ((mStats.topPerformers?.length || 0) > 0 || (mStats.topFatLoss?.length || 0) > 0 || (mStats.topMuscleGain?.length || 0) > 0) {
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                <!-- Top Performers -->
+                <!-- Top Weight Loss -->
                 <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
                   <p class="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <app-a-icon name="workspace_premium" size="14px"></app-a-icon>
-                    <span>Mayor pérdida en {{ mStats.label }}</span>
+                    <span>Mayor pérdida de peso ({{ mStats.label }})</span>
                   </p>
-                  @if (mStats.topPerformers.length === 0) {
+                  @if (!mStats.topPerformers || mStats.topPerformers.length === 0) {
                     <p class="text-[11px] text-slate-400">Sin registros de pérdida este mes</p>
                   } @else {
                     <div class="space-y-1.5">
@@ -197,6 +197,60 @@
                   }
                 </div>
 
+                <!-- Top Fat Loss -->
+                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+                  <p class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    <app-a-icon name="local_fire_department" size="14px"></app-a-icon>
+                    <span>Mayor pérdida de grasa ({{ mStats.label }})</span>
+                  </p>
+                  @if (!mStats.topFatLoss || mStats.topFatLoss.length === 0) {
+                    <p class="text-[11px] text-slate-400">Sin registros de pérdida de grasa este mes</p>
+                  } @else {
+                    <div class="space-y-1.5">
+                      @for (tf of mStats.topFatLoss.slice(0, 3); track tf.id) {
+                        <button type="button"
+                                (click)="openPatientDetail(tf)"
+                                class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:border-amber-500/40 border border-transparent text-left text-xs transition-all cursor-pointer">
+                          <span class="font-semibold text-nutri-text dark:text-slate-200 truncate">{{ tf.nombre }}</span>
+                          <span class="font-black text-amber-600 dark:text-amber-400 shrink-0">
+                            -{{ tf.fatLostKg }} kg
+                            @if (tf.fatLostPct > 0) {
+                              <span class="text-[10px] font-bold opacity-80">(-{{ tf.fatLostPct }}%)</span>
+                            }
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Top Muscle Gain -->
+                <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+                  <p class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
+                    <app-a-icon name="fitness_center" size="14px"></app-a-icon>
+                    <span>Mayor incremento de músculo ({{ mStats.label }})</span>
+                  </p>
+                  @if (!mStats.topMuscleGain || mStats.topMuscleGain.length === 0) {
+                    <p class="text-[11px] text-slate-400">Sin registros de ganancia muscular este mes</p>
+                  } @else {
+                    <div class="space-y-1.5">
+                      @for (tm of mStats.topMuscleGain.slice(0, 3); track tm.id) {
+                        <button type="button"
+                                (click)="openPatientDetail(tm)"
+                                class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 hover:border-cyan-500/40 border border-transparent text-left text-xs transition-all cursor-pointer">
+                          <span class="font-semibold text-nutri-text dark:text-slate-200 truncate">{{ tm.nombre }}</span>
+                          <span class="font-black text-cyan-600 dark:text-cyan-400 shrink-0">+{{ tm.muscleGainedKg }} kg</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- New Patients & Dropouts for Selected Month -->
+            @if (mStats.newPatients.length > 0 || mStats.dropouts.length > 0) {
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                 <!-- New Patients -->
                 <div class="p-3.5 rounded-2xl bg-nutri-bg/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
                   <p class="text-[10px] font-black uppercase tracking-wider text-nutri-rose flex items-center gap-1">
@@ -312,6 +366,113 @@
           <p class="text-[10px] text-slate-400 mt-1">{{ summary().packagesEndingSoonCount }} paquetes por renovar</p>
         </button>
       </section>
+
+      <!-- 1.5 Global Historical Records (Top Weight Loss, Fat Loss & Muscle Gain) -->
+      @if (globalRecords().topWeightLoss.length > 0 || globalRecords().topFatLoss.length > 0 || globalRecords().topMuscleGain.length > 0) {
+        <section class="bg-white dark:bg-[#111111] rounded-3xl p-4 sm:p-6 border border-nutri-rose/10 dark:border-white/5 shadow-sm space-y-4 animate-fade-up">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <app-a-icon name="military_tech" size="20px"></app-a-icon>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold serif text-nutri-text dark:text-white leading-tight">
+                Récords Históricos Globales
+              </h2>
+              <p class="text-[10px] text-slate-400">
+                Mayores avances acumulados desde la primera valoración hasta la más reciente
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Global Top Weight Loss -->
+            <div class="p-4 rounded-2xl bg-emerald-500/[0.05] dark:bg-emerald-500/[0.07] border border-emerald-500/15 space-y-2.5">
+              <p class="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <app-a-icon name="workspace_premium" size="15px"></app-a-icon>
+                <span>Mayor pérdida de peso</span>
+              </p>
+              @if (globalRecords().topWeightLoss.length === 0) {
+                <p class="text-xs text-slate-400">Sin registros suficientes</p>
+              } @else {
+                <div class="space-y-2">
+                  @for (item of globalRecords().topWeightLoss; track item.id; let idx = $index) {
+                    <button type="button"
+                            (click)="openPatientDetail(item)"
+                            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-white/5 hover:border-emerald-500/40 border border-transparent text-left transition-all cursor-pointer">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nutri-text dark:text-white truncate">
+                          <span class="text-emerald-600 dark:text-emerald-400 mr-1">#{{ idx + 1 }}</span>{{ item.nombre }}
+                        </p>
+                        <p class="text-[10px] text-slate-400 tabular-nums">{{ item.initialKg }} kg → {{ item.latestKg }} kg</p>
+                      </div>
+                      <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">-{{ item.weightLostKg }} kg</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Global Top Fat Loss -->
+            <div class="p-4 rounded-2xl bg-amber-500/[0.05] dark:bg-amber-500/[0.07] border border-amber-500/15 space-y-2.5">
+              <p class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                <app-a-icon name="local_fire_department" size="15px"></app-a-icon>
+                <span>Mayor pérdida de grasa</span>
+              </p>
+              @if (globalRecords().topFatLoss.length === 0) {
+                <p class="text-xs text-slate-400">Sin registros suficientes</p>
+              } @else {
+                <div class="space-y-2">
+                  @for (item of globalRecords().topFatLoss; track item.id; let idx = $index) {
+                    <button type="button"
+                            (click)="openPatientDetail(item)"
+                            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-white/5 hover:border-amber-500/40 border border-transparent text-left transition-all cursor-pointer">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nutri-text dark:text-white truncate">
+                          <span class="text-amber-600 dark:text-amber-400 mr-1">#{{ idx + 1 }}</span>{{ item.nombre }}
+                        </p>
+                        <p class="text-[10px] text-slate-400 tabular-nums">{{ item.initialPct }}% → {{ item.latestPct }}%</p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="text-xs font-black text-amber-600 dark:text-amber-400 block tabular-nums">-{{ item.fatLostKg }} kg</span>
+                        @if (item.fatLostPct > 0) {
+                          <span class="text-[10px] font-bold text-amber-600/80 dark:text-amber-400/80 tabular-nums">-{{ item.fatLostPct }}%</span>
+                        }
+                      </div>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Global Top Muscle Gain -->
+            <div class="p-4 rounded-2xl bg-cyan-500/[0.05] dark:bg-cyan-500/[0.07] border border-cyan-500/15 space-y-2.5">
+              <p class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+                <app-a-icon name="fitness_center" size="15px"></app-a-icon>
+                <span>Mayor incremento de músculo</span>
+              </p>
+              @if (globalRecords().topMuscleGain.length === 0) {
+                <p class="text-xs text-slate-400">Sin registros suficientes</p>
+              } @else {
+                <div class="space-y-2">
+                  @for (item of globalRecords().topMuscleGain; track item.id; let idx = $index) {
+                    <button type="button"
+                            (click)="openPatientDetail(item)"
+                            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-white/5 hover:border-cyan-500/40 border border-transparent text-left transition-all cursor-pointer">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nutri-text dark:text-white truncate">
+                          <span class="text-cyan-600 dark:text-cyan-400 mr-1">#{{ idx + 1 }}</span>{{ item.nombre }}
+                        </p>
+                        <p class="text-[10px] text-slate-400 tabular-nums">{{ item.initialKg }} kg → {{ item.latestKg }} kg</p>
+                      </div>
+                      <span class="text-xs font-black text-cyan-600 dark:text-cyan-400 shrink-0 tabular-nums">+{{ item.muscleGainedKg }} kg</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
 
       <!-- 2. Interactive SVG Charts Grid -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">

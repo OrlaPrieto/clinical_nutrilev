@@ -68,6 +68,11 @@ export class ClinicalAnalyticsPage implements OnInit {
   byGoal = computed(() => this.overview()?.byGoal || []);
   monthlyTrend = computed(() => this.overview()?.monthlyTrend || []);
   monthlyBreakdown = computed<any[]>(() => this.overview()?.monthlyBreakdown || []);
+  globalRecords = computed(() => this.overview()?.globalRecords || {
+    topWeightLoss: [],
+    topFatLoss: [],
+    topMuscleGain: [],
+  });
 
   monthOptions = computed(() => [...this.monthlyBreakdown()].reverse());
 
