@@ -20,7 +20,7 @@
 
     <!-- Skeleton Meal Cards -->
     @for (sk of [1, 2, 3]; track sk) {
-      <div class="bg-white dark:bg-[#0c0c0c] border border-nutri-rose/10 dark:border-white/5 rounded-[2rem] p-5 sm:p-8 space-y-4 animate-pulse">
+      <div class="bg-nutri-surface border border-nutri-rose/10 dark:border-white/5 rounded-[2rem] p-5 sm:p-8 space-y-4 animate-pulse">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <div class="w-7 h-7 rounded-lg bg-nutri-rose/10 dark:bg-white/10"></div>
@@ -146,7 +146,7 @@
 
         <!-- Dropdown Options List -->
         @if (showDayDropdown()) {
-          <div class="absolute left-0 right-0 mt-2 z-[100] bg-white dark:bg-[#0c0c0c] border border-nutri-rose/10 dark:border-white/5 rounded-2xl shadow-xl overflow-hidden animate-scale-up">
+          <div class="absolute left-0 right-0 mt-2 z-[100] bg-nutri-surface border border-nutri-rose/10 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden animate-scale-up">
             <div class="py-1.5 max-h-60 overflow-y-auto scrollbar-thin">
               @for (sec of parsedMenu()?.secciones; track sec.nombre; let idx = $index) {
                 <button (click)="selectSection(idx)"
@@ -175,7 +175,7 @@
       @for (meal of activeSection?.tiempos_comida; track meal.tiempo; let idx = $index) {
         <div [id]="'meal-card-' + idx" class="relative group/timeline animate-fade-up">
            <!-- Chronology Dot (Dynamic meal color) -->
-          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[16px] sm:-left-[22px] top-4 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-[#080808] border-[3px] sm:border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
+          <div [class]="getMealTimeColorClasses(meal.tiempo).timelineDotClass" class="absolute -left-[16px] sm:-left-[22px] top-4 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-nutri-bg border-[3px] sm:border-4 flex items-center justify-center z-10 transition-transform group-hover/timeline:scale-125 duration-300">
             <div class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-white"></div>
           </div>
 
@@ -382,7 +382,7 @@
   <div class="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain" role="dialog" aria-modal="true">
     <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" (click)="closeReplacements()"></div>
     
-    <div class="relative z-10 bg-white dark:bg-[#0c0c0c] border-t sm:border border-emerald-500/20 dark:border-white/10 rounded-t-[2rem] sm:rounded-[2.5rem] w-full max-w-md max-h-[85dvh] shadow-2xl flex flex-col animate-slide-up sm:animate-scale-up transition-colors overflow-hidden">
+    <div class="relative z-10 bg-nutri-surface border-t sm:border border-emerald-500/20 dark:border-white/10 rounded-t-[2rem] sm:rounded-[2.5rem] w-full max-w-md max-h-[85dvh] shadow-2xl flex flex-col animate-slide-up sm:animate-scale-up transition-colors overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
 
       <!-- Mobile Sheet Handle -->

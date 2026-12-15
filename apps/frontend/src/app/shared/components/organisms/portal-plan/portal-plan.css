@@ -74,7 +74,7 @@
 
 :host-context(.dark) .day-selector-container .shadow-xl {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  background: #0c0c0c;
+  background: var(--nutri-surface);
 }
 
 /* Hide scrollbars for Chrome, Safari, Opera and Firefox/IE */

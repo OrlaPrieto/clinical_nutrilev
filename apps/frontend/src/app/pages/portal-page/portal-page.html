@@ -1066,7 +1066,7 @@
         <!-- Floating Glass Dock Navigation Bar ("Isla Flotante") -->
         <div class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-4"
              style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
-            <nav class="pointer-events-auto max-w-md mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-full bg-white/85 dark:bg-[#18181c]/85 backdrop-blur-xl border border-nutri-rose/15 dark:border-white/10 shadow-[0_12px_32px_-8px_rgb(var(--nutri-rose-rgb)/0.22),0_4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300"
+            <nav class="pointer-events-auto max-w-md mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-full bg-nutri-surface/85 backdrop-blur-xl border border-nutri-rose/15 dark:border-white/10 shadow-[0_12px_32px_-8px_rgb(var(--nutri-rose-rgb)/0.22),0_4px_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300"
                  role="tablist"
                  aria-label="Navegación principal">
                 <!-- Hoy -->
@@ -1171,38 +1171,79 @@
                     </div>
                 </div>
 
-                <!-- Theme Selector -->
-                <div class="space-y-3 pt-4 border-t border-nutri-border/[0.08]">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-nutri-muted">Tema visual</h4>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button"
-                                (click)="themeService.setTheme('light')"
-                                class="touch-target flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer text-left"
-                                [ngClass]="themeService.theme() === 'light' ? 'border-nutri-rose bg-nutri-rose/10' : 'border-nutri-border/[0.08] bg-nutri-surface-elevated'">
-                            <span class="w-5 h-5 rounded-full bg-[#D81B60] shrink-0"></span>
-                            <span class="text-sm font-semibold text-nutri-text">Clásico</span>
-                        </button>
-                        <button type="button"
-                                (click)="themeService.setTheme('dark')"
-                                class="touch-target flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer text-left"
-                                [ngClass]="themeService.theme() === 'dark' ? 'border-nutri-rose bg-nutri-rose/10' : 'border-nutri-border/[0.08] bg-nutri-surface-elevated'">
-                            <span class="w-5 h-5 rounded-full bg-[#18181b] border border-white/20 shrink-0"></span>
-                            <span class="text-sm font-semibold text-nutri-text">Oscuro</span>
-                        </button>
-                        <button type="button"
-                                (click)="themeService.setTheme('vibrant')"
-                                class="touch-target flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer text-left"
-                                [ngClass]="themeService.theme() === 'vibrant' ? 'border-nutri-rose bg-nutri-rose/10' : 'border-nutri-border/[0.08] bg-nutri-surface-elevated'">
-                            <span class="w-5 h-5 rounded-full bg-[#4A6B5D] shrink-0"></span>
-                            <span class="text-sm font-semibold text-nutri-text">Salvia</span>
-                        </button>
-                        <button type="button"
-                                (click)="themeService.setTheme('purple')"
-                                class="touch-target flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer text-left"
-                                [ngClass]="themeService.theme() === 'purple' ? 'border-nutri-rose bg-nutri-rose/10' : 'border-nutri-border/[0.08] bg-nutri-surface-elevated'">
-                            <span class="w-5 h-5 rounded-full bg-[#5C6BC0] shrink-0"></span>
-                            <span class="text-sm font-semibold text-nutri-text">Lavanda</span>
-                        </button>
+                <!-- Theme Selector (2-Axis: Appearance + Accent Palette) -->
+                <div class="space-y-4 pt-4 border-t border-nutri-border/[0.08]">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-nutri-muted">Tema visual</h4>
+                        <span class="text-[11px] font-medium text-nutri-muted">
+                            {{ themeService.isDarkMode() ? 'Modo oscuro' : 'Modo claro' }}
+                        </span>
+                    </div>
+
+                    <!-- Axis 1: Appearance Segmented Control -->
+                    <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08] grid grid-cols-3 gap-1"
+                         role="radiogroup"
+                         aria-label="Modo de apariencia">
+                        @for (mode of themeService.appearances; track mode.id) {
+                            <button type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="themeService.appearance() === mode.id"
+                                    (click)="themeService.setAppearance(mode.id)"
+                                    class="touch-target rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.97]"
+                                    [ngClass]="themeService.appearance() === mode.id
+                                        ? 'bg-nutri-surface text-nutri-rose shadow-sm border border-nutri-rose/20'
+                                        : 'text-nutri-muted hover:text-nutri-text'">
+                                <app-a-icon [name]="mode.icon" size="16px"></app-a-icon>
+                                <span>{{ mode.label }}</span>
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Axis 2: Accent Palette Live Mini-Preview Cards -->
+                    <div class="space-y-2">
+                        <span class="text-xs font-medium text-nutri-muted">Paleta de color</span>
+                        <div class="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Paleta de color">
+                            @for (acc of themeService.accents; track acc.id) {
+                                <button type="button"
+                                        role="radio"
+                                        [attr.aria-checked]="themeService.accent() === acc.id"
+                                        (click)="themeService.setAccent(acc.id)"
+                                        class="group relative flex flex-col gap-2 p-2 rounded-2xl border transition-all active:scale-[0.97] cursor-pointer text-left"
+                                        [ngClass]="themeService.accent() === acc.id
+                                            ? 'border-nutri-rose bg-nutri-rose/10 shadow-sm'
+                                            : 'border-nutri-border/[0.08] bg-nutri-surface-elevated hover:border-nutri-rose/30'">
+                                    <!-- Live Miniature UI Preview -->
+                                    <div class="w-full h-12 rounded-xl p-1.5 flex flex-col justify-between border border-black/5 dark:border-white/10 overflow-hidden"
+                                         [style.background-color]="themeService.isDarkMode() ? acc.bgDark : acc.bgLight">
+                                        <div class="flex items-center justify-between">
+                                            <span class="w-5 h-1.5 rounded-full"
+                                                  [style.background-color]="themeService.isDarkMode() ? acc.swatchDark : acc.swatchLight"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full"
+                                                  [style.background-color]="themeService.isDarkMode() ? acc.swatchDark : acc.swatchLight"></span>
+                                        </div>
+                                        <div class="w-full h-5 rounded-md border border-black/5 dark:border-white/10 flex items-center px-1.5 gap-1"
+                                             [style.background-color]="themeService.isDarkMode() ? acc.surfaceDark : acc.surfaceLight">
+                                            <span class="w-2 h-2 rounded-full shrink-0"
+                                                  [style.background-color]="themeService.isDarkMode() ? acc.swatchDark : acc.swatchLight"></span>
+                                            <span class="h-1 flex-1 rounded-full bg-slate-400/35"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Label & Active Check -->
+                                    <div class="flex items-center justify-between gap-1 px-0.5">
+                                        <span class="text-xs font-bold leading-tight truncate"
+                                              [ngClass]="themeService.accent() === acc.id ? 'text-nutri-rose' : 'text-nutri-text'">
+                                            {{ acc.label }}
+                                        </span>
+                                        @if (themeService.accent() === acc.id) {
+                                            <span class="w-4 h-4 rounded-full bg-nutri-rose-solid text-white flex items-center justify-center shrink-0">
+                                                <app-a-icon name="check" size="11px"></app-a-icon>
+                                            </span>
+                                        }
+                                    </div>
+                                </button>
+                            }
+                        </div>
                     </div>
                 </div>
 
