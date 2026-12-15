@@ -275,8 +275,8 @@
                         @if (row.sparkline && row.sparkline.length >= 2) {
                           <svg width="68" height="22" viewBox="0 0 68 22" class="overflow-visible">
                             <polyline fill="none"
-                                      stroke="#C81E57"
-                                      stroke-width="1.75"
+                                      [attr.stroke]="getSparklineColor(row)"
+                                      stroke-width="2"
                                       stroke-linecap="round"
                                       stroke-linejoin="round"
                                       [attr.points]="getSparklinePoints(row.sparkline)" />

@@ -603,6 +603,27 @@ export class ClinicalAnalyticsPage implements OnInit {
     }
   }
 
+  getSparklineColor(row: any): string {
+    if (row.status === 'achieved') return '#10B981'; // Emerald (achieved)
+    if (row.status === 'almost') return '#F59E0B'; // Amber (almost achieved)
+
+    const isMuscle = row.goalType === 'subir_musculo';
+    const goingWorse =
+      row.status === 'stalled' ||
+      (row.recentDelta !== null &&
+        row.recentDelta !== undefined &&
+        (isMuscle ? row.recentDelta < -0.1 : row.recentDelta > 0.1));
+    if (goingWorse) return '#EF4444'; // Red (getting worse / stalled)
+
+    const goingBetter =
+      row.recentDelta !== null &&
+      row.recentDelta !== undefined &&
+      (isMuscle ? row.recentDelta > 0.1 : row.recentDelta < -0.1);
+    if (goingBetter) return '#10B981'; // Emerald (improving)
+
+    return '#94A3B8'; // Neutral slate (flat / no goal)
+  }
+
   getSparklinePoints(values: number[]): string {
     if (!values || values.length < 2) return '';
     const min = Math.min(...values);
