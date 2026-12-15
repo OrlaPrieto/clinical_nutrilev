@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   inject,
@@ -25,14 +26,20 @@ import { DishImageManifestEntry } from '../../shared/data/dish-images-manifest';
   templateUrl: './dish-images.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DishImagesPage implements OnInit {
+export class DishImagesPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   readonly dishImageService = inject(DishImageService);
 
   activeTab = signal<'catalog' | 'missing'>('catalog');
   searchQuery = signal<string>('');
+  debouncedSearchQuery = signal<string>('');
   loadingCatalog = signal<boolean>(false);
+
+  // Pagination state
+  currentPage = signal<number>(1);
+  pageSize = signal<number>(40);
+  private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Missing dishes state
   loadingMissing = signal<boolean>(false);
@@ -61,7 +68,7 @@ export class DishImagesPage implements OnInit {
   readonly allEntries = this.dishImageService.entries;
 
   readonly filteredEntries = computed(() => {
-    const q = this.searchQuery().trim().toLowerCase();
+    const q = this.debouncedSearchQuery().trim().toLowerCase();
     const list = this.allEntries();
     if (!q) return list;
 
@@ -75,6 +82,50 @@ export class DishImagesPage implements OnInit {
       const label = entry.slug.replace(/-/g, ' ');
       return label.includes(normQ) || entry.slug.includes(normQ);
     });
+  });
+
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredEntries().length / this.pageSize()))
+  );
+
+  readonly safeCurrentPage = computed(() =>
+    Math.min(this.currentPage(), this.totalPages())
+  );
+
+  readonly paginatedEntries = computed(() => {
+    const page = this.safeCurrentPage();
+    const size = this.pageSize();
+    const start = (page - 1) * size;
+    return this.filteredEntries().slice(start, start + size);
+  });
+
+  readonly paginationRangeLabel = computed(() => {
+    const total = this.filteredEntries().length;
+    if (total === 0) return '0 platillos';
+    const start = (this.safeCurrentPage() - 1) * this.pageSize() + 1;
+    const end = Math.min(total, this.safeCurrentPage() * this.pageSize());
+    return `Mostrando ${start}–${end} de ${total} platillos`;
+  });
+
+  readonly visiblePageNumbers = computed<(number | 'ellipsis')[]>(() => {
+    const total = this.totalPages();
+    const current = this.safeCurrentPage();
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+
+    const pages: (number | 'ellipsis')[] = [1];
+    if (current > 3) pages.push('ellipsis');
+
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    for (let p = start; p <= end; p++) {
+      pages.push(p);
+    }
+
+    if (current < total - 2) pages.push('ellipsis');
+    pages.push(total);
+    return pages;
   });
 
   readonly liveSlugPreview = computed(() => {
@@ -108,6 +159,56 @@ export class DishImagesPage implements OnInit {
 
   ngOnInit(): void {
     this.refreshCatalog(true);
+  }
+
+  ngOnDestroy(): void {
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
+  }
+
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
+
+    if (!value.trim()) {
+      this.debouncedSearchQuery.set('');
+      this.currentPage.set(1);
+      return;
+    }
+
+    this.searchDebounceTimer = setTimeout(() => {
+      this.debouncedSearchQuery.set(value);
+      this.currentPage.set(1);
+      this.searchDebounceTimer = null;
+    }, 150);
+  }
+
+  clearSearch(): void {
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
+    this.searchQuery.set('');
+    this.debouncedSearchQuery.set('');
+    this.currentPage.set(1);
+  }
+
+  goToPage(page: number): void {
+    const clamped = Math.max(1, Math.min(page, this.totalPages()));
+    if (clamped === this.safeCurrentPage()) return;
+    this.currentPage.set(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(Number(size));
+    this.currentPage.set(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   goBack(): void {
