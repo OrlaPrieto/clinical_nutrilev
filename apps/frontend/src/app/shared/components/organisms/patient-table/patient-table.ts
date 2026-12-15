@@ -15,6 +15,9 @@ import { environment } from '../../../../../environments/environment';
 })
 export class PatientTableOrganism {
   patients = input.required<Patient[]>();
+  mobilePatients = input<Patient[] | null>(null);
+  hasMoreMobile = input<boolean>(false);
+  totalFilteredCount = input<number>(0);
   activeTooltipId = signal<string | null>(null);
   expandedPatientId = signal<string | null>(null);
 
@@ -22,6 +25,7 @@ export class PatientTableOrganism {
   delete = output<Patient>();
   editObjetivo = output<Patient>();
   editPaquete = output<Patient>();
+  loadMore = output<void>();
 
   onObjetivoClick(patient: Patient, event: Event) {
     event.stopPropagation();

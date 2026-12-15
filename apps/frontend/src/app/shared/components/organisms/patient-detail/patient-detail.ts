@@ -77,6 +77,63 @@ export class PatientDetailComponent implements OnInit {
   });
   saved = output<void>();
   closed = output<void>();
+  deleteRequested = output<any>();
+
+  showMoreActionsMenu = signal<boolean>(false);
+
+  heightUnit = computed<string>(() => {
+    const raw = this.patient()?.estatura;
+    if (raw === null || raw === undefined) return '';
+    const str = String(raw).trim();
+    if (!str) return '';
+    if (/(cm|m)\b/i.test(str)) return '';
+    const numeric = parseFloat(str.replace(',', '.'));
+    if (isNaN(numeric) || numeric <= 0) return '';
+    return numeric < 3 ? 'm' : 'cm';
+  });
+
+  formattedHeight = computed<string>(() => {
+    const raw = this.patient()?.estatura;
+    if (raw === null || raw === undefined) return '---';
+    const str = String(raw).trim();
+    if (!str) return '---';
+    const unit = this.heightUnit();
+    return unit ? `${str} ${unit}` : str;
+  });
+
+  hasPatientAllergies = computed<boolean>(() => {
+    const raw = this.patient()?.alergias_alimentarias;
+    if (!raw) return false;
+    const clean = String(raw).trim().toLowerCase();
+    return clean.length > 0 && clean !== 'ninguna' && clean !== 'ninguno' && clean !== 'no' && clean !== 'sin alergias';
+  });
+
+  whatsappUrl = computed<string | null>(() => {
+    const phone = this.patient()?.telefono;
+    if (!phone) return null;
+    const digits = String(phone).replace(/\D/g, '');
+    if (digits.length < 8) return null;
+    const normalized = digits.length === 10 ? `52${digits}` : digits;
+    return `https://wa.me/${normalized}`;
+  });
+
+  async copyContactValue(value: string | null | undefined, label: string): Promise<void> {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(String(value).trim());
+      this.toastService.show(`${label} copiado al portapapeles`, 'success');
+    } catch {
+      this.toastService.show(`No se pudo copiar el ${label.toLowerCase()}`, 'error');
+    }
+  }
+
+  requestDeletePatient(): void {
+    this.showMoreActionsMenu.set(false);
+    const p = this.patient();
+    if (p) {
+      this.deleteRequested.emit(p);
+    }
+  }
   
   fruitImages = [
     'https://fonts.gstatic.com/s/e/notoemoji/latest/1f34d/512.png', // Pineapple

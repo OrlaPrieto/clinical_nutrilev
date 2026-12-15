@@ -17,7 +17,7 @@
                 </div>
             }
 
-            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative pr-14 md:pr-20 xl:pr-24">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4 relative pr-20 md:pr-24">
                 
                 <!-- Left Section: Patient Avatar & Metadata Pills -->
                 <div class="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
@@ -104,11 +104,41 @@
                                 }
 
                                 @if (patient()?.ultima_actualizacion) {
-                                    <div class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-white/5 text-nutri-text/40 dark:text-slate-500 text-[9px] font-bold uppercase tracking-wider">
+                                    <div class="hidden sm:block px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-white/5 text-nutri-text/40 dark:text-slate-500 text-[9px] font-bold uppercase tracking-wider">
                                         Actualizado: {{ patient()?.ultima_actualizacion | date:'dd/MM/yy' }}
                                     </div>
                                 }
                             </div>
+
+                            <!-- Quick Contact Actions (Phone / WhatsApp / Copy Email) -->
+                            @if (whatsappUrl() || patient()?.telefono || patient()?.email) {
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+                                    @if (whatsappUrl()) {
+                                        <a [href]="whatsappUrl()!"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px] font-bold transition-all active:scale-95">
+                                            <app-a-icon name="chat" size="13px"></app-a-icon>
+                                            <span>WhatsApp</span>
+                                        </a>
+                                    }
+                                    @if (patient()?.telefono) {
+                                        <button type="button"
+                                                (click)="copyContactValue(patient()?.telefono, 'Teléfono')"
+                                                class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-white/90 dark:bg-white/5 hover:border-nutri-rose/40 text-nutri-text/80 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-[11px] font-bold transition-all active:scale-95 cursor-pointer">
+                                            <app-a-icon name="content_copy" size="12px" customClass="text-nutri-rose"></app-a-icon>
+                                            <span>{{ patient()?.telefono }}</span>
+                                        </button>
+                                    } @else if (patient()?.email) {
+                                        <button type="button"
+                                                (click)="copyContactValue(patient()?.email, 'Correo')"
+                                                class="sm:hidden inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-white/90 dark:bg-white/5 text-nutri-text/80 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-[11px] font-bold transition-all active:scale-95 cursor-pointer">
+                                            <app-a-icon name="content_copy" size="12px" customClass="text-nutri-rose"></app-a-icon>
+                                            <span>Copiar correo</span>
+                                        </button>
+                                    }
+                                </div>
+                            }
                         }
                     </div>
                 </div>
@@ -171,10 +201,58 @@
                 </div>
             </div>
 
-            <!-- Absolute Centered Close Button inside Banner -->
-            <app-a-button (onClick)="closed.emit()" variant="ghost" size="md" icon="close"
-                        customClass="!absolute !right-3 md:!right-5 !top-1/2 !-translate-y-1/2 !w-9 !h-9 md:!w-10 md:!h-10 !rounded-2xl !bg-white/90 dark:!bg-black/50 !backdrop-blur-md !shadow-lg !z-[110] !border !border-slate-200/80 dark:!border-white/10 dark:!text-slate-400">
-            </app-a-button>
+            <!-- Mobile Quick Clinical Summary (Motivo + Alergias / Preferencias) -->
+            @if (!headerCollapsed() && (patient()?.motivos_consulta || hasPatientAllergies() || patient()?.alimentos_preferidos || patient()?.alimentos_no_agradan)) {
+                <div class="md:hidden mt-2.5 pt-2.5 border-t border-nutri-rose/10 dark:border-white/10 space-y-1.5 text-left">
+                    @if (patient()?.motivos_consulta) {
+                        <p class="text-[11px] text-nutri-text/80 dark:text-slate-300 leading-snug line-clamp-2">
+                            <span class="font-bold text-nutri-rose">Motivo:</span>
+                            {{ patient()?.motivos_consulta }}
+                        </p>
+                    }
+                    @if (hasPatientAllergies()) {
+                        <p class="text-[11px] text-rose-700 dark:text-rose-300 leading-snug line-clamp-1">
+                            <span class="font-bold">Alergias:</span>
+                            {{ patient()?.alergias_alimentarias }}
+                        </p>
+                    }
+                    @if (patient()?.alimentos_preferidos || patient()?.alimentos_no_agradan) {
+                        <p class="text-[11px] text-nutri-text/70 dark:text-slate-400 leading-snug line-clamp-1">
+                            <span class="font-bold text-emerald-700 dark:text-emerald-400">Preferencias:</span>
+                            {{ patient()?.alimentos_preferidos || '—' }}@if (patient()?.alimentos_no_agradan) { · Evita: {{ patient()?.alimentos_no_agradan }} }
+                        </p>
+                    }
+                </div>
+            }
+
+            <!-- Top-Right Actions: More Options (Delete) + Close Button -->
+            <div class="absolute right-3 md:right-5 top-4 md:top-1/2 md:-translate-y-1/2 flex items-center gap-1.5 z-[110]">
+                <div class="relative">
+                    <button type="button"
+                            (click)="showMoreActionsMenu.set(!showMoreActionsMenu())"
+                            aria-label="Más opciones"
+                            title="Más opciones"
+                            class="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-white/90 dark:bg-black/50 backdrop-blur-md shadow-sm border border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-nutri-rose flex items-center justify-center transition-colors cursor-pointer">
+                        <app-a-icon name="more_vert" size="18px"></app-a-icon>
+                    </button>
+
+                    @if (showMoreActionsMenu()) {
+                        <div class="fixed inset-0 z-[115]" (click)="showMoreActionsMenu.set(false)"></div>
+                        <div class="absolute right-0 mt-1.5 w-48 rounded-2xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 shadow-xl py-1.5 z-[120] animate-scale-up">
+                            <button type="button"
+                                    (click)="requestDeletePatient()"
+                                    class="w-full px-3.5 py-2.5 text-left text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2 transition-colors cursor-pointer">
+                                <app-a-icon name="delete_outline" size="16px"></app-a-icon>
+                                <span>Eliminar expediente</span>
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <app-a-button (onClick)="closed.emit()" variant="ghost" size="md" icon="close"
+                            customClass="!w-9 !h-9 md:!w-10 md:!h-10 !rounded-2xl !bg-white/90 dark:!bg-black/50 !backdrop-blur-md !shadow-lg !border !border-slate-200/80 dark:!border-white/10 dark:!text-slate-400">
+                </app-a-button>
+            </div>
         </div>
 
 
@@ -238,12 +316,61 @@
 
         <!-- Scrollable Content Area -->
         <div class="flex-1 overflow-y-auto scroll-premium custom-scrollbar">
-            <div class="max-w-7xl mx-auto px-6 md:px-10 py-8">
+            <div class="max-w-7xl mx-auto px-3.5 sm:px-6 md:px-10 py-4 sm:py-8">
         
         <!-- Tab 0: Personal Compacto -->
         @if (activeTab() === 0) {
-            <div class="space-y-6 animate-fade-up pb-10">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            <div class="space-y-4 sm:space-y-6 animate-fade-up pb-10">
+                <!-- Mobile 2-Column Compact Summary Card (Read-only quick view) -->
+                @if (!isEditing()) {
+                    <div class="sm:hidden bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/10 shadow-xs p-4">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Edad</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100">{{ patient()?.edad ? patient()?.edad + ' años' : '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Género</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100 truncate block">{{ patient()?.genero || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Estatura</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100">{{ formattedHeight() }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Nacimiento</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100">{{ patient()?.fecha_nacimiento || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Estado Civil</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100 truncate block">{{ patient()?.estado_civil || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Paquete</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100">
+                                    {{ patient()?.plan_citas ? (patient()?.plan_citas_completadas || 0) + '/' + patient()?.plan_citas + ' citas' : 'Sin paquete' }}
+                                </span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Teléfono</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100 truncate block">{{ patient()?.telefono || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Profesión</span>
+                                <span class="text-sm font-bold text-nutri-text dark:text-slate-100 truncate block">{{ patient()?.profesion || '---' }}</span>
+                            </div>
+                            @if (patient()?.direccion) {
+                                <div class="col-span-2 pt-2 border-t border-nutri-rose/[0.06] dark:border-white/[0.06]">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Dirección</span>
+                                    <span class="text-xs font-semibold text-nutri-text/85 dark:text-slate-200 leading-snug block mt-0.5">{{ patient()?.direccion }}</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Desktop Cards Grid (and Mobile Edit Mode) -->
+                <div class="grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4" [ngClass]="isEditing() ? 'grid' : 'hidden sm:grid'">
                     <app-m-stat-card label="Nacimiento" [value]="patient()?.fecha_nacimiento" type="calendar" [isEditing]="isEditing()" 
                                   (valueChange)="patient().fecha_nacimiento = $event" placeholder="DD/MM/AAAA" [customClass]="'lg:col-span-3'">
                     </app-m-stat-card>
@@ -254,7 +381,7 @@
                                   (valueChange)="patient().genero = $event" [customClass]="'lg:col-span-3'">
                     </app-m-stat-card>
                     <app-m-stat-card label="Estatura" [value]="patient()?.estatura" [isEditing]="isEditing()" 
-                                  (valueChange)="patient().estatura = $event" suffix="cm" [customClass]="'lg:col-span-2'">
+                                  (valueChange)="patient().estatura = $event" [suffix]="heightUnit()" [customClass]="'lg:col-span-2'">
                     </app-m-stat-card>
                     <app-m-stat-card label="Civil" [value]="patient()?.estado_civil" [isEditing]="isEditing()" 
                                   (valueChange)="patient().estado_civil = $event" [customClass]="'lg:col-span-2'">

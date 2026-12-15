@@ -1,4 +1,4 @@
-<div class="min-h-[100dvh] h-[100dvh] flex flex-col overflow-hidden bg-nutri-bg dark:bg-[#080808] selection:bg-nutri-rose/20 transition-colors duration-700">
+<div class="min-h-[100dvh] lg:h-[100dvh] flex flex-col lg:overflow-hidden bg-nutri-bg dark:bg-[#080808] selection:bg-nutri-rose/20 transition-colors duration-700">
     <app-o-dashboard-header 
         [loading]="loading()" 
         [searchTerm]="searchTerm()"
@@ -11,37 +11,39 @@
     </app-o-dashboard-header>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-h-0 relative z-20 max-w-7xl mx-auto w-full px-3 sm:px-6 md:px-12 pt-36 sm:pt-24 md:pt-24 pb-24 sm:pb-16">
-        <!-- Patient Status Filter Chips (Smooth horizontal scroll on mobile) -->
-        <div class="sm:hidden flex-initial flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar py-1.5 px-1 -mx-1 flex-nowrap scroll-smooth touch-pan-x animate-fade-up">
-            <app-a-badge 
-                [label]="'Total: ' + totalCount()" 
-                variant="primary" 
-                icon="groups"
-                [customClass]="'cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 select-none ' + (currentFilter() === 'total' ? 'opacity-100 ring-2 ring-nutri-rose/30 ring-offset-2 dark:ring-offset-[#080808]' : 'opacity-50 hover:opacity-80 saturate-50')"
-                (click)="setFilter('total')">
-            </app-a-badge>
-            <app-a-badge 
-                [label]="'Activos: ' + activeCount()" 
-                variant="success" 
-                icon="check_circle"
-                [customClass]="'cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 select-none ' + (currentFilter() === 'activos' ? 'opacity-100 ring-2 ring-emerald-500/30 ring-offset-2 dark:ring-offset-[#080808]' : 'opacity-50 hover:opacity-80 saturate-50')"
-                (click)="setFilter('activos')">
-            </app-a-badge>
-            <app-a-badge 
-                [label]="'Pendientes: ' + pendingCount()" 
-                variant="warning" 
-                icon="schedule"
-                [customClass]="'cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 select-none ' + (currentFilter() === 'pendientes' ? 'opacity-100 ring-2 ring-amber-500/30 ring-offset-2 dark:ring-offset-[#080808]' : 'opacity-50 hover:opacity-80 saturate-50')"
-                (click)="setFilter('pendientes')">
-            </app-a-badge>
-            <app-a-badge 
-                [label]="'Baja: ' + bajaCount()" 
-                variant="ghost" 
-                icon="person_off"
-                [customClass]="'cursor-pointer transition-all hover:scale-105 active:scale-95 shrink-0 select-none ' + (currentFilter() === 'baja' ? 'opacity-100 ring-2 ring-slate-500/30 ring-offset-2 dark:ring-offset-[#080808]' : 'opacity-50 hover:opacity-80')"
-                (click)="setFilter('baja')">
-            </app-a-badge>
+    <div class="flex-1 flex flex-col lg:min-h-0 relative z-20 max-w-7xl mx-auto w-full px-3 sm:px-6 md:px-12 pt-[6.75rem] sm:pt-24 md:pt-24 pb-24 sm:pb-16">
+        <!-- Patient Status Filter Chips (Compact single-line horizontal scroll on mobile) -->
+        <div class="sm:hidden flex-initial flex items-center gap-1.5 mb-2.5 overflow-x-auto no-scrollbar py-0.5 flex-nowrap scroll-smooth touch-pan-x animate-fade-up">
+            <button type="button" (click)="setFilter('total')"
+                    class="h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-all active:scale-95 cursor-pointer"
+                    [ngClass]="currentFilter() === 'total'
+                        ? 'bg-nutri-rose text-white border-nutri-rose shadow-xs'
+                        : 'bg-white dark:bg-[#141414] text-nutri-text/70 dark:text-slate-300 border-nutri-rose/15 dark:border-white/10'">
+                <span>Total ({{ totalCount() }})</span>
+            </button>
+            <button type="button" (click)="setFilter('activos')"
+                    class="h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-all active:scale-95 cursor-pointer"
+                    [ngClass]="currentFilter() === 'activos'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-white dark:bg-[#141414] text-nutri-text/70 dark:text-slate-300 border-nutri-rose/15 dark:border-white/10'">
+                <span class="w-1.5 h-1.5 rounded-full" [ngClass]="currentFilter() === 'activos' ? 'bg-white' : 'bg-emerald-500'"></span>
+                <span>Activos ({{ activeCount() }})</span>
+            </button>
+            <button type="button" (click)="setFilter('pendientes')"
+                    class="h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-all active:scale-95 cursor-pointer"
+                    [ngClass]="currentFilter() === 'pendientes'
+                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                        : 'bg-white dark:bg-[#141414] text-nutri-text/70 dark:text-slate-300 border-nutri-rose/15 dark:border-white/10'">
+                <span class="w-1.5 h-1.5 rounded-full" [ngClass]="currentFilter() === 'pendientes' ? 'bg-white' : 'bg-amber-400'"></span>
+                <span>Pendientes ({{ pendingCount() }})</span>
+            </button>
+            <button type="button" (click)="setFilter('baja')"
+                    class="h-8 px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition-all active:scale-95 cursor-pointer"
+                    [ngClass]="currentFilter() === 'baja'
+                        ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
+                        : 'bg-white dark:bg-[#141414] text-nutri-text/70 dark:text-slate-300 border-nutri-rose/15 dark:border-white/10'">
+                <span>Baja ({{ bajaCount() }})</span>
+            </button>
         </div>
 
         <!-- Desktop Compact Status Tabs / Metrics -->
@@ -123,44 +125,48 @@
             </button>
         </div>
 
-        <!-- Unified Table + Footer Container -->
-        <div class="flex-1 min-h-0 flex flex-col bg-white/70 dark:bg-[#111111]/70 backdrop-blur-md rounded-[1.75rem] sm:rounded-[2.5rem] border border-nutri-rose/10 dark:border-white/10 shadow-xl shadow-nutri-rose/5">
+        <!-- Unified Table + Footer Container (Desktop card container; mobile uses natural page scroll) -->
+        <div class="lg:flex-1 lg:min-h-0 flex flex-col lg:bg-white/70 lg:dark:bg-[#111111]/70 lg:backdrop-blur-md lg:rounded-[2.5rem] lg:border lg:border-nutri-rose/10 lg:dark:border-white/10 lg:shadow-xl lg:shadow-nutri-rose/5">
             
-            <!-- Table Section (Internal Scroll) -->
-            <div class="flex-1 min-h-0 flex flex-col">
+            <!-- Table Section (Internal Scroll on Desktop, Natural Scroll on Mobile) -->
+            <div class="lg:flex-1 lg:min-h-0 flex flex-col">
                 @if (loading()) {
-                <div class="flex flex-col items-center justify-center py-40 space-y-6">
-                    <div class="w-16 h-16 border-4 border-nutri-rose/10 border-t-nutri-rose rounded-full animate-spin"></div>
+                <div class="flex flex-col items-center justify-center py-28 lg:py-40 space-y-6">
+                    <div class="w-14 h-14 lg:w-16 lg:h-16 border-4 border-nutri-rose/10 border-t-nutri-rose rounded-full animate-spin"></div>
                     <p class="text-nutri-rose font-bold tracking-widest text-[10px] uppercase animate-pulse">Cargando base de
                         datos...</p>
                 </div>
                 }
 
                 @if (!loading() && filteredPatients().length === 0) {
-                <div class="flex flex-col items-center justify-center py-40 space-y-6 animate-fade-up">
-                    <div class="w-20 h-20 rounded-4xl bg-nutri-rose/5 dark:bg-white/5 flex items-center justify-center text-nutri-rose/20 dark:text-white/10">
+                <div class="flex flex-col items-center justify-center py-24 lg:py-40 space-y-5 animate-fade-up">
+                    <div class="w-16 h-16 lg:w-20 lg:h-20 rounded-4xl bg-nutri-rose/5 dark:bg-white/5 flex items-center justify-center text-nutri-rose/20 dark:text-white/10">
                         <app-a-icon name="groups" customClass="text-4xl"></app-a-icon>
                     </div>
                     <div class="text-center space-y-2">
-                        <h3 class="text-xl font-bold text-nutri-text dark:text-slate-200 serif">No se encontraron pacientes</h3>
-                        <p class="text-sm text-nutri-text/50 dark:text-slate-500 font-medium">Actualiza o intenta otra búsqueda</p>
+                        <h3 class="text-lg lg:text-xl font-bold text-nutri-text dark:text-slate-200 serif">No se encontraron pacientes</h3>
+                        <p class="text-xs lg:text-sm text-nutri-text/50 dark:text-slate-500 font-medium">Actualiza o intenta otra búsqueda</p>
                     </div>
                 </div>
                 }
 
                 @if (!loading() && filteredPatients().length > 0) {
                 <app-o-patient-table [patients]="paginatedPatients()" 
+                                     [mobilePatients]="mobilePatients()"
+                                     [hasMoreMobile]="hasMoreMobilePatients()"
+                                     [totalFilteredCount]="filteredPatients().length"
                                      (view)="showDetail($event)"
                                      (delete)="openDeleteConfirm($event)"
                                      (editObjetivo)="onEditObjetivo($event)"
-                                     (editPaquete)="onEditPaquete($event)">
+                                     (editPaquete)="onEditPaquete($event)"
+                                     (loadMore)="loadMoreMobile()">
                 </app-o-patient-table>
                 }
             </div>
 
-            <!-- Table Footer (Pagination) -->
+            <!-- Table Footer (Pagination - Desktop only; mobile uses progressive "Cargar más") -->
             @if (!loading() && filteredPatients().length > 0) {
-            <div class="flex-initial flex items-center justify-between gap-3 sm:gap-6 p-3 sm:p-6 bg-nutri-rose/[0.02] dark:bg-white/[0.02] border-t border-nutri-rose/10 dark:border-white/10 transition-colors">
+            <div class="hidden lg:flex flex-initial items-center justify-between gap-3 sm:gap-6 p-3 sm:p-6 bg-nutri-rose/[0.02] dark:bg-white/[0.02] border-t border-nutri-rose/10 dark:border-white/10 transition-colors">
                 <div class="hidden md:flex items-center gap-6">
                     <div class="flex items-center gap-3">
                         <span class="text-[9px] font-black text-nutri-text/30 dark:text-slate-600 uppercase tracking-[0.2em]">Filas por página</span>
@@ -308,7 +314,7 @@
 <div class="fixed inset-0 z-[100] bg-white dark:bg-[#080808] flex flex-col pointer-events-auto animate-fade-in">
     <div class="w-full h-full flex flex-col relative"
         (click)="$event.stopPropagation()">
-        <app-o-patient-detail [patient]="selectedPatient()" (saved)="loadPatients()" (closed)="displayDetail.set(false)" class="flex-1 min-h-0"></app-o-patient-detail>
+        <app-o-patient-detail [patient]="selectedPatient()" (saved)="loadPatients()" (closed)="displayDetail.set(false)" (deleteRequested)="openDeleteConfirm($event)" class="flex-1 min-h-0"></app-o-patient-detail>
     </div>
 </div>
 }

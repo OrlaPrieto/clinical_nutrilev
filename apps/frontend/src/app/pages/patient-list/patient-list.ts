@@ -6,7 +6,6 @@ import { AuthService } from '../../services/auth.service';
 import { Patient } from '../../models/patient.model';
 import { ButtonComponent } from '../../shared/components/atoms/button/button';
 import { SearchInputComponent } from '../../shared/components/molecules/search-input/search-input';
-import { BadgeComponent } from '../../shared/components/atoms/badge/badge';
 import { ThemeService } from '../../shared/services/theme.service';
 import { PatientTableOrganism } from '../../shared/components/organisms/patient-table/patient-table';
 import { PatientDetailComponent } from '../../shared/components/organisms/patient-detail/patient-detail';
@@ -29,7 +28,6 @@ import { ToastService } from '../../shared/services/toast.service';
     PatientTableOrganism,
     PatientDetailComponent,
     DashboardHeaderComponent,
-    BadgeComponent,
     RouterModule,
     IconComponent
   ],
@@ -56,9 +54,10 @@ export class PatientListPage implements OnInit {
   patientToDelete = signal<Patient | null>(null);
   showLogoutConfirmModal = signal<boolean>(false);
 
-  // Pagination Signals
+  // Pagination Signals (Desktop) & Progressive Loading (Mobile)
   currentPage = signal<number>(1);
   pageSize = signal<number>(10);
+  mobileVisibleCount = signal<number>(25);
 
   // Computed
   filteredPatients = computed(() => {
@@ -92,6 +91,14 @@ export class PatientListPage implements OnInit {
   paginatedPatients = computed(() => {
     const start = (this.currentPage() - 1) * this.pageSize();
     return this.filteredPatients().slice(start, start + this.pageSize());
+  });
+
+  mobilePatients = computed(() => {
+    return this.filteredPatients().slice(0, this.mobileVisibleCount());
+  });
+
+  hasMoreMobilePatients = computed(() => {
+    return this.filteredPatients().length > this.mobileVisibleCount();
   });
 
   pageNumbers = computed(() => {
@@ -222,11 +229,17 @@ export class PatientListPage implements OnInit {
 
   onSearch() {
     this.currentPage.set(1);
+    this.mobileVisibleCount.set(25);
   }
 
   setFilter(filter: 'total' | 'activos' | 'pendientes' | 'baja') {
     this.currentFilter.set(filter);
     this.currentPage.set(1);
+    this.mobileVisibleCount.set(25);
+  }
+
+  loadMoreMobile() {
+    this.mobileVisibleCount.update(count => count + 25);
   }
 
   goToPage(page: number | string) {
@@ -267,6 +280,10 @@ export class PatientListPage implements OnInit {
 
     try {
       await this.patientService.deletePatient(patient.email, patient.nombre);
+      if (this.selectedPatient()?.id === patient.id || this.selectedPatient()?.email === patient.email) {
+        this.displayDetail.set(false);
+        this.selectedPatient.set(null);
+      }
       this.loadPatients();
       this.cancelDelete();
     } catch (err) {
@@ -395,6 +412,10 @@ export class PatientListPage implements OnInit {
   }
 
   scrollToTop() {
+    if (window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const tableContainer = document.querySelector('.scroll-premium');
     if (tableContainer) {
       tableContainer.scrollTo({ top: 0, behavior: 'smooth' });

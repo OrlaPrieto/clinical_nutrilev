@@ -201,177 +201,95 @@
   </div>
 </div>
 
-<!-- Mobile Card View -->
-<div class="flex flex-col flex-1 min-h-0 overflow-y-auto p-4 space-y-4 animate-fade-up scroll-premium lg:hidden text-left">
-  @for (patient of patients(); track patient.id; let i = $index) {
-    <div class="bg-white dark:bg-[#111111] rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-nutri border border-nutri-rose/5 dark:border-white/5 space-y-3.5 transition-all duration-300"
-         [ngClass]="{
-            'grayscale opacity-70 !bg-gray-200/70 dark:!bg-gray-800/40 border-gray-300/50 dark:border-gray-700/50': patient.dado_de_baja,
-            '!bg-amber-50/40 dark:!bg-amber-500/5 border-amber-200/50 dark:border-amber-500/10': !patient.acceso_portal && !patient.dado_de_baja
-         }">
-      
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <!-- Menu Status Mobile -->
-          <div class="flex items-center gap-0.5 transition-all duration-300"
-               [ngClass]="getMenuStatus(patient) !== 'none' ? 'group/menu relative cursor-pointer active:scale-90' : 'opacity-20 grayscale pointer-events-none'"
-               (click)="patient.menu_url && openMenu(patient.menu_url, $event)">
-            <div class="w-1.5 h-1.5 rounded-full" 
-              [ngClass]="getMenuStatus(patient) === 'active' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-amber-400'">
-            </div>
-            <app-a-icon name="restaurant_menu" 
-              [customClass]="(getMenuStatus(patient) === 'active' ? 'text-emerald-500' : 'text-amber-400') + ' text-[12px]'">
-            </app-a-icon>
-            
-            @if (getMenuStatus(patient) !== 'none') {
-              <!-- Tooltip Mobile -->
-              <div class="absolute top-full left-0 mt-2 px-3 py-1.5 bg-nutri-text/95 dark:bg-black/95 backdrop-blur-sm text-white text-[8px] font-bold rounded-lg opacity-0 invisible group-hover/menu:opacity-100 group-hover/menu:visible transition-all whitespace-nowrap z-[100] pointer-events-none shadow-xl border border-white/10">
-                Ver Menú {{ getMenuStatus(patient) === 'active' ? 'Vigente' : 'Expirado' }}
-              </div>
+<!-- Mobile Compact Row List (Natural page scroll, high density, direct tap to open) -->
+<div class="lg:hidden space-y-3 animate-fade-up text-left">
+  @let mobileList = mobilePatients() ?? patients();
+  <div class="bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/[0.08] shadow-sm divide-y divide-nutri-rose/[0.06] dark:divide-white/[0.06] overflow-hidden">
+    @for (patient of mobileList; track patient.id) {
+      <button
+        type="button"
+        (click)="view.emit(patient)"
+        class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2.5 active:bg-nutri-rose/[0.05] dark:active:bg-white/[0.04] transition-colors cursor-pointer"
+        [ngClass]="{
+          'opacity-65 bg-slate-100/70 dark:bg-white/[0.02]': patient.dado_de_baja,
+          'bg-amber-50/40 dark:bg-amber-500/[0.04]': !patient.acceso_portal && !patient.dado_de_baja
+        }">
+        <div class="min-w-0 flex-1 space-y-1">
+          <!-- Line 1: Status dot + Full Name -->
+          <div class="flex items-center gap-2 min-w-0">
+            @if (patient.dado_de_baja) {
+              <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0" title="Baja"></span>
+            } @else if (!patient.acceso_portal) {
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Pendiente de portal"></span>
+            } @else if (patient.ultimo_login) {
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.55)] shrink-0" title="Activo en portal"></span>
+            } @else {
+              <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" title="Sin accesos al portal"></span>
             }
-          </div>
 
-          <div>
-            <div class="flex items-center gap-2">
-              @if (!patient.dado_de_baja && patient.acceso_portal) {
-                @if (patient.ultimo_login) {
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse shrink-0 cursor-help" 
-                        [title]="'Último acceso al portal: ' + formatLastLoginDate(patient.ultimo_login)"></span>
-                } @else {
-                  <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0 cursor-help" 
-                        title="Sin accesos registrados al portal"></span>
-                }
-              }
-              <p class="font-bold text-nutri-text dark:text-slate-200 serif text-base sm:text-lg leading-tight">{{ patient.nombre }}</p>
-              @if (patient.dado_de_baja) {
-                <app-a-badge label="BAJA" variant="danger" size="sm" icon="person_off"></app-a-badge>
-              } @else if (!patient.acceso_portal) {
-                <app-a-badge label="PENDIENTE" variant="warning" size="sm" icon="schedule" customClass="!bg-amber-500/10 !text-amber-600 !border-amber-500/20"></app-a-badge>
-              }
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <p class="text-[9px] text-nutri-text/50 dark:text-slate-500 font-bold uppercase tracking-widest">{{ patient.fecha_nacimiento || '---' }}</p>
-              <span class="text-nutri-text/20 dark:text-white/10 text-[9px]">•</span>
-              @if (patient.meta_objetivo === 'bajar_peso') {
-                <app-a-badge label="Bajar Peso" size="sm" icon="trending_down" class="cursor-pointer active:scale-95 transition-all block" customClass="!bg-violet-500/10 !text-violet-600 !border-violet-500/20" (click)="onObjetivoClick(patient, $event)"></app-a-badge>
-              } @else if (patient.meta_objetivo === 'bajar_grasa') {
-                <app-a-badge label="Bajar Grasa" size="sm" icon="local_fire_department" class="cursor-pointer active:scale-95 transition-all block" customClass="!bg-fuchsia-500/10 !text-fuchsia-600 !border-fuchsia-500/20" (click)="onObjetivoClick(patient, $event)"></app-a-badge>
-              } @else if (patient.meta_objetivo === 'subir_musculo') {
-                <app-a-badge label="Subir Músculo" size="sm" icon="fitness_center" class="cursor-pointer active:scale-95 transition-all block" customClass="!bg-cyan-500/10 !text-cyan-600 !border-cyan-500/20" (click)="onObjetivoClick(patient, $event)"></app-a-badge>
-              } @else {
-                <app-a-badge label="Definir Meta" size="sm" icon="add" class="cursor-pointer active:scale-95 transition-all block" customClass="!bg-slate-500/10 !text-slate-500 !border-slate-500/20 border-dashed" (click)="onObjetivoClick(patient, $event)"></app-a-badge>
-              }
-              @if (patient.plan_citas) {
-                <span class="text-nutri-text/20 dark:text-white/10 text-[9px]">•</span>
-                <app-a-badge [label]="(patient.plan_citas_completadas || 0) + '/' + patient.plan_citas + ' Citas'" variant="success" size="sm" icon="event_repeat" class="cursor-pointer active:scale-95 transition-all block" (click)="onPaqueteClick(patient, $event)"></app-a-badge>
-              } @else {
-                <span class="text-nutri-text/20 dark:text-white/10 text-[9px]">•</span>
-                <app-a-badge label="Sin Paquete" variant="ghost" size="sm" icon="event" class="cursor-pointer active:scale-95 transition-all block" (click)="onPaqueteClick(patient, $event)"></app-a-badge>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="p-3.5 bg-nutri-bg/40 dark:bg-white/5 rounded-xl space-y-2 text-left border border-nutri-rose/[0.03] dark:border-white/[0.02]">
-        <div>
-          <p class="text-[8px] font-black text-nutri-rose/50 dark:text-nutri-rose/65 uppercase tracking-widest mb-0.5">Motivo de Consulta</p>
-          <p class="text-xs text-nutri-text/70 dark:text-slate-400 font-medium line-clamp-2 leading-relaxed">{{ patient.motivos_consulta || 'Sin especificar' }}</p>
-        </div>
-        
-        @if (patient.alimentos_preferidos || patient.alimentos_no_agradan) {
-          <div class="pt-2 border-t border-nutri-rose/5 dark:border-white/5">
-            <p class="text-[8px] font-black text-emerald-600/50 dark:text-emerald-400/60 uppercase tracking-widest mb-0.5">Preferencias</p>
-            <p class="text-[10px] text-nutri-text/60 dark:text-slate-500 italic line-clamp-1 font-medium">{{ patient.alimentos_preferidos || 'No especificado' }}</p>
-          </div>
-        }
-      </div>
-
-      <!-- Botón de Expansión de Detalles -->
-      <button (click)="toggleExpand(patient.email || '', $event)"
-              class="w-full flex items-center justify-between py-2 px-3.5 bg-nutri-bg/30 dark:bg-white/5 hover:bg-nutri-rose/[0.04] dark:hover:bg-white/[0.08] rounded-xl transition-all group duration-300 border border-nutri-rose/[0.02] dark:border-white/[0.02] cursor-pointer">
-        <span class="text-[8.5px] font-black uppercase tracking-widest text-nutri-text/50 dark:text-slate-400 group-hover:text-nutri-rose transition-colors">
-          {{ expandedPatientId() === patient.email ? 'Ocultar Información' : 'Ver Información Completa' }}
-        </span>
-        <app-a-icon [name]="expandedPatientId() === patient.email ? 'keyboard_arrow_up' : 'keyboard_arrow_down'" 
-                    [customClass]="(expandedPatientId() === patient.email ? 'text-nutri-rose' : 'text-nutri-text/30') + ' text-base group-hover:text-nutri-rose transition-colors'"></app-a-icon>
-      </button>
-
-      <!-- Panel de Detalles Expandible -->
-      @if (expandedPatientId() === patient.email) {
-        <div class="space-y-3 pt-3.5 border-t border-nutri-rose/10 dark:border-white/10 animate-fade-down text-left">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="p-3 bg-nutri-bg/20 dark:bg-white/[0.02] border border-nutri-rose/5 dark:border-white/[0.02] rounded-xl">
-              <span class="text-[7.5px] font-black text-nutri-rose/60 dark:text-nutri-rose/85 uppercase tracking-widest block mb-0.5">Correo Electrónico</span>
-              <a [href]="'mailto:' + patient.email" class="text-xs font-semibold text-nutri-text dark:text-slate-300 hover:text-nutri-rose truncate block">{{ patient.email || '---' }}</a>
-            </div>
-            <div class="p-3 bg-nutri-bg/20 dark:bg-white/[0.02] border border-nutri-rose/5 dark:border-white/[0.02] rounded-xl">
-              <span class="text-[7.5px] font-black text-nutri-rose/60 dark:text-nutri-rose/85 uppercase tracking-widest block mb-0.5">Edad / Cumpleaños</span>
-              <span class="text-xs font-bold text-nutri-text dark:text-slate-300">{{ patient.edad ? patient.edad + ' años' : '---' }} ({{ patient.fecha_nacimiento }})</span>
-            </div>
-          </div>
-
-          <!-- Preferencias Alimentarias Completas -->
-          <div class="p-3.5 bg-emerald-500/[0.01] dark:bg-emerald-950/5 border border-emerald-500/10 dark:border-emerald-500/5 rounded-xl space-y-2.5">
-            <span class="text-[8px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.15em] block border-b border-emerald-500/5 pb-1">Preferencia Alimenticia</span>
-            <div class="space-y-2">
-              <div>
-                <span class="text-[7px] font-black text-emerald-600/75 dark:text-emerald-400/80 uppercase tracking-widest block">Favoritos</span>
-                <p class="text-[11px] text-emerald-950/80 dark:text-slate-300 font-medium leading-relaxed italic mt-0.5">{{ patient.alimentos_preferidos || 'Sin especificar' }}</p>
-              </div>
-              <div class="border-t border-emerald-500/5 pt-1.5">
-                <span class="text-[7px] font-black text-rose-500/75 dark:text-rose-400/80 uppercase tracking-widest block">Alimentos que Evita</span>
-                <p class="text-[11px] text-rose-950/80 dark:text-slate-300 font-medium leading-relaxed italic mt-0.5">{{ patient.alimentos_no_agradan || 'Sin especificar' }}</p>
-              </div>
-              <div class="border-t border-emerald-500/5 pt-1.5">
-                <span class="text-[7px] font-black text-amber-600/75 dark:text-amber-500/80 uppercase tracking-widest block">Alergias</span>
-                <p class="text-[11px] text-amber-950/80 dark:text-slate-300 font-medium leading-relaxed italic mt-0.5">{{ patient.alergias_alimentarias || 'Ninguna' }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Notas Clínicas -->
-          @let noteInfo = getLatestNoteInfo(patient);
-          <div class="p-3.5 bg-nutri-bg/20 dark:bg-white/[0.02] border border-nutri-rose/5 dark:border-white/[0.02] rounded-xl space-y-1">
-            <div class="flex items-center justify-between border-b border-nutri-rose/5 dark:border-white/5 pb-1">
-              <span class="text-[7.5px] font-black text-nutri-rose/80 dark:text-nutri-rose uppercase tracking-widest block flex items-center gap-1.5">
-                <span>Notas Clínicas</span>
-                @if (noteInfo) {
-                  <span class="text-[8px] px-1.5 py-0.2 rounded-md bg-nutri-rose/10 text-nutri-rose font-bold">
-                    {{ noteInfo.count }}
-                  </span>
-                }
-              </span>
-              @if (noteInfo?.isRecent) {
-                <span class="text-[8px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full animate-pulse">
-                  🟢 Reciente {{ noteInfo?.dateStr ? '• ' + noteInfo?.dateStr : '' }}
-                </span>
-              }
-            </div>
-            <p class="text-[11px] text-nutri-text/80 dark:text-slate-300 font-medium leading-relaxed whitespace-pre-wrap mt-1">
-              {{ noteInfo?.text || 'Sin notas registradas.' }}
+            <p class="font-bold text-nutri-text dark:text-slate-100 serif text-[14px] leading-snug truncate">
+              {{ patient.nombre }}
             </p>
           </div>
-        </div>
-      }
 
-      <div class="flex items-center gap-3 pt-1">
-        <app-a-button 
-          variant="primary" 
-          size="md" 
-          icon="visibility" 
-          label="ABRIR"
-          customClass="flex-1 !font-bold !text-[9px] !tracking-widest"
-          (onClick)="view.emit(patient)">
-        </app-a-button>
-        <app-a-button 
-          variant="ghost" 
-          size="md" 
-          icon="delete" 
-          customClass="bg-rose-50 dark:bg-rose-900/10 hover:!bg-rose-500 hover:!text-white !text-rose-500 !px-4"
-          (onClick)="delete.emit(patient)">
-        </app-a-button>
-      </div>
+          <!-- Line 2: Compact single-line badges (Objetivo + Paquete/Citas) -->
+          <div class="flex items-center gap-1.5 pl-4 flex-nowrap overflow-hidden">
+            @if (patient.meta_objetivo === 'bajar_peso') {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300 text-[10px] font-bold whitespace-nowrap">
+                Bajar peso
+              </span>
+            } @else if (patient.meta_objetivo === 'bajar_grasa') {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 text-[10px] font-bold whitespace-nowrap">
+                Bajar grasa
+              </span>
+            } @else if (patient.meta_objetivo === 'subir_musculo') {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold whitespace-nowrap">
+                Subir músculo
+              </span>
+            } @else {
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[10px] font-semibold whitespace-nowrap">
+                Sin meta
+              </span>
+            }
+
+            @if (patient.plan_citas) {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap">
+                {{ patient.plan_citas_completadas || 0 }}/{{ patient.plan_citas }} citas
+              </span>
+            } @else {
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[10px] font-semibold whitespace-nowrap">
+                Sin paquete
+              </span>
+            }
+
+            @if (hasAllergies(patient)) {
+              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[9px] font-black uppercase whitespace-nowrap shrink-0">
+                Alergia
+              </span>
+            }
+          </div>
+        </div>
+
+        <app-a-icon name="chevron_right" size="18px" customClass="text-slate-300 dark:text-slate-600 shrink-0"></app-a-icon>
+      </button>
+    }
+  </div>
+
+  <!-- Progressive Load More (Mobile) -->
+  @if (hasMoreMobile()) {
+    <div class="pt-1 pb-2 flex flex-col items-center gap-1.5">
+      <button
+        type="button"
+        (click)="loadMore.emit()"
+        class="w-full h-11 rounded-2xl bg-white dark:bg-[#141414] border border-nutri-rose/20 dark:border-white/10 text-nutri-rose dark:text-nutri-rose text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5">
+        <app-a-icon name="expand_more" size="18px"></app-a-icon>
+        <span>Cargar más pacientes</span>
+      </button>
+      @if (totalFilteredCount() > 0) {
+        <span class="text-[10px] font-medium text-nutri-text/45 dark:text-slate-500 tabular-nums">
+          Mostrando {{ mobileList.length }} de {{ totalFilteredCount() }}
+        </span>
+      }
     </div>
   }
 </div>
