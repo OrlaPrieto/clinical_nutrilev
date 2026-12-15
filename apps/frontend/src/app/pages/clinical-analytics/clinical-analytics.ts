@@ -52,6 +52,8 @@ export class ClinicalAnalyticsPage implements OnInit {
   // Parte A (Gestión) state
   tableFilter = signal<PatientTableFilter>('all');
   searchTerm = signal<string>('');
+  currentPage = signal<number>(1);
+  pageSize = signal<number>(10);
   evolutionMetric = signal<EvolutionMetric>('weight');
   evolutionPeriod = signal<EvolutionPeriod>('6m');
   portfolioAccordionOpen = signal<boolean>(false);
@@ -147,6 +149,24 @@ export class ClinicalAnalyticsPage implements OnInit {
       }
       return true;
     });
+  });
+
+  totalFilteredCount = computed(() => this.filteredPatients().length);
+  totalPages = computed(() => Math.max(1, Math.ceil(this.totalFilteredCount() / this.pageSize())));
+  safeCurrentPage = computed(() => Math.min(Math.max(1, this.currentPage()), this.totalPages()));
+
+  paginatedPatients = computed(() => {
+    const p = this.safeCurrentPage();
+    const sz = this.pageSize();
+    return this.filteredPatients().slice((p - 1) * sz, p * sz);
+  });
+
+  paginationRangeLabel = computed(() => {
+    const total = this.totalFilteredCount();
+    if (total === 0) return '0 resultados';
+    const start = (this.safeCurrentPage() - 1) * this.pageSize() + 1;
+    const end = Math.min(total, this.safeCurrentPage() * this.pageSize());
+    return `Mostrando ${start}–${end} de ${total}`;
   });
 
   // Evolution SVG Line Chart
@@ -372,8 +392,29 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   applyActionFilter(filter: PatientTableFilter) {
     this.tableFilter.set(this.tableFilter() === filter ? 'all' : filter);
+    this.currentPage.set(1);
     const tableEl = document.getElementById('patients-table-section');
     tableEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  setTableFilter(filter: PatientTableFilter) {
+    this.tableFilter.set(filter);
+    this.currentPage.set(1);
+  }
+
+  onSearchChange(term: string) {
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
+  }
+
+  setPageSize(size: number) {
+    this.pageSize.set(Number(size) || 10);
+    this.currentPage.set(1);
+  }
+
+  goToPage(page: number) {
+    const clamped = Math.max(1, Math.min(this.totalPages(), page));
+    this.currentPage.set(clamped);
   }
 
   async openPatientDetail(row: any) {
