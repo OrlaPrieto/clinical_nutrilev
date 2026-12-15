@@ -278,6 +278,19 @@ export class UpdatePatientDto {
   @Type(() => Number)
   plan_duration_days?: number;
 
+  // Privacy & results sharing consent
+  @IsBoolean()
+  @IsOptional()
+  autoriza_compartir_resultados?: boolean;
+
+  @IsString()
+  @IsOptional()
+  fecha_consentimiento_resultados?: string | null;
+
+  @IsString()
+  @IsOptional()
+  alcance_consentimiento_resultados?: 'iniciales' | 'primer_nombre' | 'nombre_completo' | 'anonimo' | null;
+
   // Control fields
   @IsString()
   @IsOptional()
