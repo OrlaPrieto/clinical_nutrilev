@@ -284,8 +284,9 @@
     <div class="flex-1 w-full overflow-hidden flex flex-col md:flex-row bg-nutri-bg/20">
         
         <!-- Responsive Sidebar Navigation -->
-        <div class="w-full md:w-60 lg:w-72 py-1.5 px-3 md:p-6 lg:p-8 flex-none overflow-x-auto md:overflow-y-auto scrollbar-hide">
-            <div class="flex flex-row md:flex-col bg-white/80 dark:bg-[#111111]/40 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] p-1 md:p-4 lg:p-5 border border-nutri-rose/10 dark:border-white/5 shadow-xl shadow-nutri-rose/5 gap-1 sticky top-0 min-w-max md:min-w-0">
+        <div class="w-full md:w-60 lg:w-72 py-1.5 pl-3 pr-0 md:p-6 lg:p-8 flex-none overflow-x-auto md:overflow-y-auto scrollbar-hide">
+            <div class="flex flex-row md:flex-col items-center md:items-stretch min-w-max md:min-w-0 pr-4 md:pr-0">
+              <div class="flex flex-row md:flex-col bg-white/80 dark:bg-[#111111]/40 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] p-1 md:p-4 lg:p-5 border border-nutri-rose/10 dark:border-white/5 shadow-xl shadow-nutri-rose/5 gap-1 sticky top-0 md:w-full">
                 
                 <div class="hidden md:block px-5 pb-3 mb-2 border-b border-nutri-rose/5">
                     <h4 class="text-[9px] lg:text-[10px] font-black text-nutri-rose uppercase tracking-[0.2em]">Expediente</h4>
@@ -311,6 +312,7 @@
                         }
                     </button>
                 }
+              </div>
             </div>
         </div>
 
@@ -400,20 +402,23 @@
                     </app-m-stat-card>
                 </div>
 
-                <div class="bg-white dark:bg-[#111111] p-8 rounded-[2rem] border border-nutri-rose/10 dark:border-white/10 shadow-sm space-y-6 transition-colors">
-                    <div class="flex items-center justify-between border-b border-nutri-rose/5 pb-4">
-                        <div class="flex items-center gap-3">
-                            <app-a-icon name="psychology_alt" customClass="text-nutri-rose text-xl"></app-a-icon>
-                            <h4 class="text-nutri-rose font-black text-xs uppercase tracking-[0.2em]">Motivo de Consulta y Meta</h4>
+                <div class="bg-white dark:bg-[#111111] p-4 sm:p-8 rounded-2xl sm:rounded-[2rem] border border-nutri-rose/10 dark:border-white/10 shadow-sm space-y-3 sm:space-y-6 transition-colors">
+                    <div class="flex items-center justify-between border-b border-nutri-rose/5 pb-2.5 sm:pb-4">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <app-a-icon name="psychology_alt" customClass="text-nutri-rose text-lg sm:text-xl"></app-a-icon>
+                            <h4 class="text-nutri-rose font-black text-[11px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.2em]">Motivo de Consulta y Meta</h4>
                         </div>
                         @if (isEditing()) {
                             <app-a-badge label="Modo Edición" variant="warning" size="sm" customClass="!bg-amber-500/10 !text-amber-600 !border-amber-500/20"></app-a-badge>
                         }
                     </div>
+                    @if (!isEditing()) {
+                        <p class="sm:hidden text-xs font-medium text-nutri-text dark:text-slate-200 leading-relaxed whitespace-pre-wrap">{{ patient()?.motivos_consulta || 'Sin especificar' }}</p>
+                    }
                     <textarea [(ngModel)]="patient().motivos_consulta" 
                               [disabled]="!isEditing()"
-                              class="w-full bg-nutri-bg/30 dark:bg-white/5 rounded-2xl border-none p-6 text-base font-medium serif italic leading-relaxed outline-none focus:ring-2 focus:ring-nutri-rose/10 dark:focus:ring-white/10 resize-none min-h-[120px] dark:text-slate-200 transition-all placeholder:text-nutri-text/20 shadow-inner"
-                              [ngClass]="!isEditing() ? 'cursor-default' : 'bg-white/80 dark:bg-white/10 shadow-none ring-1 ring-nutri-rose/20'"
+                              class="w-full bg-nutri-bg/30 dark:bg-white/5 rounded-2xl border-none p-4 sm:p-6 text-sm sm:text-base font-medium serif italic leading-relaxed outline-none focus:ring-2 focus:ring-nutri-rose/10 dark:focus:ring-white/10 resize-none min-h-[120px] dark:text-slate-200 transition-all placeholder:text-nutri-text/20 shadow-inner"
+                              [ngClass]="[!isEditing() ? 'hidden sm:block cursor-default' : 'block bg-white/80 dark:bg-white/10 shadow-none ring-1 ring-nutri-rose/20']"
                               placeholder="Escribe el motivo de consulta detallado y la meta del paciente..."></textarea>
                     <div class="pt-2">
                         <app-m-detail-field
@@ -431,9 +436,23 @@
 
         <!-- Tab 1: Clínica / Antecedentes Compacto -->
         @if (activeTab() === 1) {
-            <div class="space-y-4 md:space-y-6 animate-fade-up">
-                <!-- Referencias Ponderales (Solo lectura) -->
-                <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-3.5 sm:space-y-4 md:space-y-6 animate-fade-up pb-6">
+                <!-- Mobile Compact 2-Col Weight References -->
+                <div class="sm:hidden bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/10 shadow-xs p-3.5">
+                    <div class="grid grid-cols-2 gap-x-4">
+                        <div class="min-w-0">
+                            <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Peso Habitual</span>
+                            <span class="text-sm font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.peso_habitual ? patient()?.peso_habitual + ' kg' : '---' }}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Peso Meta</span>
+                            <span class="text-sm font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.peso_meta ? patient()?.peso_meta + ' kg' : '---' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referencias Ponderales (Desktop) -->
+                <div class="hidden sm:grid grid-cols-2 gap-4">
                     <app-m-stat-card 
                         label="Peso Habitual" 
                         [value]="patient()?.peso_habitual" 
@@ -546,8 +565,32 @@
 
         <!-- Tab 2: Estilo de Vida Compacto -->
         @if (activeTab() === 2) {
-            <div class="space-y-6 animate-fade-up">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="space-y-4 sm:space-y-6 animate-fade-up">
+                <!-- Mobile 2-Col Compact Lifestyle Metrics (Read-only) -->
+                @if (!isEditing()) {
+                    <div class="sm:hidden bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/10 shadow-xs p-3.5">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Alcohol</span>
+                                <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.alcohol || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Tabaco</span>
+                                <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.tabaco || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Sueño</span>
+                                <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.sueno || '---' }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Ejercicio</span>
+                                <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">{{ patient()?.hace_ejercicio || '---' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" [ngClass]="isEditing() ? 'grid' : 'hidden sm:grid'">
                     <app-m-stat-card label="Alcohol" [value]="patient()?.alcohol" [isEditing]="isEditing()" 
                                   (valueChange)="patient().alcohol = $event">
                     </app-m-stat-card>
@@ -607,9 +650,28 @@
 
     <!-- Tab 3: Nutrición Compacto -->
     @if (activeTab() === 3) {
-            <div class="space-y-6 animate-fade-up">
-                <!-- AI Copilot Trigger Banner -->
-                <div class="p-5 rounded-3xl bg-gradient-to-r from-nutri-rose/[0.08] via-pink-500/[0.04] to-purple-500/[0.04] dark:from-nutri-rose/15 dark:via-purple-900/10 dark:to-transparent border border-nutri-rose/20 dark:border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+            <div class="space-y-3.5 sm:space-y-6 animate-fade-up pb-6">
+                <!-- Mobile Compact AI Copilot Bar (1-line) -->
+                <button type="button"
+                        (click)="showCopilotModal.set(true)"
+                        class="sm:hidden w-full p-3 rounded-2xl bg-gradient-to-r from-nutri-rose/[0.1] via-pink-500/[0.06] to-purple-500/[0.06] dark:from-nutri-rose/20 dark:via-purple-900/15 dark:to-transparent border border-nutri-rose/25 dark:border-white/10 flex items-center justify-between gap-2.5 active:scale-[0.98] transition-all cursor-pointer text-left">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-nutri-rose to-pink-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                            <app-a-icon name="auto_awesome" size="16px"></app-a-icon>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-nutri-text dark:text-white truncate">Copiloto de Menús con IA</p>
+                            <p class="text-[10px] text-nutri-text/60 dark:text-slate-400 truncate">Generar opciones según expediente</p>
+                        </div>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-xl bg-nutri-rose text-white text-[10px] font-bold flex items-center gap-0.5">
+                        <span>Abrir</span>
+                        <app-a-icon name="chevron_right" size="14px"></app-a-icon>
+                    </span>
+                </button>
+
+                <!-- Desktop AI Copilot Trigger Banner -->
+                <div class="hidden sm:flex p-5 rounded-3xl bg-gradient-to-r from-nutri-rose/[0.08] via-pink-500/[0.04] to-purple-500/[0.04] dark:from-nutri-rose/15 dark:via-purple-900/10 dark:to-transparent border border-nutri-rose/20 dark:border-white/10 flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
                     <div class="flex items-center gap-3.5">
                         <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-nutri-rose to-pink-500 text-white flex items-center justify-center shadow-lg shadow-nutri-rose/25 shrink-0">
                             <app-a-icon name="auto_awesome" size="24px"></app-a-icon>
@@ -636,7 +698,85 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Mobile High-Density Nutrition Overview (Read-only: Preferences + 2-Col Short Metrics) -->
+                @if (!isEditing()) {
+                    <div class="sm:hidden space-y-3">
+                        <!-- Compact Preferences & Allergies Card (Auto-height, high contrast) -->
+                        <div class="bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/10 shadow-xs p-3.5 space-y-2.5">
+                            <h4 class="text-nutri-rose font-black text-[10px] uppercase tracking-widest">Preferencias y Alergias</h4>
+
+                            <!-- Alergias (Alert style) -->
+                            <div class="rounded-xl px-3 py-2 border"
+                                 [ngClass]="hasPatientAllergies()
+                                    ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-300/80 dark:border-amber-500/30'
+                                    : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/5'">
+                                <span class="text-[10px] font-black uppercase tracking-wider flex items-center gap-1"
+                                      [ngClass]="hasPatientAllergies() ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'">
+                                    <app-a-icon name="warning" size="12px"></app-a-icon>
+                                    <span>Alergias</span>
+                                </span>
+                                <p class="text-xs font-semibold leading-snug mt-0.5"
+                                   [ngClass]="hasPatientAllergies() ? 'text-amber-950 dark:text-amber-100' : 'text-nutri-text/70 dark:text-slate-300'">
+                                    {{ patient()?.alergias_alimentarias || 'Ninguna registrada' }}
+                                </p>
+                            </div>
+
+                            <!-- Gusta -->
+                            <div class="rounded-xl px-3 py-2 bg-emerald-50/70 dark:bg-emerald-500/[0.07] border border-emerald-200/70 dark:border-emerald-500/20">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 block">Gusta</span>
+                                <p class="text-xs font-semibold text-nutri-text dark:text-slate-100 leading-snug mt-0.5">
+                                    {{ patient()?.alimentos_preferidos || 'Sin especificar' }}
+                                </p>
+                            </div>
+
+                            <!-- Evita -->
+                            <div class="rounded-xl px-3 py-2 bg-rose-50/70 dark:bg-rose-500/[0.07] border border-rose-200/70 dark:border-rose-500/20">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 block">Evita</span>
+                                <p class="text-xs font-semibold text-nutri-text dark:text-slate-100 leading-snug mt-0.5">
+                                    {{ patient()?.alimentos_no_agradan || 'Sin especificar' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 2-Column Short Nutrition & Logistics Grid -->
+                        <div class="bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/10 shadow-xs p-3.5">
+                            <div class="grid grid-cols-2 gap-x-4 gap-y-3">
+                                <div class="min-w-0">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Comidas al día</span>
+                                    <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">
+                                        {{ patient()?.comidas_dia || '---' }}@if (patient()?.comidas_dia_otro) { · {{ patient()?.comidas_dia_otro }} }
+                                    </span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">¿Quién prepara?</span>
+                                    <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">
+                                        {{ patient()?.quien_cocina || '---' }}@if (patient()?.quien_cocina_otro) { · {{ patient()?.quien_cocina_otro }} }
+                                    </span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Compra</span>
+                                    <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">
+                                        {{ patient()?.comida_comprada || '---' }}@if (patient()?.comida_comprada_otro) { · {{ patient()?.comida_comprada_otro }} }
+                                    </span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Dieta Especial</span>
+                                    <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">
+                                        {{ patient()?.dieta_especial || 'Ninguna' }}
+                                    </span>
+                                </div>
+                                <div class="col-span-2 pt-2 border-t border-nutri-rose/[0.06] dark:border-white/[0.06]">
+                                    <span class="text-[9px] font-black uppercase tracking-wider text-nutri-text/45 dark:text-slate-500 block">Suplementos</span>
+                                    <span class="text-xs font-bold text-nutri-text dark:text-slate-100 block mt-0.5">
+                                        {{ patient()?.suplementos_si_no === 'Si' ? 'Sí' : 'No' }}@if (patient()?.suplementos_cuales) { · <span class="font-medium text-nutri-text/80 dark:text-slate-300">{{ patient()?.suplementos_cuales }}</span> }
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="grid-cols-1 lg:grid-cols-3 gap-4" [ngClass]="isEditing() ? 'grid' : 'hidden sm:grid'">
                     <!-- Column 1: Preferencias (More Important) -->
                     <div class="lg:col-span-2 bg-white dark:bg-[#111111] p-6 rounded-3xl border border-nutri-rose/10 dark:border-white/10 space-y-4 relative overflow-hidden transition-colors">
                         <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 opacity-20"></div>
@@ -755,60 +895,60 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div class="bg-white dark:bg-[#111111] p-6 rounded-3xl border border-nutri-rose/5 dark:border-white/5 shadow-sm relative overflow-hidden transition-colors">
+                    <div class="bg-white dark:bg-[#111111] p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/10 sm:dark:border-white/5 shadow-sm relative overflow-hidden transition-colors">
                         <div class="absolute left-0 top-0 bottom-0 w-1 bg-nutri-rose opacity-20"></div>
-                        <h4 class="text-nutri-rose font-bold text-[10px] uppercase tracking-widest mb-4">Diario 24h (Resumen)</h4>
+                        <h4 class="text-nutri-rose font-black text-[10px] uppercase tracking-widest mb-2.5 sm:mb-4">Diario 24h (Resumen)</h4>
                         
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[10px] font-bold text-nutri-rose/70 dark:text-nutri-rose/80 uppercase tracking-widest block mb-1">Desayuno</span>
+                        <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose uppercase tracking-wider block mb-0.5 sm:mb-1">Desayuno</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_desayuno || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_desayuno || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_desayuno" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
                                 }
                             </div>
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[10px] font-bold text-nutri-rose/70 dark:text-nutri-rose/80 uppercase tracking-widest block mb-1">Colación (Mat)</span>
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose uppercase tracking-wider block mb-0.5 sm:mb-1">Colación (Mat)</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_colacion_mat || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_colacion_mat || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_colacion_mat" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
                                 }
                             </div>
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[10px] font-bold text-nutri-rose/70 dark:text-nutri-rose/80 uppercase tracking-widest block mb-1">Comida</span>
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose uppercase tracking-wider block mb-0.5 sm:mb-1">Comida</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_comida || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_comida || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_comida" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
                                 }
                             </div>
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[10px] font-bold text-nutri-rose/70 dark:text-nutri-rose/80 uppercase tracking-widest block mb-1">Colación (Vesp)</span>
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose uppercase tracking-wider block mb-0.5 sm:mb-1">Colación (Vesp)</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_colacion_vesp || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_colacion_vesp || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_colacion_vesp" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
                                 }
                             </div>
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[10px] font-bold text-nutri-rose/70 dark:text-nutri-rose/80 uppercase tracking-widest block mb-1">Cena</span>
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose uppercase tracking-wider block mb-0.5 sm:mb-1">Cena</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_cena || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_cena || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_cena" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
                                 }
                             </div>
-                            <div class="bg-nutri-bg/20 dark:bg-white/5 p-4 rounded-2xl border border-nutri-rose/5 dark:border-white/5 transition-colors">
-                                <span class="text-[8px] font-bold text-nutri-rose/40 dark:text-nutri-rose/50 uppercase tracking-widest block mb-1">Extras / Otros</span>
+                            <div class="bg-nutri-bg/30 sm:bg-nutri-bg/20 dark:bg-white/5 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-nutri-rose/10 sm:border-nutri-rose/5 dark:border-white/5 transition-colors">
+                                <span class="text-[9px] sm:text-[10px] font-bold text-nutri-rose/70 uppercase tracking-wider block mb-0.5 sm:mb-1">Extras / Otros</span>
                                 @if (!isEditing()) {
-                                    <p class="text-xs font-medium dark:text-slate-300">{{patient()?.diario_extras || '---'}}</p>
+                                    <p class="text-xs font-medium text-nutri-text dark:text-slate-200 leading-snug">{{patient()?.diario_extras || '---'}}</p>
                                 }
                                 @if (isEditing()) {
                                     <textarea [(ngModel)]="patient().diario_extras" class="w-full bg-transparent p-0 text-xs font-medium outline-none border-none resize-none min-h-[40px] dark:text-slate-200"></textarea>
@@ -817,7 +957,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid-cols-1 md:grid-cols-2 gap-4" [ngClass]="isEditing() ? 'grid' : 'hidden sm:grid'">
                         <div class="bg-white dark:bg-white/5 p-5 rounded-2xl border border-nutri-rose/5 dark:border-white/5 shadow-sm transition-colors">
                             <h4 class="text-nutri-rose font-bold text-[9px] uppercase tracking-widest mb-1">Suplementos</h4>
                             <div class="flex flex-col gap-2">
