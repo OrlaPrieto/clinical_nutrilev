@@ -190,6 +190,12 @@ export class ClinicalAnalyticsPage implements OnInit {
       muscle: 'kg',
       waist: 'cm',
     };
+    const metricTitleMap: Record<EvolutionMetric, string> = {
+      weight: 'Peso promedio de pacientes',
+      fat: '% de grasa corporal promedio',
+      muscle: 'Masa muscular promedio',
+      waist: 'Cintura promedio',
+    };
     const colorMap: Record<EvolutionMetric, string> = {
       weight: '#C81E57',
       fat: '#D97706',
@@ -217,7 +223,42 @@ export class ClinicalAnalyticsPage implements OnInit {
         maxVal: 0,
         unit: unitMap[metric],
         color: colorMap[metric],
+        metricTitle: metricTitleMap[metric],
+        deltaLabel: '',
+        isFavorable: null as boolean | null,
       };
+    }
+
+    const firstPt = validPoints[0];
+    const lastPt = validPoints[validPoints.length - 1];
+    const rawDelta = this.cleanZero(Number((lastPt.value - firstPt.value).toFixed(1)));
+    const absDelta = Math.abs(rawDelta);
+
+    let deltaLabel = 'Sin cambios en el periodo';
+    let isFavorable: boolean | null = null;
+    if (rawDelta !== 0) {
+      const gained = rawDelta > 0;
+      if (metric === 'weight') {
+        deltaLabel = gained
+          ? `+${absDelta} kg de peso ganado (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} kg de peso perdido (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      } else if (metric === 'fat') {
+        deltaLabel = gained
+          ? `+${absDelta}% de grasa aumentada (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta}% de grasa perdida (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      } else if (metric === 'muscle') {
+        deltaLabel = gained
+          ? `+${absDelta} kg de músculo ganado (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} kg de músculo perdido (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = gained;
+      } else {
+        deltaLabel = gained
+          ? `+${absDelta} cm de cintura ganados (${firstPt.label} → ${lastPt.label})`
+          : `−${absDelta} cm de cintura perdidos (${firstPt.label} → ${lastPt.label})`;
+        isFavorable = !gained;
+      }
     }
 
     const vals = validPoints.map((p) => p.value);
@@ -230,8 +271,8 @@ export class ClinicalAnalyticsPage implements OnInit {
 
     const svgW = 640;
     const svgH = 200;
-    const padX = 42;
-    const padY = 22;
+    const padX = 48;
+    const padY = 24;
     const plotW = svgW - padX * 2;
     const plotH = svgH - padY * 2;
 
@@ -256,6 +297,9 @@ export class ClinicalAnalyticsPage implements OnInit {
       maxVal: this.cleanZero(rawMax),
       unit: unitMap[metric],
       color: colorMap[metric],
+      metricTitle: metricTitleMap[metric],
+      deltaLabel,
+      isFavorable,
     };
   });
 
