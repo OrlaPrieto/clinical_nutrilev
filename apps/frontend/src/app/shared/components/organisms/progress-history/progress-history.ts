@@ -31,21 +31,6 @@ export class ProgressHistoryComponent implements OnInit, OnDestroy {
   private patientService = inject(PatientService);
   private elementRef = inject(ElementRef);
 
-  getHeroGradientClass(): string {
-    const activeTheme = this.themeService.theme();
-    switch (activeTheme) {
-      case 'dark':
-        return 'bg-gradient-to-tr from-nutri-rose via-[#e91e63] to-[#ff7043] shadow-lg shadow-nutri-rose/20 border-0';
-      case 'purple':
-        return 'bg-gradient-to-tr from-blue-700 via-indigo-700 to-sky-600 shadow-lg shadow-blue-900/20 border-0';
-      case 'vibrant':
-        return 'bg-gradient-to-tr from-emerald-700 via-teal-600 to-emerald-400 shadow-lg shadow-emerald-900/20 border-0';
-      case 'light':
-      default:
-        return 'bg-gradient-to-tr from-nutri-rose via-[#e91e63] to-[#ff7043] shadow-lg shadow-nutri-rose/10 border-0';
-    }
-  }
-
   history = input.required<any[], any[]>({
     transform: (records) => (records || []).map(r => normalizeProgressRecord(r))
   });
@@ -292,10 +277,7 @@ export class ProgressHistoryComponent implements OnInit, OnDestroy {
 
       await new Promise(resolve => setTimeout(resolve, 100));
 
-      const activeTheme = this.themeService.theme();
-      const bgColor = activeTheme === 'dark' ? '#080808' : 
-                      activeTheme === 'purple' ? '#fcfbff' : 
-                      activeTheme === 'vibrant' ? '#fdfffd' : '#ffffff';
+      const bgColor = this.themeService.getExportBackgroundColor();
 
       const blob = await toBlob(targetElement, {
         quality: 1,

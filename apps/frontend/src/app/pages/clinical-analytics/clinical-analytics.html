@@ -14,9 +14,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button (click)="themeService.setTheme(themeService.theme() === 'dark' ? 'light' : 'dark')"
+        <button (click)="themeService.toggleDarkMode()"
+                aria-label="Cambiar modo oscuro"
                 class="w-10 h-10 rounded-xl bg-nutri-bg dark:bg-white/5 border border-nutri-rose/10 dark:border-white/10 flex items-center justify-center text-nutri-rose cursor-pointer transition-all hover:scale-105">
-          <app-a-icon [name]="themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'" size="18px"></app-a-icon>
+          <app-a-icon [name]="themeService.isDarkMode() ? 'light_mode' : 'dark_mode'" size="18px"></app-a-icon>
         </button>
         <button (click)="loadOverview()"
                 [disabled]="loading()"

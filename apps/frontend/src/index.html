@@ -33,17 +33,28 @@
     <script>
       (function() {
         try {
-          var theme = localStorage.getItem('nutrilev-theme-v2');
-          var themeColors = { light: '#faf9f6', dark: '#0f0f11', vibrant: '#f8faf8', purple: '#faf9fc' };
-          if (theme) {
-            theme = theme.replace(/"/g, '');
-            if (theme !== 'light') {
-              document.documentElement.classList.add(theme === 'dark' ? 'dark' : 'theme-' + theme);
-            }
+          var rawApp = localStorage.getItem('nutrilev-appearance-v3');
+          var rawAcc = localStorage.getItem('nutrilev-accent-v3');
+          var legacy = localStorage.getItem('nutrilev-theme-v2');
+          var appearance = rawApp ? rawApp.replace(/"/g, '') : (legacy && legacy.replace(/"/g, '') === 'dark' ? 'dark' : 'light');
+          var accent = rawAcc ? rawAcc.replace(/"/g, '') : (legacy ? (legacy.replace(/"/g, '') === 'vibrant' ? 'sage' : (legacy.replace(/"/g, '') === 'purple' ? 'lavender' : 'rose')) : 'rose');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = appearance === 'system' ? prefersDark : appearance === 'dark';
+
+          if (isDark) {
+            document.documentElement.classList.add('dark');
           }
+          document.documentElement.setAttribute('data-accent', accent);
+
+          var metaColors = {
+            rose: { light: '#faf9f6', dark: '#0f0f12' },
+            sage: { light: '#f6faf7', dark: '#0d1210' },
+            lavender: { light: '#f8f8fc', dark: '#0e0f17' }
+          };
+          var palette = metaColors[accent] || metaColors.rose;
           var metaColor = document.querySelector('meta[name="theme-color"]');
-          if (metaColor && themeColors[theme || 'light']) {
-            metaColor.setAttribute('content', themeColors[theme || 'light']);
+          if (metaColor) {
+            metaColor.setAttribute('content', isDark ? palette.dark : palette.light);
           }
         } catch (e) {}
       })();
@@ -70,16 +81,22 @@
         transition: none !important;
       }
       html, body {
-        background-color: #faf9f6; /* Light theme bg */
+        background-color: #faf9f6;
       }
-      html.theme-purple, html.theme-purple body {
-        background-color: #faf9fc; /* Lavender theme bg */
+      html[data-accent="sage"], html[data-accent="sage"] body {
+        background-color: #f6faf7;
       }
-      html.theme-vibrant, html.theme-vibrant body {
-        background-color: #f8faf8; /* Sage theme bg */
+      html[data-accent="lavender"], html[data-accent="lavender"] body {
+        background-color: #f8f8fc;
       }
       html.dark, html.dark body {
-        background-color: #0f0f11; /* Dark theme bg */
+        background-color: #0f0f12;
+      }
+      html.dark[data-accent="sage"], html.dark[data-accent="sage"] body {
+        background-color: #0d1210;
+      }
+      html.dark[data-accent="lavender"], html.dark[data-accent="lavender"] body {
+        background-color: #0e0f17;
       }
     </style>
     <link rel="icon" type="image/png" href="images/nutrition-icon.png" />

@@ -11,6 +11,7 @@ import { PortalIconComponent, PortalIconName } from '../../shared/components/ato
 import { NutriAvatarComponent, NUTRI_AVATAR_CATALOG, NutriAvatarId } from '../../shared/components/atoms/nutri-avatar/nutri-avatar';
 import { NUTRI_ILLUSTRATIONS, getMilestoneIllustration } from '../../shared/constants/nutri-illustrations';
 import { ThemeService } from '../../shared/services/theme.service';
+import { PwaUpdateService } from '../../shared/services/pwa-update.service';
 import { StorageService } from '../../shared/services/storage.service';
 import { PushNotificationService } from '../../shared/services/push-notification.service';
 import { AppointmentService, Appointment } from '../../services/appointment.service';
@@ -142,6 +143,7 @@ export class PortalPage implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private patientService = inject(PatientService);
   public themeService = inject(ThemeService);
+  public pwaUpdateService = inject(PwaUpdateService);
   public accessibilityService = inject(AccessibilityService);
   private storageService = inject(StorageService);
   private pushService = inject(PushNotificationService);
@@ -369,36 +371,6 @@ export class PortalPage implements OnInit, OnDestroy {
 
   toNumber(val: any): number {
     return Number(val);
-  }
-
-  getHeroGradientClass(): string {
-    const activeTheme = this.themeService.theme();
-    switch (activeTheme) {
-      case 'dark':
-        return 'bg-gradient-to-tr from-nutri-rose via-[#e91e63] to-[#ff7043] shadow-lg shadow-nutri-rose/20 border-0';
-      case 'purple':
-        return 'bg-gradient-to-tr from-blue-700 via-indigo-700 to-sky-600 shadow-lg shadow-blue-900/20 border-0';
-      case 'vibrant':
-        return 'bg-gradient-to-tr from-emerald-700 via-teal-600 to-emerald-400 shadow-lg shadow-emerald-900/20 border-0';
-      case 'light':
-      default:
-        return 'bg-gradient-to-tr from-nutri-rose via-[#e91e63] to-[#ff7043] shadow-lg shadow-nutri-rose/10 border-0';
-    }
-  }
-
-  getHeroTextGradientClass(): string {
-    const activeTheme = this.themeService.theme();
-    switch (activeTheme) {
-      case 'dark':
-        return 'from-nutri-rose to-[#ff8a65]';
-      case 'purple':
-        return 'from-blue-400 to-sky-400';
-      case 'vibrant':
-        return 'from-emerald-500 to-teal-400';
-      case 'light':
-      default:
-        return 'from-nutri-rose to-[#ff7043]';
-    }
   }
 
   goalSubtitle = computed(() => {

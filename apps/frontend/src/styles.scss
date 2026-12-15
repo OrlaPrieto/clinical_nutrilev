@@ -22,7 +22,7 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-nutri-rose text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-nutri-rose/90 hover:shadow-pink-soft active:scale-95 flex items-center justify-center gap-2;
+    @apply bg-nutri-rose-solid text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-nutri-rose-solid/90 hover:shadow-pink-soft active:scale-95 flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
@@ -70,15 +70,27 @@
     background: var(--nutri-hero-mesh);
   }
 
-  /* Floating Glass Dock Active Capsule */
+  /* Theme-aware Accent Gradients (eliminates TS theme switches) */
+  .nutri-text-gradient {
+    background-image: linear-gradient(90deg, var(--nutri-gradient-from) 0%, var(--nutri-gradient-to) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .nutri-bg-gradient {
+    background-image: linear-gradient(135deg, var(--nutri-accent-solid) 0%, var(--nutri-gradient-to) 100%);
+  }
+
+  /* Floating Glass Dock Active Capsule (Adapts to all Light/Dark x Accent combos) */
   .nutri-dock-active {
-    background: linear-gradient(135deg, var(--nutri-rose) 0%, var(--nutri-rose-light) 100%);
-    box-shadow: 0 6px 16px -4px rgb(var(--nutri-rose-rgb) / 0.45);
+    background: linear-gradient(135deg, var(--nutri-accent-solid) 0%, var(--nutri-rose-light) 100%);
+    box-shadow: 0 6px 16px -4px rgb(var(--nutri-accent-solid-rgb) / 0.45);
   }
 
   .dark .nutri-dock-active {
-    background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%);
-    box-shadow: 0 6px 18px -4px rgba(216, 27, 96, 0.55);
+    background: linear-gradient(135deg, var(--nutri-accent-solid) 0%, rgb(var(--nutri-accent-solid-rgb) / 0.85) 100%);
+    box-shadow: 0 6px 18px -4px rgb(var(--nutri-accent-solid-rgb) / 0.55);
   }
 
   /* Softened Dark-Mode Fruit Avatar Surface */
@@ -316,12 +328,12 @@ input, textarea, [contenteditable="true"], .selectable-text {
 
 /* --- Global Dark Mode Accent & Layout Accessibility Adjustments --- */
 .dark {
-  // Elevate cards slightly more to differentiate from the new bg
+  // Elevate cards consistently using the unified dark surface token
   .card-nutri {
-    background-color: #1C1C1E !important;
-    border-color: rgba(255, 255, 255, 0.06) !important;
+    background-color: var(--nutri-surface);
+    border-color: var(--nutri-card-border);
     &:hover {
-      border-color: rgba(244, 143, 177, 0.3) !important;
+      border-color: var(--nutri-card-border-hover);
     }
   }
 
@@ -430,9 +442,14 @@ html.accessibility-font-xlarge {
 
 /* Accessibility Deuteranopia (Green Blindness) */
 html.accessibility-deuteranopia {
-  --nutri-rose: #d97706 !important; /* amber-600 */
-  --nutri-rose-soft: rgba(217, 119, 6, 0.1) !important;
-  --nutri-rose-light: #f59e0b !important; /* amber-500 */
+  --nutri-rose-rgb: 217 119 6 !important; /* amber-600 */
+  --nutri-accent-solid-rgb: 180 83 9 !important; /* amber-700 */
+  --nutri-rose-light-rgb: 245 158 11 !important; /* amber-500 */
+  --nutri-rose: #d97706 !important;
+  --nutri-rose-soft: rgba(217, 119, 6, 0.14) !important;
+  --nutri-rose-light: #f59e0b !important;
+  --nutri-gradient-from: #d97706 !important;
+  --nutri-gradient-to: #f59e0b !important;
   --accent-emerald: #2563eb !important; /* blue-600 */
   
   .text-emerald-500, .text-emerald-400, .text-emerald-600 {
@@ -445,9 +462,14 @@ html.accessibility-deuteranopia {
 
 /* Accessibility Protanopia (Red Blindness) */
 html.accessibility-protanopia {
-  --nutri-rose: #2563eb !important; /* blue-600 */
-  --nutri-rose-soft: rgba(37, 99, 235, 0.1) !important;
-  --nutri-rose-light: #3b82f6 !important; /* blue-500 */
+  --nutri-rose-rgb: 37 99 235 !important; /* blue-600 */
+  --nutri-accent-solid-rgb: 29 78 216 !important; /* blue-700 */
+  --nutri-rose-light-rgb: 59 130 246 !important; /* blue-500 */
+  --nutri-rose: #2563eb !important;
+  --nutri-rose-soft: rgba(37, 99, 235, 0.14) !important;
+  --nutri-rose-light: #3b82f6 !important;
+  --nutri-gradient-from: #2563eb !important;
+  --nutri-gradient-to: #38bdf8 !important;
   --accent-emerald: #d97706 !important; /* amber-600 */
   
   .text-emerald-500, .text-emerald-400, .text-emerald-600 {
@@ -460,11 +482,19 @@ html.accessibility-protanopia {
 
 /* Accessibility High Contrast */
 html.accessibility-high-contrast {
+  --nutri-bg-rgb: 0 0 0 !important;
+  --nutri-surface-rgb: 18 18 18 !important;
+  --nutri-surface-elevated-rgb: 30 30 30 !important;
+  --nutri-text-rgb: 255 255 255 !important;
+  --nutri-rose-rgb: 255 255 0 !important;
+  --nutri-accent-solid-rgb: 255 255 0 !important;
   --nutri-bg: #000000 !important;
   --nutri-text: #ffffff !important;
   --nutri-rose: #ffff00 !important; /* high-visibility yellow */
   --nutri-rose-soft: rgba(255, 255, 0, 0.2) !important;
   --nutri-rose-light: #ffff00 !important;
+  --nutri-gradient-from: #ffff00 !important;
+  --nutri-gradient-to: #00ffff !important;
   --accent-emerald: #00ffff !important; /* cyan */
 
   background-color: #000000 !important;

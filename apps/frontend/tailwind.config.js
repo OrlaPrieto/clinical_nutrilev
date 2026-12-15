@@ -28,6 +28,7 @@ module.exports = {
           light: 'rgb(var(--nutri-rose-light-rgb) / <alpha-value>)',
           soft: 'rgb(var(--nutri-rose-soft-rgb) / <alpha-value>)',
           extra: 'rgb(var(--nutri-rose-extra-rgb) / <alpha-value>)',
+          solid: 'rgb(var(--nutri-accent-solid-rgb) / <alpha-value>)',
         },
         'nutri-bg': 'rgb(var(--nutri-bg-rgb) / <alpha-value>)',
         'nutri-text': 'rgb(var(--nutri-text-rgb) / <alpha-value>)',
