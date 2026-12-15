@@ -60,6 +60,11 @@ export class PatientTableOrganism {
     this.activeTooltipId.set(null);
   }
 
+  getEffectiveMenuUrl(patient: Patient): string | null {
+    const primaryMenu = patient.current_menus && patient.current_menus.length > 0 ? patient.current_menus[0] : null;
+    return primaryMenu?.url || patient.menu_url || null;
+  }
+
   getMenuStatus(patient: Patient): 'active' | 'expired' | 'none' {
     const primaryMenu = patient.current_menus && patient.current_menus.length > 0 ? patient.current_menus[0] : null;
     const effectiveUrl = primaryMenu?.url || patient.menu_url;

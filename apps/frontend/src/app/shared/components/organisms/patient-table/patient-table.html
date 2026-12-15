@@ -201,77 +201,60 @@
   </div>
 </div>
 
-<!-- Mobile Compact Row List (Natural page scroll, high density, direct tap to open) -->
+<!-- Mobile Compact Row List (Natural page scroll, single-line rows, direct tap to open) -->
 <div class="lg:hidden space-y-3 animate-fade-up text-left">
   @let mobileList = mobilePatients() ?? patients();
   <div class="bg-white dark:bg-[#111111] rounded-2xl border border-nutri-rose/10 dark:border-white/[0.08] shadow-sm divide-y divide-nutri-rose/[0.06] dark:divide-white/[0.06] overflow-hidden">
     @for (patient of mobileList; track patient.id) {
-      <button
-        type="button"
+      @let menuStatus = getMenuStatus(patient);
+      @let menuUrl = getEffectiveMenuUrl(patient);
+      <div
+        role="button"
+        tabindex="0"
         (click)="view.emit(patient)"
+        (keydown.enter)="view.emit(patient)"
         class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2.5 active:bg-nutri-rose/[0.05] dark:active:bg-white/[0.04] transition-colors cursor-pointer"
         [ngClass]="{
           'opacity-65 bg-slate-100/70 dark:bg-white/[0.02]': patient.dado_de_baja,
           'bg-amber-50/40 dark:bg-amber-500/[0.04]': !patient.acceso_portal && !patient.dado_de_baja
         }">
-        <div class="min-w-0 flex-1 space-y-1">
-          <!-- Line 1: Status dot + Full Name -->
-          <div class="flex items-center gap-2 min-w-0">
-            @if (patient.dado_de_baja) {
-              <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0" title="Baja"></span>
-            } @else if (!patient.acceso_portal) {
-              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Pendiente de portal"></span>
-            } @else if (patient.ultimo_login) {
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.55)] shrink-0" title="Activo en portal"></span>
-            } @else {
-              <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" title="Sin accesos al portal"></span>
-            }
+        <!-- Left: Status dot + Full Name -->
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          @if (patient.dado_de_baja) {
+            <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0" title="Baja"></span>
+          } @else if (!patient.acceso_portal) {
+            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Pendiente de portal"></span>
+          } @else if (patient.ultimo_login) {
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.55)] shrink-0" title="Activo en portal"></span>
+          } @else {
+            <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" title="Sin accesos al portal"></span>
+          }
 
-            <p class="font-bold text-nutri-text dark:text-slate-100 serif text-[14px] leading-snug truncate">
-              {{ patient.nombre }}
-            </p>
-          </div>
-
-          <!-- Line 2: Compact single-line badges (Objetivo + Paquete/Citas) -->
-          <div class="flex items-center gap-1.5 pl-4 flex-nowrap overflow-hidden">
-            @if (patient.meta_objetivo === 'bajar_peso') {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300 text-[10px] font-bold whitespace-nowrap">
-                Bajar peso
-              </span>
-            } @else if (patient.meta_objetivo === 'bajar_grasa') {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 text-[10px] font-bold whitespace-nowrap">
-                Bajar grasa
-              </span>
-            } @else if (patient.meta_objetivo === 'subir_musculo') {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold whitespace-nowrap">
-                Subir músculo
-              </span>
-            } @else {
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[10px] font-semibold whitespace-nowrap">
-                Sin meta
-              </span>
-            }
-
-            @if (patient.plan_citas) {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap">
-                {{ patient.plan_citas_completadas || 0 }}/{{ patient.plan_citas }} citas
-              </span>
-            } @else {
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[10px] font-semibold whitespace-nowrap">
-                Sin paquete
-              </span>
-            }
-
-            @if (hasAllergies(patient)) {
-              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[9px] font-black uppercase whitespace-nowrap shrink-0">
-                Alergia
-              </span>
-            }
-          </div>
+          <p class="font-bold text-nutri-text dark:text-slate-100 serif text-[14px] leading-snug truncate">
+            {{ patient.nombre }}
+          </p>
         </div>
 
-        <app-a-icon name="chevron_right" size="18px" customClass="text-slate-300 dark:text-slate-600 shrink-0"></app-a-icon>
-      </button>
+        <!-- Right: Active Menu Icon Button + Chevron -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            [disabled]="!menuUrl"
+            (click)="menuUrl ? openMenu(menuUrl, $event) : $event.stopPropagation()"
+            [attr.aria-label]="menuStatus === 'active' ? 'Ver menú activo' : menuStatus === 'expired' ? 'Ver último menú (expirado)' : 'Sin menú asignado'"
+            [title]="menuStatus === 'active' ? 'Ver menú vigente' : menuStatus === 'expired' ? 'Menú expirado (tocar para ver)' : 'Sin menú asignado'"
+            class="w-9 h-9 rounded-xl border flex items-center justify-center transition-all active:scale-90 shrink-0"
+            [ngClass]="{
+              'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-emerald-400 cursor-pointer': menuStatus === 'active',
+              'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400 cursor-pointer': menuStatus === 'expired',
+              'bg-slate-100/70 dark:bg-white/[0.04] border-transparent text-slate-300 dark:text-slate-600 cursor-default': menuStatus === 'none'
+            }">
+            <app-a-icon name="restaurant_menu" size="17px"></app-a-icon>
+          </button>
+
+          <app-a-icon name="chevron_right" size="18px" customClass="text-slate-300 dark:text-slate-600 shrink-0"></app-a-icon>
+        </div>
+      </div>
     }
   </div>
 
