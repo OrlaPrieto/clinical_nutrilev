@@ -258,10 +258,6 @@
                               Dato por revisar
                             </span>
                           }
-                          @if (row.consentShare) {
-                            <span title="Autoriza compartir resultados"
-                                  class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                          }
                         </div>
                       </td>
                       <td class="py-3.5 px-4 text-nutri-muted">{{ getGoalLabel(row.goalType) }}</td>
@@ -666,13 +662,6 @@
               </div>
             </div>
 
-            @if (activePodiumPayload().omittedNoConsentCount > 0) {
-              <p class="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3.5 py-2">
-                {{ activePodiumPayload().omittedNoConsentCount }}
-                {{ activePodiumPayload().omittedNoConsentCount === 1 ? 'paciente elegible aún no tiene consentimiento para aparecer en la imagen exportable.' : 'pacientes elegibles aún no tienen consentimiento para aparecer en la imagen exportable.' }}
-              </p>
-            }
-
             @if (activePodiumDisplaySlots().length < 3) {
               <div class="py-10 text-center space-y-2">
                 <p class="text-sm font-semibold text-nutri-text">
@@ -707,7 +696,7 @@
                       {{ podiumMetric() === 'muscle' ? '+' : '−' }}{{ slot.entry.relativePct | number:'1.0-0' }}%
                     </p>
                     <p class="text-[11px] text-nutri-muted mb-3">
-                      {{ slot.entry.consentShare ? 'Con consentimiento' : 'Sin consentimiento' }}
+                      {{ podiumMetric() === 'fat' ? 'de grasa corporal' : podiumMetric() === 'weight' ? 'de peso corporal' : 'de masa muscular' }}
                     </p>
                     <div class="w-full rounded-t-2xl flex items-start justify-center pt-4 font-editorial font-bold text-3xl text-white"
                          [style.height.px]="slot.rank === 1 ? 128 : slot.rank === 2 ? 92 : 68"
@@ -735,7 +724,7 @@
                       {{ tr.nombre }} · {{ tr.metricLabel }}
                     </p>
                     <p class="text-xs text-nutri-muted">
-                      En {{ tr.daysElapsed }} días · {{ tr.consentShare ? 'Con consentimiento para compartir' : 'Pendiente de consentimiento' }}
+                      En {{ tr.daysElapsed }} días
                     </p>
                   </div>
                 } @else {

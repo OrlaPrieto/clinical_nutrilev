@@ -59,9 +59,6 @@ export interface Patient {
   plan_citas?: number | null;
   plan_citas_completadas?: number | null;
   plan_duration_days?: number | null;
-  autoriza_compartir_resultados?: boolean | null;
-  fecha_consentimiento_resultados?: string | null;
-  alcance_consentimiento_resultados?: 'iniciales' | 'primer_nombre' | 'nombre_completo' | 'anonimo' | null;
 }
 
 export type ClinicalNoteCategory = 'seguimiento' | 'dieta' | 'sintoma' | 'general';

@@ -85,24 +85,10 @@ export class SocialShareCardModalComponent {
   canvasWidth = computed(() => 1080);
   canvasHeight = computed(() => (this.format() === 'story' ? 1920 : 1350));
 
-  /** Strictly filter podium entries to patients with explicit consent. */
+  /** Top 3 eligible podium entries (consent is granted at onboarding). */
   consentedPodiumTop3 = computed<SharePodiumEntry[]>(() => {
     const entries = this.data()?.podiumEntries || [];
-    return entries.filter((e) => e.consentShare).slice(0, 3);
-  });
-
-  omittedCount = computed<number>(() => {
-    const d = this.data();
-    if (!d) return 0;
-    if (d.template === 'podium') {
-      const total = (d.podiumEntries || []).length;
-      const consented = (d.podiumEntries || []).filter((e) => e.consentShare).length;
-      return Math.max(d.omittedNoConsentCount || 0, total - consented);
-    }
-    if (d.template === 'transformation' && d.transformation && !d.transformation.consentShare) {
-      return 1;
-    }
-    return 0;
+    return entries.slice(0, 3);
   });
 
   /** Ordered 2 - 1 - 3 for editorial podium layout. */
@@ -153,7 +139,7 @@ export class SocialShareCardModalComponent {
     const d = this.data();
     if (!d) return false;
     if (d.template === 'podium') return this.consentedPodiumTop3().length >= 3;
-    if (d.template === 'transformation') return Boolean(d.transformation && d.transformation.consentShare);
+    if (d.template === 'transformation') return Boolean(d.transformation);
     if (d.template === 'milestone') return Boolean(d.milestone);
     if (d.template === 'summary') return Boolean(d.summary && (d.summary.fatLostKg > 0 || d.summary.muscleGainedKg > 0 || d.summary.weightLostKg > 0));
     return false;
