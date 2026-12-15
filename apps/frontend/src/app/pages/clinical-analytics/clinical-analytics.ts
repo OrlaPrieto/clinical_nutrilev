@@ -249,32 +249,75 @@ export class ClinicalAnalyticsPage implements OnInit {
     return `Mostrando ${start}–${end} de ${total}`;
   });
 
-  // Rule 1.4: "Cambio promedio desde la primera medición" (per-patient delta averaged, with n)
+  // Rule 1.4: "Cambio promedio desde la primera medición" (with automatic fallback to monthlyBreakdown totals if API hasn't deployed avgDelta* yet)
   lineChartData = computed(() => {
-    const raw = this.evolutionSeries();
+    const rawSeries = this.evolutionSeries();
+    const rawMonthly = this.monthlyBreakdown();
     const period = this.evolutionPeriod();
     const metric = this.evolutionMetric();
 
-    const sliceCount = period === '3m' ? 3 : period === '6m' ? 6 : period === '1y' ? 12 : raw.length;
-    const sliced = raw.slice(-sliceCount);
+    const sliceCount = period === '3m' ? 3 : period === '6m' ? 6 : period === '1y' ? 12 : Math.max(rawSeries.length, rawMonthly.length);
 
-    const fieldMap: Record<EvolutionMetric, { valKey: string; nKey: string; unit: string; title: string; noun: string; lowerIsBetter: boolean }> = {
-      weight: { valKey: 'avgDeltaWeightKg', nKey: 'nWeight', unit: 'kg', title: 'Cambio promedio desde la primera medición', noun: 'de peso', lowerIsBetter: true },
-      fat: { valKey: 'avgDeltaFatPct', nKey: 'nFat', unit: '%', title: 'Cambio promedio desde la primera medición', noun: 'de grasa corporal', lowerIsBetter: true },
-      muscle: { valKey: 'avgDeltaMuscleKg', nKey: 'nMuscle', unit: 'kg', title: 'Cambio promedio desde la primera medición', noun: 'de músculo', lowerIsBetter: false },
-      waist: { valKey: 'avgDeltaWaistCm', nKey: 'nWaist', unit: 'cm', title: 'Cambio promedio desde la primera medición', noun: 'de cintura', lowerIsBetter: true },
+    const fieldMap: Record<EvolutionMetric, {
+      valKey: string;
+      nKey: string;
+      fallbackKey: string;
+      unit: string;
+      fallbackUnit: string;
+      noun: string;
+      lowerIsBetter: boolean;
+    }> = {
+      weight: { valKey: 'avgDeltaWeightKg', nKey: 'nWeight', fallbackKey: 'weightLostKg', unit: 'kg', fallbackUnit: 'kg', noun: 'de peso', lowerIsBetter: true },
+      fat: { valKey: 'avgDeltaFatPct', nKey: 'nFat', fallbackKey: 'fatLostKg', unit: '%', fallbackUnit: 'kg', noun: 'de grasa corporal', lowerIsBetter: true },
+      muscle: { valKey: 'avgDeltaMuscleKg', nKey: 'nMuscle', fallbackKey: 'muscleGainedKg', unit: 'kg', fallbackUnit: 'kg', noun: 'de músculo', lowerIsBetter: false },
+      waist: { valKey: 'avgDeltaWaistCm', nKey: 'nWaist', fallbackKey: 'waistLostCm', unit: 'cm', fallbackUnit: 'cm', noun: 'de cintura', lowerIsBetter: true },
     };
 
     const meta = fieldMap[metric];
-    const validPoints = sliced
-      .map((item) => ({
-        monthKey: item.monthKey,
-        label: item.label,
-        fullLabel: item.fullLabel,
-        value: item[meta.valKey] as number | null,
-        n: Number(item[meta.nKey] || 0),
-      }))
-      .filter((p): p is { monthKey: string; label: string; fullLabel: string; value: number; n: number } => p.value !== null && p.n > 0);
+
+    // Primary: per-patient average delta from first measurement (evolutionSeries.avgDelta*)
+    const hasAvgDeltaSupport = rawSeries.some((item) => item && item[meta.valKey] !== undefined && item[meta.nKey] !== undefined);
+
+    let isFallbackMode = false;
+    let activeUnit = meta.unit;
+    let validPoints: Array<{ monthKey: string; label: string; fullLabel: string; value: number; n: number }> = [];
+
+    if (hasAvgDeltaSupport) {
+      validPoints = rawSeries
+        .slice(-sliceCount)
+        .map((item) => ({
+          monthKey: item.monthKey,
+          label: item.label,
+          fullLabel: item.fullLabel,
+          value: item[meta.valKey] as number | null | undefined,
+          n: Number(item[meta.nKey] || 0),
+        }))
+        .filter((p): p is { monthKey: string; label: string; fullLabel: string; value: number; n: number } =>
+          p.value !== null && p.value !== undefined && Number.isFinite(p.value) && p.n > 0,
+        );
+    } else if (rawMonthly.length > 0) {
+      // Fallback for older API responses: plot monthly cumulative loss/gain from monthlyBreakdown
+      isFallbackMode = true;
+      activeUnit = meta.fallbackUnit;
+      validPoints = rawMonthly
+        .slice(-sliceCount)
+        .filter((m) => (m.checkinsCount || 0) > 0 || (m[meta.fallbackKey] || 0) > 0)
+        .map((m) => {
+          const rawVal = this.cleanZero(Number(m[meta.fallbackKey] || 0));
+          const signedVal = meta.lowerIsBetter ? -rawVal : rawVal;
+          return {
+            monthKey: m.monthKey,
+            label: m.label,
+            fullLabel: m.fullLabel,
+            value: this.cleanZero(signedVal),
+            n: Number(m.uniquePatientsSeen || m.checkinsCount || 0),
+          };
+        });
+    }
+
+    const metricTitle = isFallbackMode
+      ? 'Cambio acumulado por mes'
+      : 'Cambio promedio desde la primera medición';
 
     if (validPoints.length < 3) {
       return {
@@ -284,8 +327,8 @@ export class ClinicalAnalyticsPage implements OnInit {
         coords: [] as Array<{ x: number; y: number; label: string; value: number; formatted: string; n: number }>,
         minVal: 0,
         maxVal: 0,
-        unit: meta.unit,
-        metricTitle: meta.title,
+        unit: activeUnit,
+        metricTitle,
         summaryText: '',
         sampleN: 0,
         trendTone: 'neutral' as 'positive' | 'attention' | 'neutral',
@@ -295,16 +338,26 @@ export class ClinicalAnalyticsPage implements OnInit {
 
     const latestPt = validPoints[validPoints.length - 1];
     const maxN = Math.max(...validPoints.map((p) => p.n));
-    const latestVal = this.cleanZero(latestPt.value);
 
     let trendTone: 'positive' | 'attention' | 'neutral' = 'neutral';
-    let summaryText = `Sin cambios promedio (n = ${latestPt.n})`;
-    if (latestVal !== 0) {
-      const sign = latestVal > 0 ? '+' : '−';
-      const absV = Math.abs(latestVal);
-      summaryText = `Cambio promedio: ${sign}${absV} ${meta.unit} ${meta.noun} (n = ${latestPt.n})`;
-      const favorable = meta.lowerIsBetter ? latestVal < 0 : latestVal > 0;
-      trendTone = favorable ? 'positive' : 'attention';
+    let summaryText = `Sin cambios en el periodo (n = ${maxN})`;
+
+    if (isFallbackMode) {
+      const sumVal = this.cleanZero(validPoints.reduce((acc, p) => acc + p.value, 0));
+      if (sumVal !== 0) {
+        const sign = sumVal > 0 ? '+' : '−';
+        summaryText = `Total en el periodo: ${sign}${Math.abs(sumVal)} ${activeUnit} ${meta.noun}`;
+        const favorable = meta.lowerIsBetter ? sumVal < 0 : sumVal > 0;
+        trendTone = favorable ? 'positive' : 'attention';
+      }
+    } else {
+      const latestVal = this.cleanZero(latestPt.value);
+      if (latestVal !== 0) {
+        const sign = latestVal > 0 ? '+' : '−';
+        summaryText = `Cambio promedio: ${sign}${Math.abs(latestVal)} ${activeUnit} ${meta.noun} (n = ${latestPt.n})`;
+        const favorable = meta.lowerIsBetter ? latestVal < 0 : latestVal > 0;
+        trendTone = favorable ? 'positive' : 'attention';
+      }
     }
 
     const strokeColor =
@@ -333,7 +386,7 @@ export class ClinicalAnalyticsPage implements OnInit {
       const x = padX + (i / Math.max(1, validPoints.length - 1)) * plotW;
       const y = padY + plotH - ((pt.value - minVal) / range) * plotH;
       const v = this.cleanZero(pt.value);
-      const formatted = v === 0 ? `0 ${meta.unit}` : `${v > 0 ? '+' : '−'}${Math.abs(v)} ${meta.unit}`;
+      const formatted = v === 0 ? `0 ${activeUnit}` : `${v > 0 ? '+' : '−'}${Math.abs(v)} ${activeUnit}`;
       return {
         x: Number(x.toFixed(1)),
         y: Number(y.toFixed(1)),
@@ -352,8 +405,8 @@ export class ClinicalAnalyticsPage implements OnInit {
       coords,
       minVal: this.cleanZero(rawMin),
       maxVal: this.cleanZero(rawMax),
-      unit: meta.unit,
-      metricTitle: meta.title,
+      unit: activeUnit,
+      metricTitle,
       summaryText,
       sampleN: maxN,
       trendTone,
