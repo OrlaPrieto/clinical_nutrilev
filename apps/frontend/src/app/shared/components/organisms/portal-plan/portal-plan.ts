@@ -24,6 +24,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   isPreview = input<boolean>(false);
   
   private progressInterval: any = null;
+  private scrollTimer: any = null;
   
   private patientService = inject(PatientService);
   private toastService = inject(ToastService);
@@ -93,9 +94,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   selectSection(idx: number) {
     this.activeSectionIdx.set(idx);
     this.showDayDropdown.set(false);
-    setTimeout(() => {
-      this.scrollToCurrentMeal();
-    }, 150);
+    this.scheduleScrollToCurrentMeal(160);
   }
 
   @HostListener('document:keydown.escape')
@@ -169,6 +168,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.progressInterval) {
       clearInterval(this.progressInterval);
+    }
+    if (this.scrollTimer) {
+      clearTimeout(this.scrollTimer);
     }
   }
 
@@ -334,28 +336,50 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     }
   }
 
+  private scheduleScrollToCurrentMeal(delayMs: number = 350) {
+    if (this.scrollTimer) {
+      clearTimeout(this.scrollTimer);
+    }
+    this.scrollTimer = setTimeout(() => {
+      this.scrollTimer = null;
+      requestAnimationFrame(() => {
+        this.scrollToCurrentMeal();
+      });
+    }, delayMs);
+  }
+
   private scrollToMealCard(idx: number) {
     const el = document.getElementById(`meal-card-${idx}`);
     if (!el) return;
 
-    // Measure actual bottom edge of the sticky day/meal selector bar so the card lands cleanly below it
+    // Compute the exact resting bottom edge of the sticky selector bar once pinned
     const stickyBar = document.querySelector('.day-selector-container') as HTMLElement | null;
-    const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 180;
+    let stickyBottom = 180;
+    if (stickyBar) {
+      const barStyle = window.getComputedStyle(stickyBar);
+      const parsedTop = parseFloat(barStyle.top);
+      stickyBottom = Number.isFinite(parsedTop) && parsedTop >= 0
+        ? parsedTop + stickyBar.offsetHeight
+        : stickyBar.getBoundingClientRect().bottom;
+    }
+
     const desiredTop = stickyBottom + 12;
     const rect = el.getBoundingClientRect();
     const delta = rect.top - desiredTop;
 
-    // Scroll the nearest scrollable ancestor (or window)
+    // Scroll the nearest scrollable ancestor (or window) using absolute target position
     let scrollParent: HTMLElement | null = el.parentElement;
-    while (scrollParent && scrollParent !== document.body) {
+    while (scrollParent && scrollParent !== document.body && scrollParent !== document.documentElement) {
       const style = window.getComputedStyle(scrollParent);
       if (/(auto|scroll)/.test(style.overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) {
-        scrollParent.scrollBy({ top: delta, behavior: 'smooth' });
+        const targetScrollTop = Math.max(0, scrollParent.scrollTop + delta);
+        scrollParent.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
         return;
       }
       scrollParent = scrollParent.parentElement;
     }
-    window.scrollBy({ top: delta, behavior: 'smooth' });
+    const targetY = Math.max(0, window.scrollY + delta);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 
   jumpToMeal(idx: number) {
@@ -482,9 +506,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
           if (parsed?.parser_version === '2.1') {
             this.parsedMenu.set(parsed);
             this.autoSelectDaySection();
-            setTimeout(() => {
-              this.scrollToCurrentMeal();
-            }, 300);
+            this.scheduleScrollToCurrentMeal(380);
             return;
           }
         }
@@ -569,9 +591,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         }
 
         this.autoSelectDaySection();
-        setTimeout(() => {
-          this.scrollToCurrentMeal();
-        }, 400);
+        this.scheduleScrollToCurrentMeal(420);
       } else {
         this.error.set('No se pudo extraer la información del menú digital.');
       }

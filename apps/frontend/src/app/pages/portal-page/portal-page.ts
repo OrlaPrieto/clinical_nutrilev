@@ -334,7 +334,12 @@ export class PortalPage implements OnInit, OnDestroy {
     }
 
     this.activeTab.set(targetTab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (targetTab === 'menu') {
+      // Reset scroll instantly so portal-plan's smooth auto-scroll to the current meal is never overridden
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   selectMenuSubTab(sub: 'interactive' | 'files' | 'profile') {
