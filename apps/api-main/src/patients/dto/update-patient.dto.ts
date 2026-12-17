@@ -257,7 +257,21 @@ export class UpdatePatientDto {
 
   @IsString()
   @IsOptional()
+  menu_notes?: string;
+
+  @IsString()
+  @IsOptional()
   menu_created_at?: string;
+
+  // Legacy/DB columns accepted for compatibility and stripped before update
+  @IsOptional()
+  autoriza_compartir_resultados?: boolean | null;
+
+  @IsOptional()
+  consentimiento_fecha?: string | null;
+
+  @IsOptional()
+  consentimiento_alcance?: string | null;
 
   @IsArray()
   @IsOptional()

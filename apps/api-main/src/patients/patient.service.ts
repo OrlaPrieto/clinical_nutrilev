@@ -120,9 +120,24 @@ export class PatientService {
 
   async update(
     id: string,
-    updateData: PatientUpdate & { action?: string; originalEmail?: string },
+    updateData: PatientUpdate & {
+      action?: string;
+      originalEmail?: string;
+      autoriza_compartir_resultados?: boolean | null;
+      consentimiento_fecha?: string | null;
+      consentimiento_alcance?: string | null;
+    },
   ): Promise<Patient> {
-    const { action, originalEmail, id: _id, ultimo_login: _ultimo_login, ...cleanData } = updateData;
+    const {
+      action,
+      originalEmail,
+      id: _id,
+      ultimo_login: _ultimo_login,
+      autoriza_compartir_resultados: _autoriza,
+      consentimiento_fecha: _consentDate,
+      consentimiento_alcance: _consentScope,
+      ...cleanData
+    } = updateData;
 
     const emailChanged =
       originalEmail &&
