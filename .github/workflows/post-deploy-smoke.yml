@@ -1,0 +1,72 @@
+name: CD — Render Deploy Gate & Post-Deploy Smoke Test
+
+on:
+  workflow_run:
+    workflows: ['CI — Tests, Builds & Security']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-smoke:
+    name: Deploy Gate & Production Smoke Test
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+
+    steps:
+      - name: Trigger Render Deploy Hook (optional CI-gated deploy)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "CI passed — triggering Render Deploy Hook..."
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render deploy triggered. Waiting 45s for rollout..."
+            sleep 45
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not configured; assuming Render Auto-Deploy. Waiting 30s..."
+            sleep 30
+          fi
+
+      - name: Smoke Test — Render Backend (/api/dish-images)
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_PROD_URL || 'https://clinical-nutrilev.onrender.com' }}
+        run: |
+          URL="${BACKEND_URL%/}/api/dish-images"
+          echo "Checking backend health at $URL ..."
+          for i in $(seq 1 10); do
+            BODY=$(curl -sS -w "\n%{http_code}" --max-time 20 "$URL" || true)
+            CODE=$(echo "$BODY" | tail -n1)
+            CONTENT=$(echo "$BODY" | sed '$d')
+            if [ "$CODE" = "200" ] && echo "$CONTENT" | grep -q '"entries"'; then
+              echo "✅ Backend smoke test passed (HTTP 200, valid catalog JSON)"
+              exit 0
+            fi
+            echo "Attempt $i/10 returned HTTP $CODE — retrying in 15s..."
+            sleep 15
+          done
+          echo "::error::Backend smoke test failed after 10 attempts (last HTTP $CODE)"
+          exit 1
+
+      - name: Smoke Test — Vercel Frontend
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_PROD_URL || 'https://clinical-nutrilev.vercel.app' }}
+        run: |
+          URL="${FRONTEND_URL%/}/"
+          echo "Checking frontend at $URL ..."
+          for i in $(seq 1 6); do
+            CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$URL" || true)
+            if [ "$CODE" = "200" ]; then
+              echo "✅ Frontend smoke test passed (HTTP 200)"
+              exit 0
+            fi
+            echo "Attempt $i/6 returned HTTP $CODE — retrying in 10s..."
+            sleep 10
+          done
+          echo "::error::Frontend smoke test failed after 6 attempts (last HTTP $CODE)"
+          exit 1
