@@ -330,9 +330,14 @@
                                : ''
                            ]">
                         <div class="flex items-center gap-2.5 min-w-0">
-                          <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" [class]="ingIcon.bgClass" aria-hidden="true">
-                            <app-a-icon [name]="ingIcon.name" size="15px" [customClass]="ingIcon.colorClass"></app-a-icon>
-                          </div>
+                          <img [src]="ingIcon.imageSrc"
+                               alt=""
+                               width="34"
+                               height="34"
+                               loading="lazy"
+                               decoding="async"
+                               class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain drop-shadow-xs select-none"
+                               aria-hidden="true" />
                           <div class="min-w-0">
                             <p class="text-[13px] font-bold text-nutri-text dark:text-slate-100 leading-snug break-words">
                               {{ formatIngredientName(ing.nombre) }}

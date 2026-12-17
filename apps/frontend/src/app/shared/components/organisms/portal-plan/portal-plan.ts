@@ -1528,7 +1528,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     };
   }
 
-  getIngredientIcon(grupo?: string, nombre: string = ''): { name: string; colorClass: string; bgClass: string; borderClass: string } {
+  getIngredientIcon(grupo?: string, nombre: string = ''): { name: string; colorClass: string; bgClass: string; borderClass: string; imageSrc: string } {
     const cleanGroup = (grupo || '').toLowerCase();
     const cleanNombre = nombre.toLowerCase();
 
@@ -1536,22 +1536,61 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     const containsAny = (str: string, keywords: string[]) => 
       keywords.some(keyword => str.includes(keyword));
 
-    // 1. Beverages / Liquids (local_drink - Sky Blue)
-    const drinkKeywords = [
-      'bebida', 'líquido', 'liquido', 'agua', 'té', 'te ', 'infus', 'licuado', 'café', 'cafe', 
-      'jugo', 'refresco', 'soda', 'clight', 'zuko', 'suero', 'gatorade', 'powerade', 'jamaica', 
-      'horchata', 'tamarindo'
+    // 1. Sugars / Sweeteners (Azúcares)
+    const sugarKeywords = [
+      'azúcar', 'azucar', 'miel', 'mermelada', 'cajeta', 'piloncillo', 'maple', 'agave',
+      'chocolate', 'nutella', 'dulce', 'ate', 'gelatina con azucar'
     ];
-    if (cleanGroup.includes('bebida') || cleanGroup.includes('líquido') || cleanGroup.includes('liquido') || (containsAny(cleanNombre, drinkKeywords) && !cleanNombre.includes('aguacate'))) {
+    if (cleanGroup.includes('azúcar') || cleanGroup.includes('azucar') || containsAny(cleanNombre, sugarKeywords)) {
+      return {
+        name: 'cake',
+        colorClass: 'text-pink-500 dark:text-pink-400',
+        bgClass: 'bg-pink-500/10 dark:bg-pink-500/20',
+        borderClass: 'border-l-pink-500 dark:border-l-pink-400',
+        imageSrc: '/images/illustrations/food-azucares.webp'
+      };
+    }
+
+    // 2. Free / Condiments / Spices (Libres de energía)
+    const freeKeywords = [
+      'libre', 'condimento', 'especia', 'canela', 'vainilla', 'pimienta', 'sal ', 'sal,',
+      'vinagre', 'mostaza', 'stevia', 'splenda', 'monk', 'edulcorante', 'limón', 'limon',
+      'orégano', 'oregano', 'comino', 'paprika', 'cúrcuma', 'curcuma', 'jengibre', 'salsa',
+      'chile en polvo', 'tajín', 'tajin', 'café', 'cafe', 'té ', 'te ', 'infus', 'manzanilla'
+    ];
+    if (
+      cleanGroup.includes('libre') ||
+      cleanGroup.includes('condimento') ||
+      cleanNombre === 'sal' ||
+      cleanNombre === 'té' ||
+      cleanNombre === 'te' ||
+      containsAny(cleanNombre, freeKeywords)
+    ) {
+      return {
+        name: 'eco',
+        colorClass: 'text-teal-500 dark:text-teal-400',
+        bgClass: 'bg-teal-500/10 dark:bg-teal-500/20',
+        borderClass: 'border-l-teal-500 dark:border-l-teal-400',
+        imageSrc: '/images/illustrations/food-libres.webp'
+      };
+    }
+
+    // 3. Water / Beverages (Agua / Líquidos)
+    const drinkKeywords = [
+      'bebida', 'líquido', 'liquido', 'agua', 'licuado', 'jugo', 'refresco', 'soda',
+      'clight', 'zuko', 'suero', 'gatorade', 'powerade', 'jamaica', 'horchata', 'tamarindo', 'hielo'
+    ];
+    if (cleanGroup.includes('bebida') || cleanGroup.includes('líquido') || cleanGroup.includes('liquido') || cleanGroup.includes('agua') || (containsAny(cleanNombre, drinkKeywords) && !cleanNombre.includes('aguacate'))) {
       return { 
         name: 'local_drink', 
         colorClass: 'text-sky-500 dark:text-sky-400', 
         bgClass: 'bg-sky-500/10 dark:bg-sky-500/20',
-        borderClass: 'border-l-sky-500 dark:border-l-sky-400'
+        borderClass: 'border-l-sky-500 dark:border-l-sky-400',
+        imageSrc: '/images/illustrations/food-agua.webp'
       };
     }
 
-    // 2. Verduras y Frutas (spa / nutrition - Emerald Green)
+    // 4. Fruits & Vegetables (Frutas / Verduras)
     const fruitKeywords = [
       'fruta', 'piña', 'fresa', 'papaya', 'manzana', 'plátano', 'platano', 'banan', 'pera', 
       'durazno', 'melón', 'melon', 'sandía', 'sandia', 'mango', 'uva', 'kiwi', 'naranja', 
@@ -1572,16 +1611,27 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     const hasFruitWord = cleanGroup.includes('fruta') || containsAny(cleanNombre, fruitKeywords);
     const hasVegWord = cleanGroup.includes('verdura') || containsAny(cleanNombre, vegKeywords);
 
-    if (hasFruitWord || hasVegWord) {
+    if (hasFruitWord) {
       return { 
-        name: hasFruitWord ? 'nutrition' : 'spa', 
-        colorClass: 'text-emerald-500 dark:text-emerald-400', 
-        bgClass: 'bg-emerald-500/10 dark:bg-emerald-500/20',
-        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400'
+        name: 'nutrition', 
+        colorClass: 'text-rose-500 dark:text-rose-400', 
+        bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
+        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
+        imageSrc: '/images/illustrations/food-frutas.webp'
       };
     }
 
-    // 3. Grains & Tubers (bakery_dining - Orange)
+    if (hasVegWord) {
+      return { 
+        name: 'spa', 
+        colorClass: 'text-emerald-500 dark:text-emerald-400', 
+        bgClass: 'bg-emerald-500/10 dark:bg-emerald-500/20',
+        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
+        imageSrc: '/images/illustrations/food-verduras.webp'
+      };
+    }
+
+    // 5. Grains & Tubers (Cereales y Tubérculos)
     const cerealKeywords = [
       'cereal', 'tubérculo', 'tuberculo', 'pan', 'tortilla', 'avena', 'tostada', 'pasta', 
       'arroz', 'elote', 'papa', 'camote', 'quinoa', 'salvado', 'linaza', 'galleta', 
@@ -1594,28 +1644,26 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         name: 'bakery_dining', 
         colorClass: 'text-orange-500 dark:text-orange-400', 
         bgClass: 'bg-orange-500/10 dark:bg-orange-500/20',
-        borderClass: 'border-l-orange-500 dark:border-l-orange-400'
+        borderClass: 'border-l-orange-500 dark:border-l-orange-400',
+        imageSrc: '/images/illustrations/food-cereales.webp'
       };
     }
 
-    // 4. Meat, Proteins & Legumes (restaurant - Rose/Red)
-    const proteinKeywords = [
-      'animal', 'proteína', 'proteina', 'pollo', 'carne', 'res', 'pescado', 'atún', 'atun', 
-      'cerdo', 'huevo', 'queso', 'panela', 'requesón', 'requeson', 'salmón', 'salmon', 'pavo', 
-      'jamón', 'jamon', 'pechuga', 'ternera', 'bistec', 'filete', 'milanesa', 'camarón', 
-      'camaron', 'marisco', 'pulpo', 'claras', 'yema', 'frijol', 'lenteja', 'garbanzo', 
-      'haba', 'soya', 'tofu', 'tempeh', 'leguminosa', 'atun', 'embutido', 'salchicha', 'tocino'
+    // 6. Legumes (Leguminosas)
+    const legumeKeywords = [
+      'leguminosa', 'frijol', 'lenteja', 'garbanzo', 'haba', 'soya', 'alubia', 'edamame', 'hummus'
     ];
-    if (cleanGroup.includes('animal') || cleanGroup.includes('proteína') || cleanGroup.includes('leguminosa') || containsAny(cleanNombre, proteinKeywords)) {
-      return { 
-        name: 'restaurant', 
-        colorClass: 'text-rose-500 dark:text-rose-400', 
-        bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
-        borderClass: 'border-l-rose-500 dark:border-l-rose-400'
+    if (cleanGroup.includes('leguminosa') || containsAny(cleanNombre, legumeKeywords)) {
+      return {
+        name: 'grain',
+        colorClass: 'text-rose-600 dark:text-rose-400',
+        bgClass: 'bg-rose-600/10 dark:bg-rose-500/20',
+        borderClass: 'border-l-rose-600 dark:border-l-rose-400',
+        imageSrc: '/images/illustrations/food-leguminosas.webp'
       };
     }
 
-    // 5. Dairy (opacity - Cyan/Blue)
+    // 7. Dairy (Lácteos)
     const dairyKeywords = [
       'lácteo', 'lacteo', 'yogurt', 'yogur', 'leche', 'yakult', 'kefir', 'jocoque'
     ];
@@ -1624,11 +1672,29 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         name: 'opacity', 
         colorClass: 'text-cyan-500 dark:text-cyan-400', 
         bgClass: 'bg-cyan-500/10 dark:bg-cyan-500/20',
-        borderClass: 'border-l-cyan-500 dark:border-l-cyan-400'
+        borderClass: 'border-l-cyan-500 dark:border-l-cyan-400',
+        imageSrc: '/images/illustrations/food-lacteos.webp'
       };
     }
 
-    // 6. Grasas y Aceites (water_drop - Yellow)
+    // 8. Animal-Origin Proteins (Alimentos de Origen Animal - POA)
+    const proteinKeywords = [
+      'animal', 'proteína', 'proteina', 'poa', 'pollo', 'carne', 'res', 'pescado', 'atún', 'atun', 
+      'cerdo', 'huevo', 'queso', 'panela', 'requesón', 'requeson', 'salmón', 'salmon', 'pavo', 
+      'jamón', 'jamon', 'pechuga', 'ternera', 'bistec', 'filete', 'milanesa', 'camarón', 
+      'camaron', 'marisco', 'pulpo', 'claras', 'yema', 'tofu', 'tempeh', 'embutido', 'salchicha', 'tocino', 'sardina'
+    ];
+    if (cleanGroup.includes('animal') || cleanGroup.includes('proteína') || cleanGroup.includes('poa') || containsAny(cleanNombre, proteinKeywords)) {
+      return { 
+        name: 'restaurant', 
+        colorClass: 'text-rose-500 dark:text-rose-400', 
+        bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
+        borderClass: 'border-l-rose-500 dark:border-l-rose-400',
+        imageSrc: '/images/illustrations/food-poa.webp'
+      };
+    }
+
+    // 9. Fats & Oils (Grasas y Aceites)
     const fatKeywords = [
       'grasa', 'aguacate', 'aceite', 'almendra', 'nuez', 'nueces', 'chía', 'chia', 'semilla', 
       'mantequilla', 'margarina', 'mayonesa', 'crema', 'cacahuate', 'pistache', 'girasol', 
@@ -1639,16 +1705,18 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         name: 'water_drop', 
         colorClass: 'text-yellow-600 dark:text-yellow-500', 
         bgClass: 'bg-yellow-500/10 dark:bg-yellow-500/20',
-        borderClass: 'border-l-yellow-500 dark:border-l-yellow-400'
+        borderClass: 'border-l-yellow-500 dark:border-l-yellow-400',
+        imageSrc: '/images/illustrations/food-grasas.webp'
       };
     }
 
-    // Default (Cubiertos cruzados - Gris)
+    // Default fallback
     return { 
       name: 'restaurant_menu', 
       colorClass: 'text-slate-400 dark:text-slate-500', 
       bgClass: 'bg-slate-400/10 dark:bg-slate-400/20',
-      borderClass: 'border-l-slate-300 dark:border-l-slate-600'
+      borderClass: 'border-l-slate-300 dark:border-l-slate-600',
+      imageSrc: '/images/illustrations/food-libres.webp'
     };
   }
 
