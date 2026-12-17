@@ -10,19 +10,20 @@ The platform is built as a **Monorepo** with a hybrid microservices architecture
 
 ```mermaid
 graph TD
-    A[Frontend App - Angular 21] -->|REST / JWT Auth| B[Gateway Backend - NestJS 11]
-    B -->|Bypass RLS w/ Service Role| C[Supabase Database & Storage]
-    B -->|Proxy AI w/ x-internal-key| D[AI Microservice - Flask]
-    D -->|GenAI SDK| E[Google Gemini API]
-    D -->|Docx Templates & Extraction| F[DOCX/PDF Document Processor]
-    D -.->|Download Menu File| C
+    A[Frontend PWA - Angular 21 / Vercel] -->|REST / JWT Auth| B[Gateway Backend - NestJS 11 / Render]
+    B -->|Service Role| C[Supabase PostgreSQL & Auth]
+    B -->|PDFs & Dish Catalog| G[Cloudflare R2 CDN]
+    B -->|Proxy AI w/ x-internal-key| D[AI Microservice - Flask / Vercel Serverless api/index.py]
+    D -->|google-genai SDK| E[Google Gemini API]
+    D -.->|Download Menu PDF/DOCX| G
 ```
 
-### Core Services
-*   **`apps/frontend`**: High-performance web application built with **Angular 21** and **Tailwind CSS**. It features PWA architecture, reactive state management using Angular Signals, responsive layouts, and a dynamic theme engine (Light, Dark, Organic Sage, Lavender Zen).
-*   **`apps/api-main`**: Gateway backend built with **NestJS 11**. It manages Supabase authentication, clinical business logic (CRUD for patients, appointments, and progress), and exposes push notifications and transactional email services using **Resend**.
-*   **`apps/api-python`**: Microservice built with **Flask** responsible for AI data processing. It uses the Google GenAI SDK (Gemini) to generate and extract diets in `.docx` and `.pdf` formats, as well as automatically parsing shopping lists.
-*   **`libs/shared`**: Shared TypeScript library defining unified data interfaces and models to maintain structural integrity across the frontend and NestJS backend.
+### Core Services & Production Hosting
+*   **`apps/frontend` (Vercel):** High-performance PWA built with **Angular 21** (standalone components + Signals) and **Tailwind CSS**.
+*   **`apps/api-main` (Render):** Gateway backend built with **NestJS 11**. Manages Supabase Auth/JWT validation, clinical business logic (patients, appointments, progress, analytics, dish images), rate limiting (`@nestjs/throttler`), Web Push notifications, and **Resend** emails.
+*   **`apps/api-python` + `api/index.py` (Vercel Serverless Functions):** Flask AI microservice served in production at `https://clinical-nutrilev.vercel.app/api/*` via `api/index.py`, `api/requirements.txt`, and the `/api/:path* -> /api/index.py` rewrite in `vercel.json`. Uses the `google-genai` SDK (Gemini) for multimodal menu parsing, shopping lists, and the AI Menu Copilot.
+*   **`libs/shared`:** Shared TypeScript interfaces, clinical metrics rules (`metrics-rules.ts`), and dish matching utilities (`dish-matching.ts`).
+*   **`supabase/migrations/`:** Versioned, idempotent PostgreSQL schema migrations (source of truth for Supabase schema changes).
 
 ---
 
@@ -147,6 +148,11 @@ To simplify local development and avoid setting up Google OAuth or production au
 
 ---
 
-## 📝 Production Notes
-*   Make sure to configure a public/private Supabase Storage bucket named `patient_menus` to enable the file uploads of AI-generated `.docx` menus.
-*   The frontend communicates exclusively with the NestJS Gateway (Port 3000). NestJS validates and proxies requests to the Python microservice (Port 8000) internally.
+## 📝 Production, CI/CD & Safety Guardrails
+*   **Vercel Python Serverless (`api/` & `vercel.json`):** Production NestJS (`FLASK_API_URL`) calls `https://clinical-nutrilev.vercel.app/api/*`, which routes through `vercel.json` (`/api/:path* -> /api/index.py`) to `apps/api-python`. **Never delete `api/index.py`, `api/requirements.txt`, or the `/api/:path*` rewrite in `vercel.json`** — enforced automatically by pre-commit hooks (`pre_commit_check.py`), `apps/api-python/tests/test_infra_contract.py`, and `.github/workflows/post-deploy-smoke.yml`.
+*   **Cloudflare R2 Dish Catalog (`dishes/manifest.json`):** Production reads the live dish catalog from `dishes/manifest.json` in Cloudflare R2 (`nutrilev-patient-menus`). After uploading new dish images, always run `npm run sync:dishes-manifest` to merge new entries while preserving existing aliases.
+*   **Automated Quality Gates:**
+    *   `npm run test:all` runs all unit tests across `api-main` (Jest), `frontend` (Jest), and `api-python` (`unittest`, including infrastructure contract tests).
+    *   Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and GitHub Actions (`.github/workflows/ci.yml`, `post-deploy-smoke.yml`) validate builds, tests, security audits, and live production endpoints (Render NestJS, Vercel SPA, and Vercel Python `/api/health` + `POST /api/parsed-menu`).
+*   **Safe Deployments (PR Previews):** For risky changes (`vercel.json`, `api/`, auth guards, NestJS DTOs, or SQL migrations), open a **Pull Request** first to run CI and test the **Vercel Preview URL** before merging into `main`.
+*   **Database Backups:** Run `npm run backup:db` (or rely on the local macOS `launchd` daily schedule) to export `patients` and `patient_progress` into gitignored `backups/`.

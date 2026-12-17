@@ -2,6 +2,7 @@
 import sys
 import subprocess
 import os
+import json
 
 def get_staged_files():
     try:
@@ -58,6 +59,37 @@ def check_version_bump(files):
         # return False
     return True
 
+def check_vercel_python_entrypoint():
+    """Block commits that delete or misconfigure the Vercel Python Serverless entrypoint."""
+    required_files = ['api/index.py', 'api/requirements.txt', 'vercel.json']
+    missing = [p for p in required_files if not os.path.isfile(p)]
+    if missing:
+        print("\n❌ GIT COMMIT BLOCKED: Critical production Vercel Python entrypoint file(s) missing:")
+        for p in missing:
+            print(f"  - {p}")
+        print("Production NestJS (FLASK_API_URL) calls https://clinical-nutrilev.vercel.app/api/*.")
+        print("Never delete api/index.py, api/requirements.txt, or vercel.json.\n")
+        return False
+
+    try:
+        with open('vercel.json', 'r', encoding='utf-8') as fh:
+            cfg = json.load(fh)
+        rewrites = cfg.get('rewrites', [])
+        has_api_rewrite = any(
+            r.get('source') == '/api/:path*' and r.get('destination') == '/api/index.py'
+            for r in rewrites
+        )
+        if not has_api_rewrite:
+            print("\n❌ GIT COMMIT BLOCKED: vercel.json is missing the '/api/:path*' -> '/api/index.py' rewrite.")
+            print("Removing this rewrite causes HTTP 405 Method Not Allowed on /api/parsed-menu in production.\n")
+            return False
+    except Exception as e:
+        print(f"\n❌ GIT COMMIT BLOCKED: Invalid vercel.json: {e}\n")
+        return False
+
+    return True
+
+
 def main():
     staged_files = get_staged_files()
     if not staged_files:
@@ -69,8 +101,12 @@ def main():
     alerts_ok = check_no_alerts(staged_files)
     if not alerts_ok:
         sys.exit(1)
+
+    # 2. Guard critical production Vercel Python entrypoint
+    if not check_vercel_python_entrypoint():
+        sys.exit(1)
         
-    # 2. Check for version bump
+    # 3. Check for version bump
     check_version_bump(staged_files)
     
     print("✅ PRE-COMMIT COMPLIANCE VERIFICATION PASSED!")

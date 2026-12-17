@@ -1,10 +1,12 @@
-import { Injectable, HttpException } from '@nestjs/common';
+import { Injectable, HttpException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class AiGatewayService {
+  private readonly logger = new Logger(AiGatewayService.name);
+
   constructor(
     private configService: ConfigService,
     private httpService: HttpService,
@@ -143,14 +145,26 @@ export class AiGatewayService {
   }
 
   private handleError(error: any, defaultMsg: string): never {
+    const upstreamUrl = error?.config?.url || 'unknown-url';
+    const method = (error?.config?.method || 'POST').toUpperCase();
     if (error && error.response) {
       const status = error.response.status;
       const data = error.response.data;
+      const snippet =
+        typeof data === 'string'
+          ? data.slice(0, 200).replace(/\s+/g, ' ')
+          : JSON.stringify(data || {}).slice(0, 200);
+      this.logger.error(
+        `Upstream ${method} ${upstreamUrl} failed with HTTP ${status}: ${snippet}`,
+      );
       throw new HttpException(
         data?.error || data?.message || defaultMsg,
         status || 502,
       );
     }
+    this.logger.error(
+      `Upstream ${method} ${upstreamUrl} network/timeout error: ${error instanceof Error ? error.message : String(error)}`,
+    );
     throw new HttpException(
       error instanceof Error ? error.message : defaultMsg,
       502,

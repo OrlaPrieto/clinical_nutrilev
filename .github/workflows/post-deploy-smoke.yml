@@ -70,3 +70,23 @@ jobs:
           done
           echo "::error::Frontend smoke test failed after 6 attempts (last HTTP $CODE)"
           exit 1
+
+      - name: Smoke Test — Vercel Python AI Serverless (/api/health & POST /api/parsed-menu)
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_PROD_URL || 'https://clinical-nutrilev.vercel.app' }}
+        run: |
+          HEALTH_URL="${FRONTEND_URL%/}/api/health"
+          PARSED_URL="${FRONTEND_URL%/}/api/parsed-menu"
+          echo "Checking Python AI serverless health at $HEALTH_URL ..."
+          for i in $(seq 1 6); do
+            HEALTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$HEALTH_URL" || true)
+            POST_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 -X POST -H "Content-Type: application/json" -d '{}' "$PARSED_URL" || true)
+            if [ "$HEALTH_CODE" = "200" ] && [ "$POST_CODE" = "401" ]; then
+              echo "✅ Vercel Python AI smoke test passed (/api/health -> 200, POST /api/parsed-menu -> 401 auth-gated)"
+              exit 0
+            fi
+            echo "Attempt $i/6: /api/health=$HEALTH_CODE, POST /api/parsed-menu=$POST_CODE (expected 200 & 401) — retrying in 10s..."
+            sleep 10
+          done
+          echo "::error::Vercel Python AI smoke test failed (last /api/health=$HEALTH_CODE, POST /api/parsed-menu=$POST_CODE). Check api/index.py and vercel.json /api/:path* rewrite!"
+          exit 1
