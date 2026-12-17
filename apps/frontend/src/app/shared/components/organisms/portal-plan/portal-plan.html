@@ -113,8 +113,10 @@
       </div>
     }
 
-    <!-- 2. Compact Non-Sticky Menu Row (Selector + Progress) & All Meal-Time Pills (No Horizontal Scroll) -->
-    <div class="day-selector-container space-y-2.5 pt-1">
+    <!-- 2. Compact Sticky Menu Row (Selector + Progress) & All Meal-Time Pills (No Horizontal Scroll) -->
+    <div class="day-selector-container sticky z-20 backdrop-blur-md transition-all space-y-2"
+         [style.top]="isPreview() ? '-1px' : 'calc(6.6875rem + env(safe-area-inset-top, 0px))'"
+         [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-2 pb-2.5 bg-nutri-bg border-b border-nutri-border/[0.08] !mt-0' : '-mx-4 px-4 pt-2 pb-2.5 bg-nutri-bg/95 border-b border-nutri-border/[0.06]'">
 
       <!-- Single-Row Active Menu Dropdown + Inline Daily Progress -->
       <div class="relative flex items-center justify-between gap-2.5">
@@ -201,7 +203,7 @@
         @let mealColors = getMealTimeColorClasses(meal.tiempo);
         @let mealImgUrl = showMealImages() ? getMealImageUrl(meal) : null;
 
-        <div [id]="'meal-card-' + idx" class="relative animate-fade-up scroll-mt-32">
+        <div [id]="'meal-card-' + idx" class="relative animate-fade-up scroll-mt-60">
           <!-- Timeline Status Node -->
           @if (mealDone) {
             <div class="absolute -left-[24px] sm:-left-[30px] top-5 w-5 h-5 rounded-full bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center z-10 shadow-xs">

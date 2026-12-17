@@ -334,6 +334,30 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     }
   }
 
+  private scrollToMealCard(idx: number) {
+    const el = document.getElementById(`meal-card-${idx}`);
+    if (!el) return;
+
+    // Measure actual bottom edge of the sticky day/meal selector bar so the card lands cleanly below it
+    const stickyBar = document.querySelector('.day-selector-container') as HTMLElement | null;
+    const stickyBottom = stickyBar ? stickyBar.getBoundingClientRect().bottom : 180;
+    const desiredTop = stickyBottom + 12;
+    const rect = el.getBoundingClientRect();
+    const delta = rect.top - desiredTop;
+
+    // Scroll the nearest scrollable ancestor (or window)
+    let scrollParent: HTMLElement | null = el.parentElement;
+    while (scrollParent && scrollParent !== document.body) {
+      const style = window.getComputedStyle(scrollParent);
+      if (/(auto|scroll)/.test(style.overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) {
+        scrollParent.scrollBy({ top: delta, behavior: 'smooth' });
+        return;
+      }
+      scrollParent = scrollParent.parentElement;
+    }
+    window.scrollBy({ top: delta, behavior: 'smooth' });
+  }
+
   jumpToMeal(idx: number) {
     const sec = this.activeSection;
     const meal = sec?.tiempos_comida?.[idx];
@@ -351,11 +375,8 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     });
     this.triggerHapticFeedback();
     setTimeout(() => {
-      const el = document.getElementById(`meal-card-${idx}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 60);
+      this.scrollToMealCard(idx);
+    }, 80);
   }
 
   getShortMealLabel(tiempo: string = ''): string {
@@ -406,10 +427,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
           return next;
         });
         setTimeout(() => {
-          const el = document.getElementById(`meal-card-${nextIdx}`);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
+          this.scrollToMealCard(nextIdx);
         }, 180);
       }
     } else {
@@ -1539,22 +1557,18 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   }
 
   scrollToCurrentMeal() {
-    const currentTiempo = this.getCurrentMealTiempo();
-    const meals = this.activeSection?.tiempos_comida;
-    if (!meals) return;
+    const sec = this.activeSection;
+    const meals = sec?.tiempos_comida;
+    if (!sec || !meals || meals.length === 0) return;
 
-    const matchIdx = meals.findIndex((m: any) => {
-      const t = m.tiempo.toLowerCase();
-      const cleanT = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const cleanCurrent = currentTiempo.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return cleanT.includes(cleanCurrent) || cleanCurrent.includes(cleanT);
-    });
+    // Prefer the focused meal (current time-of-day if uncompleted, else first uncompleted)
+    let matchIdx = meals.findIndex((m: any, i: number) => this.isFocusedMeal(sec.nombre, m.tiempo, i));
+    if (matchIdx === -1) {
+      matchIdx = meals.findIndex((m: any) => this.isCurrentMeal(m.tiempo));
+    }
 
     if (matchIdx !== -1) {
-      const element = document.getElementById('meal-card-' + matchIdx);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      this.scrollToMealCard(matchIdx);
     }
   }
 
