@@ -1,13 +1,21 @@
-import { IsEmail, IsNotEmpty, IsString, IsObject } from 'class-validator';
+import {
+  IsArray,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 
-export class ProcessMenuDto {
-  @IsEmail()
+export class NotifyMenuItemDto {
+  @IsString()
   @IsNotEmpty()
-  patient_email: string;
+  name: string;
 
-  @IsObject()
+  @IsString()
   @IsNotEmpty()
-  menu_data: any;
+  url: string;
 }
 
 export class NotifyMenuDto {
@@ -19,7 +27,13 @@ export class NotifyMenuDto {
   @IsNotEmpty()
   nombre: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  menu_url: string;
+  menu_url?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => NotifyMenuItemDto)
+  menus?: NotifyMenuItemDto[];
 }

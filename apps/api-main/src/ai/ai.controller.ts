@@ -11,9 +11,10 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { AiService } from './ai.service';
+import { NotifyMenuDto } from './dto/ai-request.dto';
 import { PatientService } from '../patients/patient.service';
 import { AdminGuard } from '../common/guards/admin.guard';
-import type { AiResponse, NotifyMenuRequest } from '@shared/index';
+import type { AiResponse } from '@shared/index';
 import type { Response } from 'express';
 
 @Controller('api')
@@ -34,7 +35,7 @@ export class AiController {
   }
 
   @Post('notify-menu')
-  async notifyMenu(@Body() data: NotifyMenuRequest): Promise<AiResponse> {
+  async notifyMenu(@Body() data: NotifyMenuDto): Promise<AiResponse> {
     return this.aiService.notifyMenu(data);
   }
 
