@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PatientController } from './patient.controller';
 import { PatientService } from './patient.service';
-import type { PatientUpdate } from '../common/interfaces';
+import { UpdatePatientDto } from './dto/update-patient.dto';
 import { AdminGuard } from '../common/guards/admin.guard';
 import { PatientAuthGuard } from '../common/guards/patient-auth.guard';
 
@@ -59,7 +59,7 @@ describe('PatientController', () => {
       const result = { id: '1', nombre: 'Updated' };
       mockPatientService.update.mockResolvedValue(result);
 
-      const updateData: PatientUpdate = { nombre: 'Updated' };
+      const updateData: UpdatePatientDto = { nombre: 'Updated' };
       expect(await controller.update('1', updateData)).toBe(result);
     });
   });
