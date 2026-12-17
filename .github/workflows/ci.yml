@@ -1,0 +1,59 @@
+name: CI — Tests & Builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-main:
+    name: Backend (NestJS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit & DTO contract tests
+        run: npm --prefix apps/api-main test -- --ci
+      - name: Build api-main
+        run: npm --prefix apps/api-main run build
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm --prefix apps/frontend test -- --ci
+      - name: Build frontend
+        run: npm --prefix apps/frontend run build
+
+  api-python:
+    name: AI Service (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: apps/api-python/requirements.txt
+      - name: Install dependencies
+        run: pip install -r apps/api-python/requirements.txt
+      - name: Run Python unit tests
+        run: python -m unittest discover -s apps/api-python/tests -v
