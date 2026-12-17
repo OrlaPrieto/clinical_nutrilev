@@ -38,6 +38,7 @@ Thumbs.db
 .vercel
 .env*.local
 .env
+.env.backup
 
 # Python
 **/venv/
@@ -53,7 +54,8 @@ patients_migration.json
 migration_*.json
 google-credentials.json
 
-# Private Local Documentation
+# Private Local Documentation & Database Backups
 private_docs/
+backups/
 
 

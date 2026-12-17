@@ -18,7 +18,8 @@
     "test:api-main": "npm --prefix apps/api-main test",
     "test:frontend": "npm --prefix apps/frontend test",
     "test:api-python": "python3 -m unittest discover -s apps/api-python/tests -v",
-    "test:all": "npm run test:api-main && npm run test:frontend && npm run test:api-python"
+    "test:all": "npm run test:api-main && npm run test:frontend && npm run test:api-python",
+    "backup:db": "node scripts/backup_tables.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
