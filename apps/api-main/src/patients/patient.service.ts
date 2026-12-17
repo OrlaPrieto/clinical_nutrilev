@@ -124,6 +124,8 @@ export class PatientService {
       action?: string;
       originalEmail?: string;
       autoriza_compartir_resultados?: boolean | null;
+      fecha_consentimiento_resultados?: string | null;
+      alcance_consentimiento_resultados?: string | null;
       consentimiento_fecha?: string | null;
       consentimiento_alcance?: string | null;
     },
@@ -134,6 +136,8 @@ export class PatientService {
       id: _id,
       ultimo_login: _ultimo_login,
       autoriza_compartir_resultados: _autoriza,
+      fecha_consentimiento_resultados: _fechaConsent,
+      alcance_consentimiento_resultados: _alcanceConsent,
       consentimiento_fecha: _consentDate,
       consentimiento_alcance: _consentScope,
       ...cleanData

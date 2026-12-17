@@ -12,10 +12,12 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   // Security: Global Validation Pipe
+  // whitelist: true silently strips unknown/legacy DB properties (preventing mass-assignment
+  // without breaking updates when Supabase rows carry legacy or read-only columns).
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
+      forbidNonWhitelisted: false,
       transform: true,
     }),
   );

@@ -268,6 +268,12 @@ export class UpdatePatientDto {
   autoriza_compartir_resultados?: boolean | null;
 
   @IsOptional()
+  fecha_consentimiento_resultados?: string | null;
+
+  @IsOptional()
+  alcance_consentimiento_resultados?: string | null;
+
+  @IsOptional()
   consentimiento_fecha?: string | null;
 
   @IsOptional()
