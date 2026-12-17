@@ -95,6 +95,10 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   selectSection(idx: number) {
     this.activeSectionIdx.set(idx);
     this.showDayDropdown.set(false);
+    // Persist selected option for option-based menus (Menú 1, 2, 3...)
+    if (!this.isDayBasedMenu()) {
+      this.saveSelectedMenuOption(idx);
+    }
     this.scheduleScrollToCurrentMeal(160);
   }
 
@@ -288,26 +292,102 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     }
   }
 
+  private getSelectedOptionStorageKey(): string | null {
+    const p = this.patient();
+    const menus = this.availableMenus();
+    const selectedMenu = menus[this.selectedMenuIdx()] || menus[0];
+    const url = selectedMenu?.url || p?.menu_url || null;
+    if (!url) return null;
+    return `nutri_selected_menu_opt_${p?.email || 'guest'}_${url}`;
+  }
+
+  private saveSelectedMenuOption(idx: number) {
+    try {
+      const key = this.getSelectedOptionStorageKey();
+      if (key) {
+        localStorage.setItem(key, String(idx));
+      }
+    } catch {}
+  }
+
+  private loadSelectedMenuOption(maxLen: number): number | null {
+    try {
+      const key = this.getSelectedOptionStorageKey();
+      if (!key) return null;
+      const raw = localStorage.getItem(key);
+      if (raw === null) return null;
+      const parsed = Number(raw);
+      if (Number.isInteger(parsed) && parsed >= 0 && parsed < maxLen) {
+        return parsed;
+      }
+    } catch {}
+    return null;
+  }
+
+  isDayBasedMenu(): boolean {
+    const menu = this.parsedMenu();
+    if (!menu || !menu.secciones || menu.secciones.length === 0) return false;
+    const days = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    return menu.secciones.some((sec: any) => {
+      const clean = (sec.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return days.some((d) => clean.includes(d));
+    });
+  }
+
+  isViewingToday(): boolean {
+    if (!this.isDayBasedMenu()) return true;
+    const sec = this.activeSection;
+    if (!sec?.nombre) return true;
+    const daysMap = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+    const todayClean = daysMap[new Date().getDay()];
+    const secClean = sec.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return secClean.includes(todayClean);
+  }
+
+  getCurrentMealIndex(): number {
+    if (!this.isViewingToday()) return -1;
+    const meals: any[] = this.activeSection?.tiempos_comida || [];
+    if (meals.length === 0) return -1;
+    return meals.findIndex((m) => this.isCurrentMeal(m.tiempo));
+  }
+
+  /**
+   * Returns true if this meal's scheduled time slot has already passed today
+   * (only applies when viewing today's menu).
+   */
+  isMealPast(idx: number): boolean {
+    if (!this.isViewingToday()) return false;
+    const currentIdx = this.getCurrentMealIndex();
+    if (currentIdx === -1) return false;
+    return idx < currentIdx;
+  }
+
+  isMealPastUncompleted(secName: string, mealTiempo: string, idx: number): boolean {
+    return this.isMealPast(idx) && !this.isMealCompleted(secName, mealTiempo);
+  }
+
   isMealCompleted(secName: string, mealTiempo: string): boolean {
     return this.completedMeals().has(`${secName}::${mealTiempo}`);
   }
 
   /**
    * Returns true if this meal is the primary active meal to focus on right now:
-   * prefers the current time-of-day meal if uncompleted, otherwise falls back
-   * to the first uncompleted meal in the active section.
+   * only applies when viewing today; prefers the current time-of-day meal if uncompleted,
+   * otherwise falls back to the first upcoming uncompleted meal.
    */
   isFocusedMeal(secName: string, mealTiempo: string, idx: number): boolean {
+    if (!this.isViewingToday()) return false;
     if (this.isMealCompleted(secName, mealTiempo)) return false;
     const meals: any[] = this.activeSection?.tiempos_comida || [];
-    const currentUncompletedIdx = meals.findIndex(
-      (m) => this.isCurrentMeal(m.tiempo) && !this.isMealCompleted(secName, m.tiempo)
-    );
-    if (currentUncompletedIdx !== -1) {
-      return idx === currentUncompletedIdx;
+    const currentIdx = this.getCurrentMealIndex();
+    if (currentIdx !== -1 && !this.isMealCompleted(secName, meals[currentIdx].tiempo)) {
+      return idx === currentIdx;
     }
-    const firstUncompletedIdx = meals.findIndex((m) => !this.isMealCompleted(secName, m.tiempo));
-    return firstUncompletedIdx !== -1 && idx === firstUncompletedIdx;
+    const startSearch = currentIdx !== -1 ? currentIdx : 0;
+    const nextUncompletedIdx = meals.findIndex(
+      (m, i) => i >= startSearch && !this.isMealCompleted(secName, m.tiempo)
+    );
+    return nextUncompletedIdx !== -1 && idx === nextUncompletedIdx;
   }
 
   isMealExpanded(secName: string, mealTiempo: string, idx: number): boolean {
@@ -315,8 +395,13 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     const key = `${secName}::${mealTiempo}`;
     if (this.manuallyCollapsedMeals().has(key)) return false;
     if (this.expandedMeals().has(key)) return true;
+    // When viewing another day of the week, keep all meals open for easy planning
+    if (!this.isViewingToday()) return true;
+    // Collapse completed meals AND past meals (even if not marked completed)
     if (this.isMealCompleted(secName, mealTiempo)) return false;
-    return this.isFocusedMeal(secName, mealTiempo, idx);
+    if (this.isMealPast(idx)) return false;
+    // Keep current and upcoming meals expanded by default so full info is always visible
+    return true;
   }
 
   toggleMealExpanded(secName: string, mealTiempo: string, idx: number) {
@@ -1589,15 +1674,26 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     return t.includes(cleanCurrent) || cleanCurrent.includes(t);
   }
 
+  private scrollToTop() {
+    if (!this.isVisible()) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   scrollToCurrentMeal() {
     const sec = this.activeSection;
     const meals = sec?.tiempos_comida;
     if (!sec || !meals || meals.length === 0) return;
 
-    // Prefer the focused meal (current time-of-day if uncompleted, else first uncompleted)
+    // For weekly menus (Monday-Sunday), if viewing a day other than today, scroll to top instead
+    if (!this.isViewingToday()) {
+      this.scrollToTop();
+      return;
+    }
+
+    // Prefer the focused meal (current time-of-day if uncompleted, else first upcoming uncompleted)
     let matchIdx = meals.findIndex((m: any, i: number) => this.isFocusedMeal(sec.nombre, m.tiempo, i));
     if (matchIdx === -1) {
-      matchIdx = meals.findIndex((m: any) => this.isCurrentMeal(m.tiempo));
+      matchIdx = this.getCurrentMealIndex();
     }
 
     if (matchIdx !== -1) {
@@ -1625,13 +1721,14 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
     // 1. Check if the menu is day-based or option-based
-    const isDayBased = menu.secciones.some((sec: any) => {
-      const secNameClean = cleanString(sec.nombre);
-      return daysMap.some(day => secNameClean.includes(day));
-    });
+    const isDayBased = this.isDayBasedMenu();
 
     if (!isDayBased) {
-      console.log('PortalPlan: Menu is option-based, skipping auto day selection.');
+      // Restore previously remembered option (e.g., Menú 1, Menú 2, Menú 3)
+      const savedIdx = this.loadSelectedMenuOption(menu.secciones.length);
+      if (savedIdx !== null) {
+        this.activeSectionIdx.set(savedIdx);
+      }
       return;
     }
 

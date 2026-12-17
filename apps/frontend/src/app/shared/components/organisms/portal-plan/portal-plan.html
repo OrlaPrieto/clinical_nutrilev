@@ -128,7 +128,7 @@
           <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" size="18px" class="text-nutri-text/70 dark:text-slate-300 shrink-0"></app-a-icon>
         </button>
 
-        @if (!isPreview() && dayCompletionStats().total > 0) {
+        @if (!isPreview() && isViewingToday() && dayCompletionStats().total > 0) {
           <div class="shrink-0 flex flex-col items-end gap-1 min-w-[96px]">
             <div class="flex items-center gap-1.5 text-[11px] leading-none">
               <span class="font-bold text-nutri-text dark:text-slate-100 tabular-nums">
@@ -173,15 +173,18 @@
         <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">
           @for (meal of activeSection.tiempos_comida; track meal.tiempo; let idx = $index) {
             @let pillDone = isMealCompleted(activeSection?.nombre || '', meal.tiempo);
+            @let pillPastMissed = isMealPastUncompleted(activeSection?.nombre || '', meal.tiempo, idx);
             @let pillFocused = isFocusedMeal(activeSection?.nombre || '', meal.tiempo, idx);
             <button type="button"
                     (click)="jumpToMeal(idx)"
                     class="inline-flex items-center justify-center gap-1 px-2 py-1.5 sm:px-3 rounded-full text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer min-w-0"
                     [ngClass]="pillDone
                       ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : pillFocused
-                        ? 'bg-gradient-to-r from-nutri-rose/[0.13] to-amber-500/[0.11] dark:from-nutri-rose/25 dark:to-amber-500/15 border-nutri-rose/35 dark:border-nutri-rose/45 text-nutri-rose dark:text-nutri-rose-light font-bold shadow-xs'
-                        : 'bg-nutri-surface dark:bg-white/[0.04] border-nutri-border/15 dark:border-white/10 text-nutri-text/80 dark:text-slate-300 hover:border-nutri-rose/30'">
+                      : pillPastMissed
+                        ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-400/45 text-amber-800 dark:text-amber-300'
+                        : pillFocused
+                          ? 'bg-gradient-to-r from-nutri-rose/[0.13] to-amber-500/[0.11] dark:from-nutri-rose/25 dark:to-amber-500/15 border-nutri-rose/35 dark:border-nutri-rose/45 text-nutri-rose dark:text-nutri-rose-light font-bold shadow-xs'
+                          : 'bg-nutri-surface dark:bg-white/[0.04] border-nutri-border/15 dark:border-white/10 text-nutri-text/80 dark:text-slate-300 hover:border-nutri-rose/30'">
               <span class="truncate">{{ getShortMealLabel(meal.tiempo) }}</span>
               @if (pillDone) {
                 <span class="font-bold leading-none shrink-0" aria-hidden="true">✓</span>
@@ -198,6 +201,7 @@
       @for (meal of activeSection?.tiempos_comida; track meal.tiempo; let idx = $index) {
         @let secName = activeSection?.nombre || '';
         @let mealDone = isMealCompleted(secName, meal.tiempo);
+        @let mealPastMissed = isMealPastUncompleted(secName, meal.tiempo, idx);
         @let mealFocused = isFocusedMeal(secName, meal.tiempo, idx);
         @let mealExpanded = isMealExpanded(secName, meal.tiempo, idx);
         @let mealColors = getMealTimeColorClasses(meal.tiempo);
@@ -209,6 +213,10 @@
             <div class="absolute -left-[24px] sm:-left-[30px] top-5 w-5 h-5 rounded-full bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center z-10 shadow-xs">
               <app-a-icon name="check" size="13px"></app-a-icon>
             </div>
+          } @else if (mealPastMissed) {
+            <div class="absolute -left-[24px] sm:-left-[30px] top-5 w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-500/25 border-2 border-amber-500 dark:border-amber-400 flex items-center justify-center z-10">
+              <div class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400"></div>
+            </div>
           } @else if (mealFocused) {
             <div class="absolute -left-[24px] sm:-left-[30px] top-5 w-5 h-5 rounded-full bg-nutri-bg border-2 border-nutri-rose flex items-center justify-center z-10">
               <div class="w-2.5 h-2.5 rounded-full bg-nutri-rose"></div>
@@ -217,13 +225,15 @@
             <div class="absolute -left-[22px] sm:-left-[28px] top-6 w-4 h-4 rounded-full bg-nutri-surface dark:bg-[#1a1a1a] border-2 border-nutri-border/35 dark:border-white/25 z-10"></div>
           }
 
-          <!-- Editorial Meal Card (Compact Collapsed vs. Focused Expanded) -->
+          <!-- Editorial Meal Card (Compact Collapsed vs. Expanded) -->
           <div class="rounded-3xl transition-all duration-200 overflow-hidden"
                [ngClass]="mealDone
                  ? 'bg-emerald-50/75 dark:bg-emerald-500/[0.08] border border-emerald-500/25 dark:border-emerald-500/25'
-                 : mealFocused
-                   ? 'bg-nutri-surface dark:bg-nutri-surface-elevated border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
-                   : 'bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10'">
+                 : mealPastMissed
+                   ? 'bg-amber-50/70 dark:bg-amber-500/[0.08] border border-amber-400/35 dark:border-amber-400/30'
+                   : mealFocused
+                     ? 'bg-nutri-surface dark:bg-nutri-surface-elevated border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
+                     : 'bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10'">
 
             <!-- Clickable Card Header (toggles accordion; photo still opens lightbox) -->
             <div (click)="toggleMealExpanded(secName, meal.tiempo, idx)"
@@ -253,9 +263,11 @@
                 <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.09em] truncate"
                    [ngClass]="mealDone
                      ? 'text-emerald-700 dark:text-emerald-400'
-                     : mealFocused
-                       ? 'text-nutri-rose'
-                       : 'text-nutri-muted'">
+                     : mealPastMissed
+                       ? 'text-amber-700 dark:text-amber-400'
+                       : mealFocused
+                         ? 'text-nutri-rose'
+                         : 'text-nutri-muted'">
                   @if (mealFocused && !mealDone) {
                     <span>AHORA · </span>
                   }
@@ -265,6 +277,8 @@
                   }
                   @if (mealDone) {
                     <span> · COMIDO</span>
+                  } @else if (mealPastMissed) {
+                    <span> · SIN REGISTRAR</span>
                   }
                 </p>
 
