@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from unittest.mock import MagicMock, patch
 
 # Ensure apps/api-python is on sys.path
 API_PYTHON_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -8,7 +9,7 @@ if API_PYTHON_DIR not in sys.path:
     sys.path.insert(0, API_PYTHON_DIR)
 
 from services.ai_service import extract_retry_delay, sanitize_copilot_response
-from services.gemini_engine import _resolve_model
+from services.gemini_engine import _call_gemini, _resolve_model
 
 
 class TestAiService(unittest.TestCase):
@@ -60,6 +61,34 @@ class TestAiService(unittest.TestCase):
     def test_sanitize_copilot_response_ignores_non_equivalencias_format(self):
         payload = {"format_type": "texto", "menus": [{"raw": "ok"}]}
         self.assertEqual(sanitize_copilot_response(payload), payload)
+
+    @patch("services.gemini_engine.genai.Client")
+    def test_call_gemini_falls_back_to_flash_lite_on_primary_rate_limit(self, mock_client_cls):
+        mock_client = MagicMock()
+        mock_client_cls.return_value = mock_client
+
+        ok_resp = MagicMock()
+        ok_resp.text = '{"metadata": {}, "esquema_dia": {}, "menus": {}}'
+        mock_client.models.generate_content.side_effect = [
+            Exception("429 RESOURCE_EXHAUSTED. Please retry in 55s."),
+            ok_resp,
+        ]
+
+        result = _call_gemini(
+            historial={"nombre": "Ana"},
+            calorias=1600,
+            notas="Sin lactosa",
+            menu_base_texto="",
+            gemini_key="fake-key",
+        )
+
+        self.assertIsInstance(result, dict)
+        self.assertEqual(mock_client.models.generate_content.call_count, 2)
+        called_models = [
+            call.kwargs["model"]
+            for call in mock_client.models.generate_content.call_args_list
+        ]
+        self.assertEqual(called_models, ["gemini-2.5-flash", "gemini-3.1-flash-lite"])
 
 
 if __name__ == "__main__":
