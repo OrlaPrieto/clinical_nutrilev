@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+echo "=== RUNNING PRE-PUSH TEST SUITE (api-main + frontend + api-python) ==="
+npm run test:all
+echo "✅ ALL TESTS PASSED — PROCEEDING WITH PUSH"

@@ -13,6 +13,7 @@
     "start:api-main": "npm run start:dev --workspace=apps/api-main",
     "start:api-python": "python3 apps/api-python/app.py",
     "install:all": "npm install && npm install --workspace=apps/frontend && npm install --workspace=apps/api-main",
+    "prepare": "git config core.hooksPath .githooks || true",
     "test": "npm test --workspaces",
     "test:api-main": "npm --prefix apps/api-main test",
     "test:frontend": "npm --prefix apps/frontend test",
