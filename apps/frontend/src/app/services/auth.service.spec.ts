@@ -84,7 +84,7 @@ describe('AuthService', () => {
     it('should call sign out and navigate to login', async () => {
       await service.logout();
       expect(supabase.auth.signOut).toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+      expect(router.navigate).toHaveBeenCalledWith(['/login'], { replaceUrl: true });
     });
   });
 

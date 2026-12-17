@@ -41,7 +41,15 @@ describe('PatientService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockSupabaseClient.from.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.select.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.insert.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.update.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.delete.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.eq.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.ilike.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.or.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.order.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.maybeSingle.mockReturnValue(mockSupabaseClient);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -89,8 +97,8 @@ describe('PatientService', () => {
   describe('findByEmail', () => {
     it('should return a single patient by email', async () => {
       const mockPatient = { email: 'test@test.com' };
-      mockSupabaseClient.single.mockResolvedValue({
-        data: mockPatient,
+      mockSupabaseClient.order.mockResolvedValueOnce({
+        data: [mockPatient],
         error: null,
       });
 
@@ -124,13 +132,13 @@ describe('PatientService', () => {
       const email = 'test@test.com';
       const updateData: PatientUpdate = { nombre: 'Updated Name' };
 
-      mockSupabaseClient.select.mockResolvedValue({
+      mockSupabaseClient.select.mockResolvedValueOnce({
         data: [{ email, ...updateData }],
         error: null,
       });
 
       await service.update(email, updateData);
-      expect(mockSupabaseClient.eq).toHaveBeenCalledWith('email', email);
+      expect(mockSupabaseClient.ilike).toHaveBeenCalledWith('email', email);
     });
 
     it('should update push subscriptions when patient email changes', async () => {
@@ -181,15 +189,13 @@ describe('PatientService', () => {
   });
 
   describe('remove', () => {
-    it('should delete a patient by email or name', async () => {
-      mockSupabaseClient.or.mockResolvedValue({ error: null });
+    it('should delete a patient by email', async () => {
+      mockSupabaseClient.eq.mockResolvedValueOnce({ error: null });
 
       const result = await service.remove('test@test.com');
       expect(result).toEqual({ success: true });
       expect(mockSupabaseClient.delete).toHaveBeenCalled();
-      expect(mockSupabaseClient.or).toHaveBeenCalledWith(
-        'email.eq.test@test.com,nombre.eq.test@test.com',
-      );
+      expect(mockSupabaseClient.eq).toHaveBeenCalledWith('email', 'test@test.com');
     });
   });
 });

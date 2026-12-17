@@ -5,5 +5,6 @@ module.exports = {
   testEnvironment: 'jsdom',
   moduleNameMapper: {
     '^jest-preset-angular/(.*)$': '<rootDir>/../../node_modules/jest-preset-angular/$1',
+    '^@shared/(.*)$': '<rootDir>/../../libs/shared/src/$1',
   },
 };
