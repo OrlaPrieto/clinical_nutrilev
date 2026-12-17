@@ -260,27 +260,27 @@
 
               <!-- Meal Metadata + Dish Title -->
               <div class="flex-1 min-w-0">
-                <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.09em] truncate"
-                   [ngClass]="mealDone
-                     ? 'text-emerald-700 dark:text-emerald-400'
-                     : mealPastMissed
-                       ? 'text-amber-700 dark:text-amber-400'
-                       : mealFocused
-                         ? 'text-nutri-rose'
-                         : 'text-nutri-muted'">
+                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] min-w-0"
+                     [ngClass]="mealDone
+                       ? 'text-emerald-700 dark:text-emerald-400'
+                       : mealPastMissed
+                         ? 'text-amber-700 dark:text-amber-400'
+                         : mealFocused
+                           ? 'text-nutri-rose'
+                           : 'text-nutri-muted'">
                   @if (mealFocused && !mealDone) {
-                    <span>AHORA · </span>
+                    <span class="shrink-0">AHORA ·</span>
                   }
-                  <span>{{ meal.tiempo }}</span>
+                  <span class="truncate">{{ meal.tiempo }}</span>
                   @if (meal.hora_sugerida) {
-                    <span> · {{ meal.hora_sugerida }}</span>
+                    <span class="shrink-0">· {{ meal.hora_sugerida }}</span>
                   }
                   @if (mealDone) {
-                    <span> · COMIDO</span>
+                    <span class="shrink-0">· COMIDO</span>
                   } @else if (mealPastMissed) {
-                    <span> · SIN REGISTRAR</span>
+                    <span class="shrink-0">· SIN REGISTRAR</span>
                   }
-                </p>
+                </div>
 
                 <h3 class="text-[15px] sm:text-lg font-bold text-nutri-text dark:text-white mt-0.5 leading-snug break-words">
                   {{ meal.platillo }}
@@ -315,34 +315,40 @@
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @for (ing of meal.ingredientes; track ing.nombre) {
+                      @let ingIcon = getIngredientIcon(ing.grupo, ing.nombre);
                       <div (click)="canReplace(ing) && openReplacements(ing, $event)"
                            (keydown.enter)="canReplace(ing) && openReplacements(ing, $event)"
                            (keydown.space)="canReplace(ing) && openReplacements(ing, $event)"
                            [attr.role]="canReplace(ing) ? 'button' : null"
                            [attr.tabindex]="canReplace(ing) ? 0 : null"
                            [attr.aria-label]="canReplace(ing) ? 'Ver equivalencias de ' + formatIngredientName(ing.nombre) : null"
-                           class="bg-nutri-bg/55 dark:bg-white/[0.03] border-y border-r border-nutri-border/15 dark:border-white/[0.08] rounded-2xl py-2.5 px-3.5 flex items-center justify-between gap-2.5 group/ing transition-all duration-150 border-l-[4px]"
+                           class="bg-nutri-bg/55 dark:bg-white/[0.03] border-y border-r border-nutri-border/15 dark:border-white/[0.08] rounded-2xl py-2.5 px-3 flex items-center justify-between gap-2.5 group/ing transition-all duration-150 border-l-[4px]"
                            [ngClass]="[
-                             getIngredientIcon(ing.grupo, ing.nombre).borderClass,
+                             ingIcon.borderClass,
                              canReplace(ing)
-                               ? 'cursor-pointer hover:bg-white dark:hover:bg-white/[0.06] hover:border-nutri-rose/30 active:scale-[0.99]'
+                               ? 'cursor-pointer hover:bg-white dark:hover:bg-white/[0.06] hover:border-y-nutri-rose/30 hover:border-r-nutri-rose/30 active:scale-[0.99]'
                                : ''
                            ]">
-                        <div class="min-w-0">
-                          <p class="text-[13px] font-bold text-nutri-text dark:text-slate-100 leading-snug break-words">
-                            {{ formatIngredientName(ing.nombre) }}
-                          </p>
-                          <p class="text-xs mt-0.5 leading-snug">
-                            <span class="font-bold text-nutri-rose">{{ ing.cantidad }}</span>
-                            @if (ing.grupo) {
-                              <span class="text-nutri-muted font-bold uppercase text-[10px] tracking-wide"> · {{ ing.grupo }}</span>
-                            }
-                          </p>
-                          @if (ing.peso_cocido_crudo) {
-                            <p class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
-                              {{ ing.peso_cocido_crudo }}
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" [class]="ingIcon.bgClass" aria-hidden="true">
+                            <app-a-icon [name]="ingIcon.name" size="15px" [customClass]="ingIcon.colorClass"></app-a-icon>
+                          </div>
+                          <div class="min-w-0">
+                            <p class="text-[13px] font-bold text-nutri-text dark:text-slate-100 leading-snug break-words">
+                              {{ formatIngredientName(ing.nombre) }}
                             </p>
-                          }
+                            <p class="text-xs mt-0.5 leading-snug">
+                              <span class="font-bold text-nutri-rose">{{ ing.cantidad }}</span>
+                              @if (ing.grupo) {
+                                <span class="text-nutri-muted font-bold uppercase text-[10px] tracking-wide"> · {{ ing.grupo }}</span>
+                              }
+                            </p>
+                            @if (ing.peso_cocido_crudo) {
+                              <p class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
+                                {{ ing.peso_cocido_crudo }}
+                              </p>
+                            }
+                          </div>
                         </div>
 
                         @if (canReplace(ing)) {
