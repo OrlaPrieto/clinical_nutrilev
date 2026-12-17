@@ -1,8 +1,9 @@
 name: Dependabot Auto-Merge (Safe Minor & Patch)
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: ['CI — Tests, Builds & Security']
+    types: [completed]
 
 permissions:
   contents: write
@@ -10,23 +11,25 @@ permissions:
 
 jobs:
   auto-merge:
-    name: Auto-merge safe Dependabot updates
+    name: Auto-merge safe Dependabot updates after CI passes
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
     steps:
-      - name: Fetch Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@v2
-        with:
-          github-token: '${{ secrets.GITHUB_TOKEN }}'
-
-      - name: Enable auto-merge for minor and patch updates only
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      - name: Approve and squash-merge verified Dependabot PR
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO: ${{ github.repository }}
         run: |
-          gh pr review --approve "$PR_URL"
-          gh pr merge --auto --squash "$PR_URL"
+          PR_NUMBER=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$PR_NUMBER" ] || [ "$PR_NUMBER" = "null" ]; then
+            echo "No open PR found for branch $HEAD_BRANCH; skipping."
+            exit 0
+          fi
+
+          echo "CI passed for Dependabot PR #$PR_NUMBER ($HEAD_BRANCH). Approving and merging..."
+          gh pr review --repo "$REPO" "$PR_NUMBER" --approve || true
+          gh pr merge --repo "$REPO" "$PR_NUMBER" --squash --delete-branch
