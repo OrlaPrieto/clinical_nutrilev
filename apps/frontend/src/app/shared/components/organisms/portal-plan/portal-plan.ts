@@ -1529,195 +1529,186 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   }
 
   getIngredientIcon(grupo?: string, nombre: string = ''): { name: string; colorClass: string; bgClass: string; borderClass: string; imageSrc: string } {
-    const cleanGroup = (grupo || '').toLowerCase();
-    const cleanNombre = nombre.toLowerCase();
+    const normalize = (s: string) =>
+      (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
-    // Helper function to check if string contains any keyword from list
-    const containsAny = (str: string, keywords: string[]) => 
-      keywords.some(keyword => str.includes(keyword));
+    const cleanGroup = normalize(grupo || '');
+    // Strip negative qualifiers like "sin azucar" / "sin sal" before keyword matching
+    const cleanNombre = normalize(nombre)
+      .replace(/\bsin\s+(azucar|sal|grasa|aceite|lactosa|gluten)\b/g, ' ')
+      .replace(/\bs\/a\b/g, ' ')
+      .trim();
 
-    // 1. Sugars / Sweeteners (Azúcares)
-    const sugarKeywords = [
-      'azúcar', 'azucar', 'miel', 'mermelada', 'cajeta', 'piloncillo', 'maple', 'agave',
-      'chocolate', 'nutella', 'dulce', 'ate', 'gelatina con azucar'
-    ];
-    if (cleanGroup.includes('azúcar') || cleanGroup.includes('azucar') || containsAny(cleanNombre, sugarKeywords)) {
-      return {
-        name: 'cake',
-        colorClass: 'text-pink-500 dark:text-pink-400',
-        bgClass: 'bg-pink-500/10 dark:bg-pink-500/20',
-        borderClass: 'border-l-pink-500 dark:border-l-pink-400',
-        imageSrc: '/images/illustrations/food-azucares.webp'
-      };
-    }
+    const matchesWord = (str: string, keywords: string[]) =>
+      keywords.some((kw) => new RegExp(`(^|[^a-z0-9])${kw}`, 'i').test(str));
 
-    // 2. Free / Condiments / Spices (Libres de energía)
-    const freeKeywords = [
-      'libre', 'condimento', 'especia', 'canela', 'vainilla', 'pimienta', 'sal ', 'sal,',
-      'vinagre', 'mostaza', 'stevia', 'splenda', 'monk', 'edulcorante', 'limón', 'limon',
-      'orégano', 'oregano', 'comino', 'paprika', 'cúrcuma', 'curcuma', 'jengibre', 'salsa',
-      'chile en polvo', 'tajín', 'tajin', 'café', 'cafe', 'té ', 'te ', 'infus', 'manzanilla'
-    ];
-    if (
-      cleanGroup.includes('libre') ||
-      cleanGroup.includes('condimento') ||
-      cleanNombre === 'sal' ||
-      cleanNombre === 'té' ||
-      cleanNombre === 'te' ||
-      containsAny(cleanNombre, freeKeywords)
-    ) {
-      return {
-        name: 'eco',
-        colorClass: 'text-teal-500 dark:text-teal-400',
-        bgClass: 'bg-teal-500/10 dark:bg-teal-500/20',
-        borderClass: 'border-l-teal-500 dark:border-l-teal-400',
-        imageSrc: '/images/illustrations/food-libres.webp'
-      };
-    }
+    const matchesExactWord = (str: string, keywords: string[]) =>
+      keywords.some((kw) => new RegExp(`(^|[^a-z0-9])${kw}($|[^a-z0-9])`, 'i').test(str));
 
-    // 3. Water / Beverages (Agua / Líquidos)
-    const drinkKeywords = [
-      'bebida', 'líquido', 'liquido', 'agua', 'licuado', 'jugo', 'refresco', 'soda',
-      'clight', 'zuko', 'suero', 'gatorade', 'powerade', 'jamaica', 'horchata', 'tamarindo', 'hielo'
-    ];
-    if (cleanGroup.includes('bebida') || cleanGroup.includes('líquido') || cleanGroup.includes('liquido') || cleanGroup.includes('agua') || (containsAny(cleanNombre, drinkKeywords) && !cleanNombre.includes('aguacate'))) {
-      return { 
-        name: 'local_drink', 
-        colorClass: 'text-sky-500 dark:text-sky-400', 
-        bgClass: 'bg-sky-500/10 dark:bg-sky-500/20',
-        borderClass: 'border-l-sky-500 dark:border-l-sky-400',
-        imageSrc: '/images/illustrations/food-agua.webp'
-      };
-    }
-
-    // 4. Fruits & Vegetables (Frutas / Verduras)
-    const fruitKeywords = [
-      'fruta', 'piña', 'fresa', 'papaya', 'manzana', 'plátano', 'platano', 'banan', 'pera', 
-      'durazno', 'melón', 'melon', 'sandía', 'sandia', 'mango', 'uva', 'kiwi', 'naranja', 
-      'toronja', 'mandarina', 'guayaba', 'higo', 'tuna', 'ciruela', 'frambuesa', 'zarzamora', 
-      'arándano', 'arandano', 'moras', 'berries', 'chabacano', 'mamey', 'guanábana', 'guanabana', 
-      'tejocote'
-    ];
-    const vegKeywords = [
-      'verdura', 'espinac', 'lechuga', 'apio', 'pepino', 'jitomate', 'tomate', 'cebolla', 
-      'germinado', 'alfalfa', 'champig', 'seta', 'hongo', 'calabac', 'zanahori', 'chile', 
-      'ajo', 'pimiento', 'nopal', 'ejote', 'coliflor', 'brócoli', 'brocoli', 'esparrago', 
-      'betabel', 'acelga', 'coyote', 'chayote', 'jícama', 'jicama', 'cilantro', 'perejil', 
-      'epazote', 'huauzontle', 'verdolaga', 'portobello', 'puerro', 'cebollín', 'cebollin', 
-      'rábano', 'rabano', 'chícharo', 'chicharo', 'bambú', 'bambu', 'col de bruselas', 'repollo',
-      'cebolla morada'
-    ];
-
-    const hasFruitWord = cleanGroup.includes('fruta') || containsAny(cleanNombre, fruitKeywords);
-    const hasVegWord = cleanGroup.includes('verdura') || containsAny(cleanNombre, vegKeywords);
-
-    if (hasFruitWord) {
-      return { 
-        name: 'nutrition', 
-        colorClass: 'text-rose-500 dark:text-rose-400', 
-        bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
-        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
-        imageSrc: '/images/illustrations/food-frutas.webp'
-      };
-    }
-
-    if (hasVegWord) {
-      return { 
-        name: 'spa', 
-        colorClass: 'text-emerald-500 dark:text-emerald-400', 
-        bgClass: 'bg-emerald-500/10 dark:bg-emerald-500/20',
-        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
-        imageSrc: '/images/illustrations/food-verduras.webp'
-      };
-    }
-
-    // 5. Grains & Tubers (Cereales y Tubérculos)
-    const cerealKeywords = [
-      'cereal', 'tubérculo', 'tuberculo', 'pan', 'tortilla', 'avena', 'tostada', 'pasta', 
-      'arroz', 'elote', 'papa', 'camote', 'quinoa', 'salvado', 'linaza', 'galleta', 
-      'crutón', 'cruton', 'harina', 'maicena', 'muesli', 'granola', 'barrita', 'tarta', 
-      'crepa', 'bagel', 'croissant', 'bolillo', 'telera', 'salmas', 'susanitas', 'sanissimo', 
-      'totopos', 'tostado', 'trigo', 'centeno', 'cebada', 'milo'
-    ];
-    if (cleanGroup.includes('cereal') || cleanGroup.includes('tubérculo') || cleanGroup.includes('tuberculo') || containsAny(cleanNombre, cerealKeywords)) {
-      return { 
-        name: 'bakery_dining', 
-        colorClass: 'text-orange-500 dark:text-orange-400', 
-        bgClass: 'bg-orange-500/10 dark:bg-orange-500/20',
-        borderClass: 'border-l-orange-500 dark:border-l-orange-400',
-        imageSrc: '/images/illustrations/food-cereales.webp'
-      };
-    }
-
-    // 6. Legumes (Leguminosas)
-    const legumeKeywords = [
-      'leguminosa', 'frijol', 'lenteja', 'garbanzo', 'haba', 'soya', 'alubia', 'edamame', 'hummus'
-    ];
-    if (cleanGroup.includes('leguminosa') || containsAny(cleanNombre, legumeKeywords)) {
-      return {
+    const icons = {
+      grasas: {
+        name: 'water_drop',
+        colorClass: 'text-yellow-600 dark:text-yellow-500',
+        bgClass: 'bg-yellow-500/10 dark:bg-yellow-500/20',
+        borderClass: 'border-l-yellow-500 dark:border-l-yellow-400',
+        imageSrc: '/images/illustrations/food-grasas.webp'
+      },
+      leguminosas: {
         name: 'grain',
         colorClass: 'text-rose-600 dark:text-rose-400',
         bgClass: 'bg-rose-600/10 dark:bg-rose-500/20',
         borderClass: 'border-l-rose-600 dark:border-l-rose-400',
         imageSrc: '/images/illustrations/food-leguminosas.webp'
-      };
-    }
-
-    // 7. Dairy (Lácteos)
-    const dairyKeywords = [
-      'lácteo', 'lacteo', 'yogurt', 'yogur', 'leche', 'yakult', 'kefir', 'jocoque'
-    ];
-    if (cleanGroup.includes('lácteo') || cleanGroup.includes('lacteo') || containsAny(cleanNombre, dairyKeywords)) {
-      return { 
-        name: 'opacity', 
-        colorClass: 'text-cyan-500 dark:text-cyan-400', 
+      },
+      lacteos: {
+        name: 'opacity',
+        colorClass: 'text-cyan-500 dark:text-cyan-400',
         bgClass: 'bg-cyan-500/10 dark:bg-cyan-500/20',
         borderClass: 'border-l-cyan-500 dark:border-l-cyan-400',
         imageSrc: '/images/illustrations/food-lacteos.webp'
-      };
-    }
-
-    // 8. Animal-Origin Proteins (Alimentos de Origen Animal - POA)
-    const proteinKeywords = [
-      'animal', 'proteína', 'proteina', 'poa', 'pollo', 'carne', 'res', 'pescado', 'atún', 'atun', 
-      'cerdo', 'huevo', 'queso', 'panela', 'requesón', 'requeson', 'salmón', 'salmon', 'pavo', 
-      'jamón', 'jamon', 'pechuga', 'ternera', 'bistec', 'filete', 'milanesa', 'camarón', 
-      'camaron', 'marisco', 'pulpo', 'claras', 'yema', 'tofu', 'tempeh', 'embutido', 'salchicha', 'tocino', 'sardina'
-    ];
-    if (cleanGroup.includes('animal') || cleanGroup.includes('proteína') || cleanGroup.includes('poa') || containsAny(cleanNombre, proteinKeywords)) {
-      return { 
-        name: 'restaurant', 
-        colorClass: 'text-rose-500 dark:text-rose-400', 
+      },
+      poa: {
+        name: 'restaurant',
+        colorClass: 'text-rose-500 dark:text-rose-400',
         bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
         borderClass: 'border-l-rose-500 dark:border-l-rose-400',
         imageSrc: '/images/illustrations/food-poa.webp'
-      };
-    }
-
-    // 9. Fats & Oils (Grasas y Aceites)
-    const fatKeywords = [
-      'grasa', 'aguacate', 'aceite', 'almendra', 'nuez', 'nueces', 'chía', 'chia', 'semilla', 
-      'mantequilla', 'margarina', 'mayonesa', 'crema', 'cacahuate', 'pistache', 'girasol', 
-      'ajonjolí', 'ajonjoli', 'tahini', 'coco', 'aderezo', 'pepita'
-    ];
-    if (cleanGroup.includes('grasa') || containsAny(cleanNombre, fatKeywords)) {
-      return { 
-        name: 'water_drop', 
-        colorClass: 'text-yellow-600 dark:text-yellow-500', 
-        bgClass: 'bg-yellow-500/10 dark:bg-yellow-500/20',
-        borderClass: 'border-l-yellow-500 dark:border-l-yellow-400',
-        imageSrc: '/images/illustrations/food-grasas.webp'
-      };
-    }
-
-    // Default fallback
-    return { 
-      name: 'restaurant_menu', 
-      colorClass: 'text-slate-400 dark:text-slate-500', 
-      bgClass: 'bg-slate-400/10 dark:bg-slate-400/20',
-      borderClass: 'border-l-slate-300 dark:border-l-slate-600',
-      imageSrc: '/images/illustrations/food-libres.webp'
+      },
+      cereales: {
+        name: 'bakery_dining',
+        colorClass: 'text-orange-500 dark:text-orange-400',
+        bgClass: 'bg-orange-500/10 dark:bg-orange-500/20',
+        borderClass: 'border-l-orange-500 dark:border-l-orange-400',
+        imageSrc: '/images/illustrations/food-cereales.webp'
+      },
+      frutas: {
+        name: 'nutrition',
+        colorClass: 'text-rose-500 dark:text-rose-400',
+        bgClass: 'bg-rose-500/10 dark:bg-rose-500/20',
+        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
+        imageSrc: '/images/illustrations/food-frutas.webp'
+      },
+      verduras: {
+        name: 'spa',
+        colorClass: 'text-emerald-500 dark:text-emerald-400',
+        bgClass: 'bg-emerald-500/10 dark:bg-emerald-500/20',
+        borderClass: 'border-l-emerald-500 dark:border-l-emerald-400',
+        imageSrc: '/images/illustrations/food-verduras.webp'
+      },
+      agua: {
+        name: 'local_drink',
+        colorClass: 'text-sky-500 dark:text-sky-400',
+        bgClass: 'bg-sky-500/10 dark:bg-sky-500/20',
+        borderClass: 'border-l-sky-500 dark:border-l-sky-400',
+        imageSrc: '/images/illustrations/food-agua.webp'
+      },
+      azucares: {
+        name: 'cake',
+        colorClass: 'text-pink-500 dark:text-pink-400',
+        bgClass: 'bg-pink-500/10 dark:bg-pink-500/20',
+        borderClass: 'border-l-pink-500 dark:border-l-pink-400',
+        imageSrc: '/images/illustrations/food-azucares.webp'
+      },
+      libres: {
+        name: 'eco',
+        colorClass: 'text-teal-500 dark:text-teal-400',
+        bgClass: 'bg-teal-500/10 dark:bg-teal-500/20',
+        borderClass: 'border-l-teal-500 dark:border-l-teal-400',
+        imageSrc: '/images/illustrations/food-libres.webp'
+      }
     };
+
+    // 1. Trust explicit SMAE group label first when provided
+    if (cleanGroup) {
+      if (cleanGroup.includes('grasa') || cleanGroup.includes('aceite')) return icons.grasas;
+      if (cleanGroup.includes('leguminosa')) return icons.leguminosas;
+      if (cleanGroup.includes('lacteo')) return icons.lacteos;
+      if (cleanGroup.includes('animal') || cleanGroup.includes('poa') || cleanGroup.includes('proteina')) return icons.poa;
+      if (cleanGroup.includes('cereal') || cleanGroup.includes('tuberculo')) return icons.cereales;
+      if (cleanGroup.includes('fruta')) return icons.frutas;
+      if (cleanGroup.includes('verdura')) return icons.verduras;
+      if (cleanGroup.includes('azucar')) return icons.azucares;
+      if (cleanGroup.includes('libre') || cleanGroup.includes('condimento')) return icons.libres;
+      if (cleanGroup.includes('agua') || cleanGroup.includes('bebida') || cleanGroup.includes('liquido')) return icons.agua;
+    }
+
+    // 2. Word-boundary food-name classification (avoids false substring matches like "ate" in "aguacate"/"cacahuates")
+    if (matchesWord(cleanNombre, [
+      'aguacate', 'aceite', 'almendra', 'nuez', 'nueces', 'cacahuate', 'chia', 'semilla',
+      'mantequilla', 'margarina', 'mayonesa', 'crema', 'pistache', 'girasol',
+      'ajonjoli', 'tahini', 'coco', 'aderezo', 'pepita', 'linaza', 'aceituna', 'guacamole'
+    ])) {
+      return icons.grasas;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'frijol', 'lenteja', 'garbanzo', 'haba', 'soya', 'alubia', 'edamame', 'hummus'
+    ])) {
+      return icons.leguminosas;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'yogurt', 'yogur', 'leche', 'yakult', 'kefir', 'jocoque'
+    ])) {
+      return icons.lacteos;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'pollo', 'pechuga', 'carne', 'bistec', 'filete', 'milanesa', 'arrachera', 'machaca',
+      'pescado', 'atun', 'salmon', 'sardina', 'camaron', 'marisco', 'pulpo', 'cerdo', 'pavo',
+      'jamon', 'huevo', 'claras', 'yema', 'queso', 'panela', 'requeson', 'cottage', 'oaxaca',
+      'ternera', 'tofu', 'tempeh', 'salchicha', 'tocino', 'embutido'
+    ]) || matchesExactWord(cleanNombre, ['res'])) {
+      return icons.poa;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'avena', 'tortilla', 'tostada', 'pasta', 'arroz', 'elote', 'papa', 'camote', 'quinoa',
+      'salvado', 'galleta', 'cruton', 'harina', 'maicena', 'muesli', 'granola', 'barrita',
+      'crepa', 'bagel', 'croissant', 'bolillo', 'telera', 'salmas', 'susanitas', 'sanissimo',
+      'totopos', 'trigo', 'centeno', 'cebada', 'maiz', 'hotcake', 'mollete', 'sandwich', 'wrap'
+    ]) || matchesExactWord(cleanNombre, ['pan', 'panes'])) {
+      return icons.cereales;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'pina', 'fresa', 'papaya', 'manzana', 'platano', 'banan', 'durazno', 'melon', 'sandia',
+      'mango', 'kiwi', 'naranja', 'toronja', 'mandarina', 'guayaba', 'tuna', 'ciruela',
+      'frambuesa', 'zarzamora', 'arandano', 'mora', 'berries', 'chabacano', 'mamey', 'guanabana', 'tejocote'
+    ]) || matchesExactWord(cleanNombre, ['uva', 'uvas', 'pera', 'peras', 'higo', 'higos'])) {
+      return icons.frutas;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'espinac', 'lechuga', 'apio', 'pepino', 'jitomate', 'tomate', 'cebolla', 'germinado',
+      'alfalfa', 'champin', 'seta', 'hongo', 'calabac', 'zanahori', 'pimiento', 'nopal',
+      'ejote', 'coliflor', 'brocoli', 'esparrago', 'betabel', 'acelga', 'chayote', 'jicama',
+      'rabano', 'chicharo', 'repollo', 'verdura', 'ensalada', 'portobello', 'puerro', 'verdolaga', 'pepino'
+    ]) || matchesExactWord(cleanNombre, ['col', 'chile', 'chiles'])) {
+      return icons.verduras;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'agua', 'hielo', 'licuado', 'jugo', 'jamaica', 'horchata', 'tamarindo', 'suero', 'refresco', 'soda'
+    ])) {
+      return icons.agua;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'azucar', 'miel', 'mermelada', 'cajeta', 'piloncillo', 'maple', 'agave', 'chocolate', 'nutella', 'dulce'
+    ]) || matchesExactWord(cleanNombre, ['ate'])) {
+      return icons.azucares;
+    }
+
+    if (matchesWord(cleanNombre, [
+      'limon', 'pimienta', 'canela', 'vainilla', 'vinagre', 'mostaza', 'stevia', 'splenda', 'monk',
+      'edulcorante', 'oregano', 'comino', 'paprika', 'curcuma', 'jengibre', 'cilantro', 'perejil',
+      'epazote', 'salsa', 'tajin', 'especia', 'condimento', 'cafe', 'infus', 'manzanilla'
+    ]) || matchesExactWord(cleanNombre, ['sal', 'ajo', 'te'])) {
+      return icons.libres;
+    }
+
+    return icons.libres;
   }
 
   getCurrentMealTiempo(): string {
