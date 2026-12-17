@@ -1,4 +1,5 @@
 import { Controller, Post, Body, Get, HttpCode, Logger } from '@nestjs/common';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { AuthResponse } from '@shared/index';
 
@@ -9,6 +10,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('magic-link')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async signInWithMagicLink(
     @Body('email') email: string,
   ): Promise<AuthResponse> {
@@ -19,6 +21,7 @@ export class AuthController {
   }
 
   @Get('health')
+  @SkipThrottle()
   getHealth(): string {
     return 'OK';
   }
@@ -32,6 +35,7 @@ export class AuthController {
 
   @Post('send-reset-password')
   @HttpCode(200)
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
   async sendResetPassword(
     @Body('email') email: string,
   ): Promise<{ success: boolean; message?: string }> {

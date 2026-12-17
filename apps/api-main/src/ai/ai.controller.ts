@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { AiService } from './ai.service';
 import { PatientService } from '../patients/patient.service';
 import { AdminGuard } from '../common/guards/admin.guard';
@@ -17,6 +18,7 @@ import type { Response } from 'express';
 
 @Controller('api')
 @UseGuards(AdminGuard)
+@Throttle({ default: { limit: 15, ttl: 60_000 } })
 export class AiController {
   constructor(
     private readonly aiService: AiService,
