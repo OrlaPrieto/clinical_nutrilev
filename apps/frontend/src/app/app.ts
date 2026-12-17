@@ -9,7 +9,6 @@ import { DashboardFooterComponent } from './shared/components/organisms/dashboar
 import { PwaBannerComponent } from './shared/components/molecules/pwa-banner/pwa-banner';
 import { PwaUpdateBannerComponent } from './shared/components/molecules/pwa-update-banner/pwa-update-banner';
 import { ADMIN_VERSION } from './version';
-import { PortalModule } from '@angular/cdk/portal';
 import { AnalyticsService } from './shared/services/analytics.service';
 import { ToastService } from './shared/services/toast.service';
 import { IconComponent } from './shared/components/atoms/icon/icon';
