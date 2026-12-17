@@ -22,6 +22,7 @@ import { SMAE_DATABASE, SmaeFood } from '../../../../shared/data/smae-db';
 export class PortalPlanOrganism implements OnInit, OnDestroy {
   patient = input.required<Patient | null>();
   isPreview = input<boolean>(false);
+  isVisible = input<boolean>(true);
   
   private progressInterval: any = null;
   private scrollTimer: any = null;
@@ -187,6 +188,17 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       }
     }, { allowSignalWrites: true });
 
+    // Re-trigger auto-scroll to the current meal whenever the kept-alive AI Menu tab becomes visible again
+    effect(() => {
+      const visible = this.isVisible();
+      const hasMenu = this.parsedMenu() !== null;
+      if (visible && hasMenu) {
+        untracked(() => {
+          this.scheduleScrollToCurrentMeal(140);
+        });
+      }
+    });
+
     effect(() => {
       const open = this.selectedIngredientForReplacement() !== null;
       untracked(() => {
@@ -349,8 +361,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   }
 
   private scrollToMealCard(idx: number) {
+    if (!this.isVisible()) return;
     const el = document.getElementById(`meal-card-${idx}`);
-    if (!el) return;
+    if (!el || el.offsetParent === null) return;
 
     // Compute the exact resting bottom edge of the sticky selector bar once pinned
     const stickyBar = document.querySelector('.day-selector-container') as HTMLElement | null;
