@@ -14,6 +14,7 @@ describe('PatientController', () => {
     update: jest.fn(),
     getProgress: jest.fn(),
     addProgress: jest.fn(),
+    addGlucoseLog: jest.fn(),
     remove: jest.fn(),
   };
 
@@ -69,6 +70,25 @@ describe('PatientController', () => {
       mockPatientService.remove.mockResolvedValue(result);
 
       expect(await controller.remove('test@test.com')).toBe(result);
+    });
+  });
+
+  describe('addGlucoseLog (IDOR protection)', () => {
+    it('overrides spoofed patient_email with authenticated patient email', async () => {
+      mockPatientService.addGlucoseLog.mockResolvedValue({ id: 'g-1' });
+
+      await controller.addGlucoseLog(
+        { patient_email: 'victim@example.com', email: 'victim@example.com', value: 110 },
+        { authUser: { email: 'real-patient@example.com', role: 'patient' } },
+      );
+
+      expect(mockPatientService.addGlucoseLog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          patient_email: 'real-patient@example.com',
+          email: 'real-patient@example.com',
+          value: 110,
+        }),
+      );
     });
   });
 });
