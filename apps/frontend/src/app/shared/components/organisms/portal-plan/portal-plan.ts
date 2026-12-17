@@ -45,6 +45,8 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   showMealImages = signal<boolean>(true);
   brokenImages = signal<Set<string>>(new Set());
   completedMeals = signal<Set<string>>(new Set());
+  expandedMeals = signal<Set<string>>(new Set());
+  manuallyCollapsedMeals = signal<Set<string>>(new Set());
   lightboxMeal = signal<{ src: string; title: string; time?: string; suggestedHour?: string } | null>(null);
 
   availableMenus = computed(() => {
@@ -62,12 +64,13 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
   dayCompletionStats = computed(() => {
     const sec = this.activeSection;
     if (!sec || !sec.tiempos_comida || sec.tiempos_comida.length === 0) {
-      return { completed: 0, total: 0 };
+      return { completed: 0, total: 0, percent: 0 };
     }
     const doneSet = this.completedMeals();
     const total = sec.tiempos_comida.length;
     const completed = sec.tiempos_comida.filter((m: any) => doneSet.has(`${sec.nombre}::${m.tiempo}`)).length;
-    return { completed, total };
+    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { completed, total, percent };
   });
 
   nutritionTips: string[] = [
@@ -275,9 +278,97 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     return this.completedMeals().has(`${secName}::${mealTiempo}`);
   }
 
-  toggleMealCompleted(secName: string, mealTiempo: string, event: Event) {
+  /**
+   * Returns true if this meal is the primary active meal to focus on right now:
+   * prefers the current time-of-day meal if uncompleted, otherwise falls back
+   * to the first uncompleted meal in the active section.
+   */
+  isFocusedMeal(secName: string, mealTiempo: string, idx: number): boolean {
+    if (this.isMealCompleted(secName, mealTiempo)) return false;
+    const meals: any[] = this.activeSection?.tiempos_comida || [];
+    const currentUncompletedIdx = meals.findIndex(
+      (m) => this.isCurrentMeal(m.tiempo) && !this.isMealCompleted(secName, m.tiempo)
+    );
+    if (currentUncompletedIdx !== -1) {
+      return idx === currentUncompletedIdx;
+    }
+    const firstUncompletedIdx = meals.findIndex((m) => !this.isMealCompleted(secName, m.tiempo));
+    return firstUncompletedIdx !== -1 && idx === firstUncompletedIdx;
+  }
+
+  isMealExpanded(secName: string, mealTiempo: string, idx: number): boolean {
+    if (this.isPreview()) return true;
+    const key = `${secName}::${mealTiempo}`;
+    if (this.manuallyCollapsedMeals().has(key)) return false;
+    if (this.expandedMeals().has(key)) return true;
+    if (this.isMealCompleted(secName, mealTiempo)) return false;
+    return this.isFocusedMeal(secName, mealTiempo, idx);
+  }
+
+  toggleMealExpanded(secName: string, mealTiempo: string, idx: number) {
+    if (this.isPreview()) return;
+    const key = `${secName}::${mealTiempo}`;
+    const currentlyOpen = this.isMealExpanded(secName, mealTiempo, idx);
+    if (currentlyOpen) {
+      this.expandedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      this.manuallyCollapsedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      });
+    } else {
+      this.manuallyCollapsedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      this.expandedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      });
+    }
+  }
+
+  jumpToMeal(idx: number) {
+    const sec = this.activeSection;
+    const meal = sec?.tiempos_comida?.[idx];
+    if (!sec || !meal) return;
+    const key = `${sec.nombre}::${meal.tiempo}`;
+    this.manuallyCollapsedMeals.update((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+    this.expandedMeals.update((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    this.triggerHapticFeedback();
+    setTimeout(() => {
+      const el = document.getElementById(`meal-card-${idx}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
+  }
+
+  getShortMealLabel(tiempo: string = ''): string {
+    const clean = (tiempo || '').trim();
+    if (!clean) return 'Comida';
+    return clean.length > 14 ? clean.slice(0, 13) + '…' : clean;
+  }
+
+  toggleMealCompleted(secName: string, mealTiempo: string, event: Event, idx?: number) {
     event.stopPropagation();
     const key = `${secName}::${mealTiempo}`;
+    const willBeCompleted = !this.completedMeals().has(key);
+
     this.completedMeals.update(prev => {
       const next = new Set(prev);
       if (next.has(key)) {
@@ -290,6 +381,51 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       } catch {}
       return next;
     });
+
+    if (willBeCompleted) {
+      // Auto-collapse completed meal and smoothly advance focus to the next uncompleted meal
+      this.expandedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      this.manuallyCollapsedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      const meals: any[] = this.activeSection?.tiempos_comida || [];
+      const nextIdx = meals.findIndex(
+        (m, i) => (idx === undefined || i > idx) && !this.isMealCompleted(secName, m.tiempo)
+      );
+      if (nextIdx !== -1) {
+        const nextKey = `${secName}::${meals[nextIdx].tiempo}`;
+        this.manuallyCollapsedMeals.update((prev) => {
+          const next = new Set(prev);
+          next.delete(nextKey);
+          return next;
+        });
+        setTimeout(() => {
+          const el = document.getElementById(`meal-card-${nextIdx}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 180);
+      }
+    } else {
+      // Re-open when unmarked so user sees it immediately
+      this.manuallyCollapsedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      this.expandedMeals.update((prev) => {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      });
+    }
+
     this.triggerHapticFeedback();
   }
 
