@@ -1,4 +1,4 @@
-name: CI — Tests & Builds
+name: CI — Tests, Builds & Security
 
 on:
   push:
@@ -9,6 +9,9 @@ on:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   api-main:
@@ -22,8 +25,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run unit & DTO contract tests
-        run: npm --prefix apps/api-main test -- --ci
+      - name: Typecheck (tsc --noEmit)
+        run: npx --prefix apps/api-main tsc -p apps/api-main/tsconfig.json --noEmit
+      - name: Run unit & DTO contract tests with coverage
+        run: npm --prefix apps/api-main test -- --ci --coverage
       - name: Build api-main
         run: npm --prefix apps/api-main run build
 
@@ -38,9 +43,20 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run unit tests
-        run: npm --prefix apps/frontend test -- --ci
-      - name: Build frontend
+      - name: Run unit tests with coverage
+        run: npm --prefix apps/frontend test -- --ci --coverage
+      - name: Generate production environment (mirrors Vercel build)
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          API_URL: https://clinical-nutrilev.onrender.com/api
+          CLOUDFLARE_R2_PUBLIC_URL: https://pub-placeholder.r2.dev
+        run: node set-env.js
+      - name: Verify dual-channel PWA version sync
+        run: |
+          node apps/frontend/scripts/sync-ngsw-version.js
+          git diff --exit-code apps/frontend/ngsw-config.json || (echo "::error::ngsw-config.json is out of sync with version.ts. Run frontend prebuild before committing." && exit 1)
+      - name: Build frontend (production)
         run: npm --prefix apps/frontend run build
 
   api-python:
@@ -55,5 +71,27 @@ jobs:
           cache-dependency-path: apps/api-python/requirements.txt
       - name: Install dependencies
         run: pip install -r apps/api-python/requirements.txt
+      - name: Syntax check (py_compile)
+        run: python -m compileall -q apps/api-python
       - name: Run Python unit tests
         run: python -m unittest discover -s apps/api-python/tests -v
+
+  security:
+    name: Security & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Ensure no .env files are tracked in Git
+        run: |
+          TRACKED_ENV=$(git ls-files '*.env' '.env' '.env.*' ':!*.example' ':!*.sample')
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "::error::Sensitive .env file tracked in Git: $TRACKED_ENV"
+            exit 1
+          fi
+      - name: Dependency vulnerability audit (high/critical)
+        continue-on-error: true
+        run: npm audit --audit-level=high
