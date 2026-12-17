@@ -386,35 +386,32 @@
                          TAB 2: MI MENÚ (Interactive AI Menu + PDFs/Super + Food Profile)
                          ========================================================= -->
                     @if (activeTab() === 'menu') {
-                        <!-- Sticky Native Segmented Control -->
-                        <div class="sticky z-30 -mx-4 px-4 py-2.5 bg-nutri-bg/90 backdrop-blur-xl border-b border-nutri-border/[0.06] transition-colors"
+                        <!-- Slim Sticky Editorial Underline Tabs -->
+                        <div class="sticky z-30 -mx-4 px-4 bg-nutri-bg/95 backdrop-blur-xl border-b border-nutri-border/[0.08] transition-colors"
                              [style.top]="'calc(4.0625rem + env(safe-area-inset-top, 0px))'">
-                            <div class="p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.06] grid grid-cols-3 gap-1">
+                            <div class="grid grid-cols-3">
                                 <button type="button"
                                         (click)="selectMenuSubTab('interactive')"
-                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        class="min-h-[42px] px-2 text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer border-b-2 -mb-px"
                                         [ngClass]="menuSubTab() === 'interactive'
-                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
-                                            : 'text-nutri-muted'">
-                                    <app-a-icon name="auto_awesome" size="16px"></app-a-icon>
+                                            ? 'border-nutri-rose text-nutri-rose'
+                                            : 'border-transparent text-nutri-muted hover:text-nutri-text'">
                                     <span>Menú IA</span>
                                 </button>
                                 <button type="button"
                                         (click)="selectMenuSubTab('files')"
-                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        class="min-h-[42px] px-2 text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer border-b-2 -mb-px"
                                         [ngClass]="menuSubTab() === 'files'
-                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
-                                            : 'text-nutri-muted'">
-                                    <app-a-icon name="description" size="16px"></app-a-icon>
+                                            ? 'border-nutri-rose text-nutri-rose'
+                                            : 'border-transparent text-nutri-muted hover:text-nutri-text'">
                                     <span>PDF y Súper</span>
                                 </button>
                                 <button type="button"
                                         (click)="selectMenuSubTab('profile')"
-                                        class="touch-target px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                        class="min-h-[42px] px-2 text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer border-b-2 -mb-px"
                                         [ngClass]="menuSubTab() === 'profile'
-                                            ? 'bg-nutri-surface text-nutri-rose shadow-sm'
-                                            : 'text-nutri-muted'">
-                                    <app-a-icon name="favorite" size="16px"></app-a-icon>
+                                            ? 'border-nutri-rose text-nutri-rose'
+                                            : 'border-transparent text-nutri-muted hover:text-nutri-text'">
                                     <span>Preferencias</span>
                                 </button>
                             </div>

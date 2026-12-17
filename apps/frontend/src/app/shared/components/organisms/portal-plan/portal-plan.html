@@ -52,7 +52,7 @@
     <app-a-button label="Reintentar" variant="secondary" size="sm" icon="sync" (onClick)="loadPlan()"></app-a-button>
   </div>
 } @else if (parsedMenu()) {
-  <div class="space-y-8 animate-fade-in">
+  <div class="space-y-4 animate-fade-in">
     
     <!-- Collapsible AI Reference Disclaimer (Collapsed by Default) -->
     <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/[0.07] border border-amber-200/70 dark:border-amber-500/20 overflow-hidden transition-colors">
@@ -113,32 +113,42 @@
       </div>
     }
 
-    <!-- 2. Section Selector (Compact Bar) + Daily Progress + Meal Quick-Jump Pills -->
-    <div class="day-selector-container sticky z-20 backdrop-blur-md transition-all space-y-3"
-         [style.top]="isPreview() ? '-1px' : 'calc(8.75rem + env(safe-area-inset-top, 0px))'"
-         [ngClass]="isPreview() ? '-mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-nutri-bg border-b border-nutri-border/[0.08] !mt-0' : '-mx-4 px-4 pt-2.5 pb-3 bg-nutri-bg/95 border-b border-nutri-border/[0.06] !mt-2'">
+    <!-- 2. Compact Non-Sticky Menu Row (Selector + Progress) & All Meal-Time Pills (No Horizontal Scroll) -->
+    <div class="day-selector-container space-y-2.5 pt-1">
 
-      <!-- Active Menu Dropdown Bar -->
-      <div class="relative w-full">
+      <!-- Single-Row Active Menu Dropdown + Inline Daily Progress -->
+      <div class="relative flex items-center justify-between gap-2.5">
         <button type="button"
                 (click)="toggleDayDropdown()"
                 [attr.aria-expanded]="showDayDropdown()"
-                class="w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-3 bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10 shadow-xs hover:border-nutri-rose/40 active:scale-[0.99] transition-all cursor-pointer">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-nutri-muted shrink-0">Menú activo</span>
-            <span class="text-sm font-bold text-nutri-text dark:text-white truncate">{{ activeSection?.nombre }}</span>
-          </div>
-          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" size="20px" class="text-nutri-text/70 dark:text-slate-300 shrink-0"></app-a-icon>
+                class="min-w-0 flex-1 max-w-[62%] inline-flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10 shadow-xs hover:border-nutri-rose/40 active:scale-[0.99] transition-all cursor-pointer">
+          <span class="text-xs sm:text-sm font-bold text-nutri-text dark:text-white truncate">{{ activeSection?.nombre }}</span>
+          <app-a-icon [name]="showDayDropdown() ? 'expand_less' : 'expand_more'" size="18px" class="text-nutri-text/70 dark:text-slate-300 shrink-0"></app-a-icon>
         </button>
+
+        @if (!isPreview() && dayCompletionStats().total > 0) {
+          <div class="shrink-0 flex flex-col items-end gap-1 min-w-[96px]">
+            <div class="flex items-center gap-1.5 text-[11px] leading-none">
+              <span class="font-bold text-nutri-text dark:text-slate-100 tabular-nums">
+                {{ dayCompletionStats().completed }}/{{ dayCompletionStats().total }} hoy
+              </span>
+              <span class="font-semibold text-nutri-muted tabular-nums">{{ dayCompletionStats().percent }}%</span>
+            </div>
+            <div class="w-24 sm:w-28 h-1.5 rounded-full bg-nutri-border/15 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+                   [style.width.%]="dayCompletionStats().percent"></div>
+            </div>
+          </div>
+        }
 
         <!-- Dropdown Options List -->
         @if (showDayDropdown()) {
-          <div class="absolute left-0 right-0 mt-2 z-[100] bg-nutri-surface dark:bg-[#1a1a1a] border border-nutri-rose/15 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden animate-scale-up">
+          <div class="absolute left-0 right-0 top-full mt-1.5 z-[100] bg-nutri-surface dark:bg-[#1a1a1a] border border-nutri-rose/15 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden animate-scale-up">
             <div class="py-1.5 max-h-60 overflow-y-auto scrollbar-thin">
               @for (sec of parsedMenu()?.secciones; track sec.nombre; let idx = $index) {
                 <button type="button"
                         (click)="selectSection(idx)"
-                        class="w-full text-left px-5 py-3.5 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer border-b border-slate-50 dark:border-white/[0.03] last:border-b-0"
+                        class="w-full text-left px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-between cursor-pointer border-b border-slate-50 dark:border-white/[0.03] last:border-b-0"
                         [class.bg-nutri-rose/5]="activeSectionIdx() === idx"
                         [class.text-nutri-rose]="activeSectionIdx() === idx"
                         [class.text-slate-600]="activeSectionIdx() !== idx"
@@ -156,39 +166,23 @@
         }
       </div>
 
-      <!-- Daily Progress Bar -->
-      @if (!isPreview() && dayCompletionStats().total > 0) {
-        <div class="space-y-1.5 px-0.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-nutri-text dark:text-slate-100">
-              Hoy: {{ dayCompletionStats().completed }} de {{ dayCompletionStats().total }} comidas
-            </span>
-            <span class="font-semibold text-nutri-muted tabular-nums">{{ dayCompletionStats().percent }}%</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-nutri-border/15 dark:bg-white/10 overflow-hidden">
-            <div class="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
-                 [style.width.%]="dayCompletionStats().percent"></div>
-          </div>
-        </div>
-      }
-
-      <!-- Quick-Jump Meal-Time Pills -->
+      <!-- All Meal-Time Quick-Jump Pills Visible Without Horizontal Scroll -->
       @if (activeSection?.tiempos_comida?.length) {
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">
           @for (meal of activeSection.tiempos_comida; track meal.tiempo; let idx = $index) {
             @let pillDone = isMealCompleted(activeSection?.nombre || '', meal.tiempo);
             @let pillFocused = isFocusedMeal(activeSection?.nombre || '', meal.tiempo, idx);
             <button type="button"
                     (click)="jumpToMeal(idx)"
-                    class="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 cursor-pointer"
+                    class="inline-flex items-center justify-center gap-1 px-2 py-1.5 sm:px-3 rounded-full text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer min-w-0"
                     [ngClass]="pillDone
                       ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                       : pillFocused
-                        ? 'bg-nutri-rose text-white border-nutri-rose shadow-sm'
+                        ? 'bg-nutri-rose text-white border-nutri-rose shadow-xs'
                         : 'bg-nutri-surface dark:bg-white/[0.04] border-nutri-border/15 dark:border-white/10 text-nutri-text/80 dark:text-slate-300 hover:border-nutri-rose/35'">
-              <span>{{ getShortMealLabel(meal.tiempo) }}</span>
+              <span class="truncate">{{ getShortMealLabel(meal.tiempo) }}</span>
               @if (pillDone) {
-                <span class="font-bold leading-none" aria-hidden="true">✓</span>
+                <span class="font-bold leading-none shrink-0" aria-hidden="true">✓</span>
               }
             </button>
           }
@@ -207,7 +201,7 @@
         @let mealColors = getMealTimeColorClasses(meal.tiempo);
         @let mealImgUrl = showMealImages() ? getMealImageUrl(meal) : null;
 
-        <div [id]="'meal-card-' + idx" class="relative animate-fade-up scroll-mt-44">
+        <div [id]="'meal-card-' + idx" class="relative animate-fade-up scroll-mt-32">
           <!-- Timeline Status Node -->
           @if (mealDone) {
             <div class="absolute -left-[24px] sm:-left-[30px] top-5 w-5 h-5 rounded-full bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center z-10 shadow-xs">
