@@ -58,3 +58,14 @@ This document contains rules and standards for AI coding assistants working in t
 * **Mobile Printing Resilience:** Mobile browser wrapper containers break standard `window.print()` rendering. Always generate PDFs directly on the client using `html-to-image` and `jsPDF` imported dynamically (`await import()`) to optimize initial bundle sizes.
 * **Parent-Wrapper Clipping:** To avoid blank page captures, never place the capture target container out of screen using `left: -9999px`. Instead, wrap the print container inside a `0x0` pixels fixed parent with `overflow: hidden` and `z-index: -9999`. Keep the target print container child visible and at `opacity: 1` so the browser's layout engine paints it, allowing `html-to-image` to capture it perfectly.
 * **No-Cut Category Splitting:** Do not capture the entire list as a single large PNG and slice it mathematically. This cuts text and check cards in half at page breaks. Instead, render and capture the header and each category separately, check their height in millimeters, and use a page height layout calculator in jsPDF to move full categories to a new page if they exceed the remaining space (`y + heightMm > 265` mm).
+
+---
+
+## 🖼️ Dish Images & Cloudflare R2 Sync Rules
+
+* **Dual Manifest Sync (MANDATORY):** Production reads the live dish catalog from `dishes/manifest.json` inside Cloudflare R2 (`nutrilev-patient-menus`), NOT only from the compiled TypeScript file. Whenever dish images are uploaded to R2 (`dishes/<slug>.webp`):
+  1. Update the local fallback manifest at [dish-images-manifest.ts](file:///Users/orla09i/Desktop/Projects/clinical_nutrilev/apps/frontend/src/app/shared/data/dish-images-manifest.ts).
+  2. **ALWAYS publish/merge the live remote manifest** `dishes/manifest.json` in Cloudflare R2 by running `npm run sync:dishes-manifest` (or reading the existing remote `dishes/manifest.json` first to merge new entries while preserving all existing `aliases` and dishes uploaded from the admin panel).
+  3. Never report an image upload as complete in production without verifying that the remote `dishes/manifest.json` entry count in `nutrilev-patient-menus` increased.
+* **No Cropping Unless Requested:** When uploading Gemini-generated dish photos from `/Users/orla09i/Desktop/new gemini nutrilev`, do NOT crop the image unless explicitly requested — preserve the full image aspect ratio (`sharp().rotate().resize({ width: 1024, withoutEnlargement: true }).webp({ quality: 82 })`), analyze each image to read the dish title, skip existing slugs, and report any skipped duplicates.
+
