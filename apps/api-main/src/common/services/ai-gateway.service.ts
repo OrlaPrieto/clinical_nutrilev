@@ -75,7 +75,7 @@ export class AiGatewayService {
           },
           {
             headers,
-            timeout: 240000, // 4 minutos de timeout para resiliencia ante rate limits
+            timeout: 240000, // 4-minute timeout for rate-limit resilience
           },
         ),
       );

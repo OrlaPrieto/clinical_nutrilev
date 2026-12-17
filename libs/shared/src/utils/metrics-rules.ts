@@ -1,5 +1,5 @@
 /**
- * Centralized, editable clinical metrics rules for Nutrilev Progreso Global Clínico.
+ * Centralized, editable clinical metrics rules for Nutrilev Global Clinical Progress.
  * Shared between NestJS backend (`api-main`) and Angular frontend (`frontend`).
  */
 

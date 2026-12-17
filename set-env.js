@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// Leer variables de entorno (provistas por Vercel o localmente)
+// Read environment variables (provided by Vercel or locally)
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 'https://fhzoyojghnaimmczefyc.supabase.co';
 const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 const apiUrl = process.env.API_URL || 'https://clinical-nutrilev.onrender.com/api';
@@ -19,16 +19,16 @@ const envConfigFile = `export const environment = {
 };
 `;
 
-// Ruta donde se generará el archivo de entorno en producción
+// Output path for the production environment file
 const dirPath = path.join(__dirname, 'apps', 'frontend', 'src', 'environments');
 const filePath = path.join(dirPath, 'environment.prod.ts');
 
-// Asegurar que el directorio existe
+// Ensure directory exists
 if (!fs.existsSync(dirPath)) {
   fs.mkdirSync(dirPath, { recursive: true });
 }
 
 fs.writeFileSync(filePath, envConfigFile, 'utf8');
-console.log(`[set-env] Generado environment.prod.ts dinámicamente:
-  - URL Supabase: ${supabaseUrl}
-  - URL API Backend: ${apiUrl}`);
+console.log(`[set-env] Dynamically generated environment.prod.ts:
+  - Supabase URL: ${supabaseUrl}
+  - Backend API URL: ${apiUrl}`);

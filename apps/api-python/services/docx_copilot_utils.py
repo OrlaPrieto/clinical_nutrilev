@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 # ─────────────────────────────────────────────────────────────────────────────
-# COLORES DEL TEMA NUTRILEV
+# NUTRILEV THEME COLORS
 # ─────────────────────────────────────────────────────────────────────────────
 COLORS = {
     "primary_purple": "976CA0",
@@ -17,7 +17,7 @@ COLORS = {
     "header_dark":     "1E293B",
     "header_light":    "F8FAFC",
 
-    # Colores por tiempo de comida
+    # Meal-time colors
     "desayuno_bg":     "FFFBEB", "desayuno_border": "F59E0B", "desayuno_text": "92400E",
     "col1_bg":         "ECFDF5", "col1_border":     "10B981", "col1_text": "065F46",
     "comida_bg":       "FFF1F2", "comida_border":   "F43F5E", "comida_text": "9F1239",
@@ -149,13 +149,13 @@ def _add_paragraph_spacing(doc, before_pt=1, after_pt=1):
     p.paragraph_format.space_after = Pt(after_pt)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# GENERADOR PRINCIPAL DOCX (LANDSCAPE 1 PÁGINA)
+# MAIN DOCX GENERATOR (1-PAGE LANDSCAPE)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, target_calories: int = 1800) -> bytes:
     doc = Document()
 
-    # 1. Configurar Orientación LANDSCAPE y Márgenes Estrechos (0.8 cm)
+    # 1. Configure LANDSCAPE orientation and narrow margins (0.8 cm)
     section = doc.sections[0]
     section.orientation = WD_ORIENT.LANDSCAPE
     section.page_width = Cm(27.94)
@@ -169,7 +169,7 @@ def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, ta
     fecha_hoy = _format_date(patient_context.get("fecha_hoy") or datetime.now())
     is_weekly = copilot_data.get("format_type") == "semanal" or bool(copilot_data.get("days"))
 
-    # Extraer macros si existen
+    # Extract macros if present
     clinical_analysis = copilot_data.get("clinical_analysis", {})
     macros = clinical_analysis.get("macro_distribution", {})
     cal_target = macros.get("calories", target_calories)
@@ -180,7 +180,7 @@ def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, ta
     fat_g = macros.get("fat_g", "—")
     fat_pct = macros.get("fat_pct", "")
 
-    # 2. ENCABEZADO COMPACTO (Tabla de 1 fila, 2 columnas: Datos Paciente + Macros)
+    # 2. COMPACT HEADER (1-row, 2-column table: Patient Info + Macros)
     head_tbl = doc.add_table(rows=1, cols=2)
     head_tbl.autofit = False
     _set_table_width(head_tbl, 14930)
@@ -196,7 +196,7 @@ def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, ta
     _set_cell_no_borders(left_cell)
     _set_cell_no_borders(right_cell)
 
-    # Info Paciente (Izquierda)
+    # Patient Info (Left)
     p_left = left_cell.paragraphs[0]
     p_left.paragraph_format.space_before = Pt(0)
     p_left.paragraph_format.space_after = Pt(2)
@@ -215,13 +215,13 @@ def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, ta
 
     _add_paragraph_spacing(doc, 2, 2)
 
-    # 3. CONSTRUCCIÓN DE LA TABLA PRINCIPAL DE MENÚS
+    # 3. BUILD MAIN MENU TABLE
     if is_weekly:
         _build_weekly_table(doc, copilot_data.get("days", []))
     else:
         _build_equivalencias_table(doc, copilot_data.get("menus", []))
 
-    # 4. PIE DE PÁGINA CLÍNICO COMPACTO
+    # 4. COMPACT CLINICAL FOOTER
     _add_paragraph_spacing(doc, 2, 2)
     footer_tbl = doc.add_table(rows=1, cols=1)
     footer_tbl.autofit = False
@@ -242,14 +242,14 @@ def build_copilot_single_page_docx(copilot_data: dict, patient_context: dict, ta
         
     _add_run(p_f, "⚠️ Cualquier duda o incomodidad con los platillos, notifique a su nutrióloga. Clinical Nutrilev.", italic=True, size_pt=7.0, color="64748B")
 
-    # Guardar a buffer binario
+    # Save to binary buffer
     buf = BytesIO()
     doc.save(buf)
     return buf.getvalue()
 
 
 def _build_weekly_table(doc, days: list):
-    """Construye tabla para 7 Días (Semanal) en 8 columnas (Tiempo + Lunes..Domingo)"""
+    """Build a 7-day (weekly) table with 8 columns (Meal Time + Monday..Sunday)."""
     if not days:
         return
 
@@ -262,7 +262,7 @@ def _build_weekly_table(doc, days: list):
         ("cena", "🌙 CENA", COLORS["cena_bg"], COLORS["cena_border"], COLORS["cena_text"]),
     ]
 
-    # Filtrar solo tiempos que tengan al menos 1 platillo
+    # Filter only meal times that contain at least 1 dish
     active_meals = []
     for key, label, bg, border, text_col in meals_config:
         if any(d.get(key) for d in days):
@@ -316,7 +316,7 @@ def _build_weekly_table(doc, days: list):
         p_t.paragraph_format.space_after = Pt(0)
         _add_run(p_t, label, bold=True, size_pt=7.5, color=text_col)
 
-        # Cols 1..7: Días
+        # Cols 1..7: Days
         for d_idx in range(7):
             cell = row.cells[d_idx + 1]
             _set_cell_borders(cell, "CBD5E1", 2)
@@ -359,15 +359,15 @@ def _build_equivalencias_table(doc, menus: list):
     num_cols = 2 + num_menus
 
     # Anchos calculados: Eq y Grupo compactos
-    # Para 3 menús: Eq 480, Grupo 980, Menús 4490 c/u (Total 14930 dxa)
-    # Para 5 menús: Eq 450, Grupo 900, Menús 2716 c/u (Total 14930 dxa)
+    # For 3 menus: Eq 480, Group 980, Menus 4490 each (Total 14930 dxa)
+    # For 5 menus: Eq 450, Group 900, Menus 2716 each (Total 14930 dxa)
     eq_w = 450 if num_menus >= 5 else 480
     grupo_w = 900 if num_menus >= 5 else 980
     rem_w = 14930 - (eq_w + grupo_w)
     each_menu_w = int(rem_w / num_menus)
     col_widths = [eq_w, grupo_w] + [each_menu_w] * (num_menus - 1) + [rem_w - each_menu_w * (num_menus - 1)]
 
-    # Tamaño de tipografía dinámico según cantidad de columnas
+    # Dynamic font size based on column count
     dish_font_size = 6.2 if num_menus >= 5 else 7.0
     tip_font_size = 5.8 if num_menus >= 5 else 6.5
 
@@ -382,14 +382,14 @@ def _build_equivalencias_table(doc, menus: list):
     rows_to_render = []
 
     for m_key, m_label in all_meals:
-        # Verificar si algún menú tiene este tiempo
+        # Check whether any menu includes this meal time
         if not any(m.get(m_key) for m in menus):
             continue
 
         # 1. Section Header Row
         rows_to_render.append(("section_header", m_label))
 
-        # 2. Column Titles Row (Eq, Grupo, MENÚ 1..N)
+        # 2. Column Titles Row (Eq, Group, MENU 1..N)
         dish_titles = []
         for idx, m in enumerate(menus):
             meal_obj = m.get(m_key, {})
@@ -401,7 +401,7 @@ def _build_equivalencias_table(doc, menus: list):
 
         rows_to_render.append(("col_header", dish_titles))
 
-        # 3. Extraer grupos presentes en este tiempo de comida
+        # 3. Extract SMAE groups present in this meal time
         groups_in_meal = []
         for m in menus:
             meal_data = m.get(m_key, {})
@@ -414,7 +414,7 @@ def _build_equivalencias_table(doc, menus: list):
                             if g and g not in groups_in_meal:
                                 groups_in_meal.append(g)
 
-        # Fallback de grupos estándar según el tipo de comida
+        # Standard SMAE group fallback by meal type
         if not groups_in_meal:
             if "colacion" in m_key:
                 groups_in_meal = ["Frutas", "Verduras"]
@@ -425,7 +425,7 @@ def _build_equivalencias_table(doc, menus: list):
         standard_order = ["Cereales", "POA", "Grasas", "Frutas", "Verduras"]
         groups_in_meal.sort(key=lambda x: standard_order.index(x) if x in standard_order else 99)
 
-        # 4. Construir filas de grupos para este tiempo
+        # 4. Build group rows for this meal time
         for g_name in groups_in_meal:
             eq_val = ""
             m_descs = []
@@ -460,7 +460,7 @@ def _build_equivalencias_table(doc, menus: list):
 
             rows_to_render.append(("group_row", (eq_val, g_name, m_descs)))
 
-    # Crear tabla unificada en Word
+    # Create unified Word table
     table = doc.add_table(rows=len(rows_to_render), cols=num_cols)
     table.autofit = False
     _set_table_width(table, 14930)

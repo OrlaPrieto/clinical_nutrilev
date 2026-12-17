@@ -16,7 +16,7 @@
                 <p class="text-[9px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-widest">Evolución visual de tus últimos registros</p>
             </div>
             
-            <!-- Selectores de Métricas (Samsung Health Pill Style) -->
+            <!-- Metric Selectors (Samsung Health Pill Style) -->
             <div class="flex flex-wrap gap-2">
                 <!-- Peso Toggle -->
                 <button (click)="toggleMetric('weight'); $event.stopPropagation()"
@@ -36,7 +36,7 @@
                     Grasa
                 </button>
                 
-                <!-- Músculo Toggle -->
+                <!-- Muscle Toggle -->
                 <button (click)="toggleMetric('muscle'); $event.stopPropagation()"
                         [class]="activeMetrics().muscle 
                                  ? 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all bg-nutri-rose text-white shadow-lg shadow-nutri-rose/20'
@@ -47,7 +47,7 @@
             </div>
         </div>
         
-        <!-- Barra de Filtros y Líneas Temporales -->
+        <!-- Filter & Timeline Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 mb-6 bg-slate-50/50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 rounded-2xl relative z-10">
             <!-- Selector de Meses -->
             <div class="flex items-center gap-2">
@@ -61,7 +61,7 @@
                 </select>
             </div>
             
-            <!-- Selector de Límite -->
+            <!-- Limit Selector -->
             <div class="flex items-center gap-2">
                 <span class="text-[9px] font-black text-slate-400 dark:text-white/45 uppercase tracking-widest">Registros Visibles:</span>
                 <div class="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/5">
@@ -116,21 +116,21 @@
                             <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.15" />
                             <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
                         </linearGradient>
-                        <!-- Gradiente Músculo (Rose) -->
+                        <!-- Muscle Gradient (Rose) -->
                         <linearGradient id="gradient-muscle" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#D81B60" stop-opacity="0.15" />
                             <stop offset="100%" stop-color="#D81B60" stop-opacity="0" />
                         </linearGradient>
                     </defs>
                     
-                    <!-- Area under path (Solo si hay exactamente 1 métrica seleccionada para evitar saturación) -->
+                    <!-- Area under path (Only when exactly 1 metric is selected to avoid visual clutter) -->
                     @if (activeLines().length === 1) {
                         <path [attr.d]="activeLines()[0].path + ' L 400 100 L 0 100 Z'" 
                               [attr.fill]="'url(#gradient-' + activeLines()[0].key + ')'" 
                               class="animate-fade-in" />
                     }
                     
-                    <!-- Líneas Meta (Goal Target Lines) -->
+                    <!-- Goal Target Lines -->
                     @for (line of activeLines(); track line.key) {
                         @if (line.targetY !== null) {
                             <g class="opacity-70 transition-all duration-300">
@@ -168,11 +168,11 @@
                         }
                     }
 
-                    <!-- Puntos de Datos, Etiquetas y Tooltips -->
+                    <!-- Data Points, Labels, and Tooltips -->
                     @for (line of activeLines(); track line.key) {
                         @for (point of line.points; track point.date) {
                             <g class="animate-fade-up relative" [style.animation-delay]="$index * 50 + 'ms'">
-                                <!-- Etiqueta de valor (Solo si hay 1 sola métrica activa) -->
+                                <!-- Value label (Only when 1 metric is active) -->
                                 @if (activeLines().length === 1 && hoveredPoint()?.index !== $index) {
                                     <text [attr.x]="point.x" [attr.y]="point.y - 12" 
                                           text-anchor="middle" 
@@ -187,10 +187,10 @@
                                         class="fill-white dark:fill-[#0c0c0c] stroke-[3px] transition-all duration-300 cursor-pointer"
                                         [attr.stroke]="line.color" />
 
-                                <!-- Línea Guía Vertical y Tooltip (hover/click) -->
+                                <!-- Vertical Guide Line & Tooltip (hover/click) -->
                                 @if (hoveredPoint()?.index === $index && hoveredPoint()?.key === line.key) {
                                     
-                                    <!-- Línea Guía Vertical Dashed -->
+                                    <!-- Dashed Vertical Guide Line -->
                                     <line [attr.x1]="point.x" y1="-10" [attr.x2]="point.x" y2="105"
                                           class="stroke-slate-300 dark:stroke-white/25 pointer-events-none" stroke-dasharray="3 3" />
 
@@ -209,10 +209,10 @@
                                         </text>
                                     </g>
 
-                                    <!-- Detalle de Comparación (Comparativo) -->
+                                    <!-- Comparison Detail -->
                                     <g class="transition-all duration-300 pointer-events-none z-50">
                                         @if (point.y < 50) {
-                                            <!-- Puntero Triángulo (Abajo) -->
+                                            <!-- Triangle Pointer (Bottom) -->
                                             <polygon points="-5,8 0,3 5,8" 
                                                      [attr.transform]="'translate(' + point.x + ',' + (point.y + 8) + ')'"
                                                      [attr.fill]="line.color" />
@@ -250,7 +250,7 @@
                                                 }
                                             </text>
                                         } @else {
-                                            <!-- Puntero Triángulo (Arriba) -->
+                                            <!-- Triangle Pointer (Top) -->
                                             <polygon points="-5,-8 0,-3 5,-8" 
                                                      [attr.transform]="'translate(' + point.x + ',' + (point.y - 8) + ')'"
                                                      [attr.fill]="line.color" />
@@ -294,7 +294,7 @@
                         }
                     }
 
-                    <!-- Zonas de Detección Táctil Verticales (Optimizadas para Fácil Selección en Móvil/Táctil) -->
+                    <!-- Vertical Touch Hit Zones (Optimized for Easy Mobile/Touch Selection) -->
                     @if (activeLines().length > 0) {
                         @for (point of activeLines()[0].points; track point.date) {
                             <rect [attr.x]="point.x - (activeLines()[0].points.length > 1 ? 400 / (activeLines()[0].points.length - 1) : 400) / 2"

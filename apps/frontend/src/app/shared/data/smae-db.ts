@@ -54,8 +54,8 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Sandía picada', category: 'Frutas', emoji: '🍉', equivalentPortion: '1 taza (160g)', amountValue: 1, unit: 'taza', calories: 60, protein: 0, carbs: 15, fat: 0, tip: 'Muy hidratante y baja en densidad calórica.', gramsEquivalent: 160, subCategory: 'frutas', tags: ['sandia', 'fruta'] },
   { name: 'Toronja', category: 'Frutas', emoji: '🍊', equivalentPortion: '1 pieza mediana', amountValue: 1, unit: 'pieza', calories: 60, protein: 0, carbs: 15, fat: 0, tip: 'Sabor ligeramente amargo, excelente saciedad.', subCategory: 'frutas', tags: ['toronja', 'citrico', 'fruta'] },
 
-  // ==================== 🌾 CEREALES SIN GRASA ====================
-  // --- Panes, Tortillas y Galletas (Bases de sándwich, tacos o acompañamientos) ---
+  // ==================== 🌾 FAT-FREE GRAINS ====================
+  // --- Breads, Tortillas & Crackers (Sandwich bases, tacos, or sides) ---
   { name: 'Pan de caja integral', category: 'Cereales sin grasa', emoji: '🍞', equivalentPortion: '1 rebanada (25g)', amountValue: 1, unit: 'rebanada', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Busca opciones que declaren harina integral como primer ingrediente.', subCategory: 'pan_tortilla', tags: ['pan', 'integral', 'sandwich', 'tostada'] },
   { name: 'Pan de caja blanco o Bimbo', category: 'Cereales sin grasa', emoji: '🍞', equivalentPortion: '1 rebanada (25g)', amountValue: 1, unit: 'rebanada', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Ideal para sándwiches suaves.', subCategory: 'pan_tortilla', tags: ['pan', 'bimbo', 'sandwich', 'blanco'] },
   { name: 'Tortilla de maíz nixtamalizado', category: 'Cereales sin grasa', emoji: '🫓', equivalentPortion: '1 pieza (30g)', amountValue: 1, unit: 'pieza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Aporte excelente de calcio debido al proceso de nixtamalización.', subCategory: 'pan_tortilla', tags: ['tortilla', 'maiz', 'taco', 'wrap'] },
@@ -74,7 +74,7 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Amaranto natural tostado', category: 'Cereales sin grasa', emoji: '🌾', equivalentPortion: '1/4 taza (15g)', amountValue: 0.25, unit: 'taza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Excelente fuente de proteína vegetal de alta calidad.', gramsEquivalent: 15, subCategory: 'cereal_desayuno', tags: ['amaranto', 'cereal', 'desayuno'] },
   { name: 'Cereal de maíz sin azúcar (Corn Flakes)', category: 'Cereales sin grasa', emoji: '🥣', equivalentPortion: '1/2 taza (20g)', amountValue: 0.5, unit: 'taza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Hojuelas crujientes para mezclar con leche o yogurt.', subCategory: 'cereal_desayuno', tags: ['cereal', 'hojuelas', 'desayuno'] },
 
-  // --- Guarniciones de Almidón (Comida y Cena) ---
+  // --- Starchy Sides (Lunch & Dinner) ---
   { name: 'Arroz blanco o integral cocido', category: 'Cereales sin grasa', emoji: '🍚', equivalentPortion: '1/4 taza (50g)', amountValue: 0.25, unit: 'taza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Cocínalo al vapor con sal de mar, cebolla y ajo.', gramsEquivalent: 50, subCategory: 'guarnicion_almidon', tags: ['arroz', 'guarnicion', 'comida'] },
   { name: 'Pasta cocida (spaghetti, pluma, coditos)', category: 'Cereales sin grasa', emoji: '🍝', equivalentPortion: '1/3 taza (50g)', amountValue: 0.33, unit: 'taza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Cocínala "al dente" para reducir su índice glucémico.', gramsEquivalent: 50, subCategory: 'guarnicion_almidon', tags: ['pasta', 'spaghetti', 'coditos', 'guarnicion'] },
   { name: 'Papa cocida o al horno', category: 'Cereales sin grasa', emoji: '🥔', equivalentPortion: '1/2 pieza mediana (70g)', amountValue: 0.5, unit: 'pieza', calories: 70, protein: 2, carbs: 15, fat: 0, tip: 'Puedes comerla fría para generar almidón resistente benéfico.', subCategory: 'guarnicion_almidon', tags: ['papa', 'pure', 'guarnicion'] },
@@ -89,7 +89,7 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Habas cocidas', category: 'Leguminosas', emoji: '🍲', equivalentPortion: '1/2 taza (120g)', amountValue: 0.5, unit: 'taza', calories: 120, protein: 8, carbs: 20, fat: 1, tip: 'Tradicionales y muy nutritivas.', gramsEquivalent: 120, subCategory: 'leguminosas', tags: ['habas'] },
 
   // ==================== 🍗 ORIGEN ANIMAL (AOA) ====================
-  // --- Proteínas de Desayuno, Sándwich y Quesos Frescos ---
+  // --- Breakfast, Sandwich Proteins & Fresh Cheeses ---
   { name: 'Jamón de pechuga de pavo de calidad', category: 'AOA bajo en grasa', emoji: '🥓', equivalentPortion: '1 rebanada gruesa (25g)', amountValue: 1, unit: 'rebanada', calories: 55, protein: 7, carbs: 0, fat: 2, tip: 'Busca marcas que declaren >16% de proteína libre de almidones.', subCategory: 'desayuno_embutidos', tags: ['jamon', 'pavo', 'sandwich', 'desayuno'] },
   { name: 'Pechuga de pavo horneada en rebanadas', category: 'AOA muy bajo en grasa', emoji: '🥓', equivalentPortion: '2 rebanadas (30g)', amountValue: 2, unit: 'rebanadas', calories: 40, protein: 7, carbs: 0, fat: 1, tip: 'Corte magro y bajo en grasa.', subCategory: 'desayuno_embutidos', tags: ['pavo', 'pechuga', 'sandwich', 'embutido'] },
   { name: 'Huevo entero fresco', category: 'AOA bajo en grasa', emoji: '🥚', equivalentPortion: '1 pieza', amountValue: 1, unit: 'pieza', calories: 55, protein: 7, carbs: 0, fat: 3, tip: 'Contiene grasas saludables y colina en la yema.', subCategory: 'desayuno_embutidos', tags: ['huevo', 'desayuno', 'revuelto', 'estrellado'] },
@@ -115,7 +115,7 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Salchicha de pavo comercial', category: 'AOA alto en grasa', emoji: '🌭', equivalentPortion: '1 pieza', amountValue: 1, unit: 'pieza', calories: 100, protein: 7, carbs: 1, fat: 8, tip: 'Embutido procesado con alta concentración de sodio.', subCategory: 'quesos_grasos', tags: ['salchicha', 'embutido'] },
   { name: 'Chorizo de cerdo', category: 'AOA alto en grasa', emoji: '🥓', equivalentPortion: '15 gramos', amountValue: 15, unit: 'gramos', calories: 100, protein: 7, carbs: 0, fat: 8, tip: 'Usar únicamente en mínimas porciones para sazonar.', subCategory: 'quesos_grasos', tags: ['chorizo', 'embutido'] },
 
-  // ==================== 🥛 LÁCTEOS ====================
+  // ==================== 🥛 DAIRY ====================
   // --- Leches y Bebidas ---
   { name: 'Leche descremada (Light)', category: 'Lácteos descremados', emoji: '🥛', equivalentPortion: '1 taza (240ml)', amountValue: 1, unit: 'taza', calories: 95, protein: 9, carbs: 12, fat: 2, tip: 'Mismos nutrientes que la leche entera sin la grasa saturada.', gramsEquivalent: 240, subCategory: 'lacteos_liquidos', tags: ['leche', 'light', 'bebida'] },
   { name: 'Leche entera clásica', category: 'Lácteos enteros', emoji: '🥛', equivalentPortion: '1 taza (240ml)', amountValue: 1, unit: 'taza', calories: 150, protein: 9, carbs: 12, fat: 8, tip: 'Ideal para niños en crecimiento o pacientes en volumen.', gramsEquivalent: 240, subCategory: 'lacteos_liquidos', tags: ['leche', 'entera', 'bebida'] },
@@ -126,8 +126,8 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Yogurt natural entero o descremado sin azúcar', category: 'Lácteos enteros', emoji: '🥛', equivalentPortion: '1/2 taza (120g)', amountValue: 0.5, unit: 'taza', calories: 150, protein: 9, carbs: 12, fat: 8, tip: 'Textura cremosa y aporte balanceado.', gramsEquivalent: 120, subCategory: 'lacteos_solidos', tags: ['yogurt', 'natural', 'desayuno'] },
   { name: 'Kéfir natural sin azúcar', category: 'Lácteos descremados', emoji: '🥛', equivalentPortion: '1 taza (200g)', amountValue: 1, unit: 'taza', calories: 95, protein: 9, carbs: 10, fat: 2, tip: 'Excelente fuente de probióticos vivos para la salud digestiva.', gramsEquivalent: 200, subCategory: 'lacteos_solidos', tags: ['kefir', 'probiotico'] },
 
-  // ==================== 🥑 GRASAS SIN PROTEÍNA ====================
-  // --- Aderezos, Untables y Acompañamientos ---
+  // ==================== 🥑 PROTEIN-FREE FATS ====================
+  // --- Dressings, Spreads & Accompaniments ---
   { name: 'Aderezo ranch o cremoso bajo en grasa', category: 'Grasas sin proteína', emoji: '🥗', equivalentPortion: '1 cucharada sopera (15g)', amountValue: 1, unit: 'cucharada', calories: 45, protein: 0, carbs: 2, fat: 4, tip: 'Ideal para aderezar ensaladas o dipear verduras crujientes.', subCategory: 'aderezos_untables', tags: ['aderezo', 'ranch', 'cesar', 'ensalada', 'crema', 'untable'] },
   { name: 'Aderezo vinagreta italiana o balsámica', category: 'Grasas sin proteína', emoji: '🥗', equivalentPortion: '1 cucharada sopera (15ml)', amountValue: 1, unit: 'cucharada', calories: 45, protein: 0, carbs: 1, fat: 4.5, tip: 'A base de aceite y vinagre, da sabor sin aportar azúcares.', subCategory: 'aderezos_untables', tags: ['vinagreta', 'aderezo', 'balsamico', 'ensalada'] },
   { name: 'Mayonesa Light comercial', category: 'Grasas sin proteína', emoji: '🍯', equivalentPortion: '1 cucharada sopera (15g)', amountValue: 1, unit: 'cucharada', calories: 45, protein: 0, carbs: 3, fat: 4, tip: 'Reduce calorías en sándwiches o aderezos de atún.', subCategory: 'aderezos_untables', tags: ['mayonesa', 'untable', 'sandwich'] },
@@ -143,7 +143,7 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Mantequilla de vaca sin sal', category: 'Grasas sin proteína', emoji: '🧈', equivalentPortion: '1 cucharadita (5g)', amountValue: 1, unit: 'cucharadita', calories: 45, protein: 0, carbs: 0, fat: 5, tip: 'Grasa saturada de origen animal. Úsala con moderación.', subCategory: 'aceites_cocina', tags: ['mantequilla', 'cocina', 'untable'] },
   { name: 'Aceitunas verdes o negras', category: 'Grasas sin proteína', emoji: '🫒', equivalentPortion: '6 piezas medianas', amountValue: 6, unit: 'piezas', calories: 45, protein: 0, carbs: 1, fat: 5, tip: 'Aporte de grasas monoinsaturadas y sabor mediterráneo.', subCategory: 'frutos_grasos', tags: ['aceitunas', 'botana'] },
 
-  // ==================== 🥑 GRASAS CON PROTEÍNA ====================
+  // ==================== 🥑 FATS WITH PROTEIN ====================
   { name: 'Almendras naturales sueltas', category: 'Grasas con proteína', emoji: '🥜', equivalentPortion: '10 piezas', amountValue: 10, unit: 'piezas', calories: 70, protein: 3, carbs: 3, fat: 5, tip: 'Excelente colación alta en vitamina E y grasas cardioprotectoras.', subCategory: 'frutos_secos_semillas', tags: ['almendras', 'snack'] },
   { name: 'Nuez entera en mitades', category: 'Grasas con proteína', emoji: '🥜', equivalentPortion: '3 piezas enteras o 6 mitades', amountValue: 3, unit: 'piezas', calories: 70, protein: 3, carbs: 3, fat: 5, tip: 'Aporte extraordinario de ácidos grasos Omega-3 vegetales.', subCategory: 'frutos_secos_semillas', tags: ['nuez', 'nueces', 'snack'] },
   { name: 'Cacahuates naturales pelados', category: 'Grasas con proteína', emoji: '🥜', equivalentPortion: '14 piezas', amountValue: 14, unit: 'piezas', calories: 70, protein: 3, carbs: 3, fat: 5, tip: 'Evita versiones fritas, saladas o con coberturas crujientes.', subCategory: 'frutos_secos_semillas', tags: ['cacahuates', 'mani', 'snack'] },
@@ -153,7 +153,7 @@ export const SMAE_DATABASE: SmaeFood[] = [
   { name: 'Semillas de girasol tostadas', category: 'Grasas con proteína', emoji: '🌻', equivalentPortion: '1 cucharada sopera', amountValue: 1, unit: 'cucharada', calories: 70, protein: 3, carbs: 3, fat: 5, tip: 'Aporte crujiente para ensaladas.', subCategory: 'frutos_secos_semillas', tags: ['girasol', 'semillas'] },
   { name: 'Semillas de calabaza (pepitas)', category: 'Grasas con proteína', emoji: '🎃', equivalentPortion: '1 cucharada sopera', amountValue: 1, unit: 'cucharada', calories: 70, protein: 3, carbs: 3, fat: 5, tip: 'Ricas en zinc y magnesio vegetal.', subCategory: 'frutos_secos_semillas', tags: ['pepitas', 'calabaza', 'semillas'] },
 
-  // ==================== ☕ LIBRES DE ENERGÍA ====================
+  // ==================== ☕ ENERGY-FREE ====================
   { name: 'Café negro americano sin azúcar', category: 'Libres de energía', emoji: '☕', equivalentPortion: 'Ilimitado', amountValue: 1, unit: 'taza', calories: 2, protein: 0, carbs: 0, fat: 0, tip: 'No añadas azúcar ni cremas comerciales para mantenerlo libre.', subCategory: 'bebidas_libres', tags: ['cafe', 'bebida', 'libre'] },
   { name: 'Té o infusión herbal sin azúcar', category: 'Libres de energía', emoji: '🍵', equivalentPortion: 'Ilimitado', amountValue: 1, unit: 'taza', calories: 0, protein: 0, carbs: 0, fat: 0, tip: 'Manzanilla, verde, menta, etc. Deliciosos fríos o calientes.', subCategory: 'bebidas_libres', tags: ['te', 'infusion', 'libre'] },
   { name: 'Agua mineral gasificada', category: 'Libres de energía', emoji: '🥤', equivalentPortion: 'Ilimitado', amountValue: 1, unit: 'vaso', calories: 0, protein: 0, carbs: 0, fat: 0, tip: 'Excelente opción refrescante sin azúcares.', subCategory: 'bebidas_libres', tags: ['agua mineral', 'bebida', 'libre'] },

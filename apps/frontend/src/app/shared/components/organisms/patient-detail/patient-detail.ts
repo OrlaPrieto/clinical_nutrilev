@@ -583,7 +583,7 @@ export class PatientDetailComponent implements OnInit {
     try {
       const progressData = { ...this.newProgress() };
       
-      // Siempre asignar la fecha en la zona horaria de Chihuahua, Chihuahua México (UTC-6)
+      // Always assign the date in the Chihuahua, Mexico timezone (UTC-6)
       if (!progressData.date) {
         progressData.date = getChihuahuaNowISO();
       } else if (/^\d{4}-\d{2}-\d{2}$/.test(progressData.date)) {
@@ -591,7 +591,7 @@ export class PatientDetailComponent implements OnInit {
       }
       
       // Manejo estricto de paquetes de citas:
-      // Solo si hay paquete activo y aún no se ha concluido el total de citas del paquete
+      // Only if there is an active package and total appointments have not been reached yet
       if (p.plan_citas && Number(p.plan_citas) > 0) {
         const completed = Number(p.plan_citas_completadas || 0);
         const total = Number(p.plan_citas);
@@ -600,7 +600,7 @@ export class PatientDetailComponent implements OnInit {
           const nextCita = completed + 1;
           progressData.numero_cita = nextCita;
           
-          // Actualizar localmente y en el backend
+          // Update locally and on the backend
           p.plan_citas_completadas = nextCita;
           await this.patientService.addPatientEntry({
             email: p.email,
@@ -608,8 +608,8 @@ export class PatientDetailComponent implements OnInit {
             action: "update"
           });
         } else {
-          // El paquete ya concluyó (ej. 4 de 4): la consulta se guarda sin número de cita
-          // ya que el nutriólogo decidirá después si renueva, cambia de paquete o deja sin paquete.
+          // Package already completed (e.g. 4 of 4): save visit without appointment number
+          // so the nutritionist can later decide to renew, change, or remove the package.
           progressData.numero_cita = null;
         }
       } else {
@@ -624,7 +624,7 @@ export class PatientDetailComponent implements OnInit {
       this.resetNewProgress();
       await this.loadProgress();
       
-      this.saved.emit(); // Actualizar panel de expediente principal
+      this.saved.emit(); // Refresh main patient record panel
 
       this.analytics.logEvent('add_progress_entry', {
         patient_email: p.email,
@@ -947,7 +947,7 @@ export class PatientDetailComponent implements OnInit {
 
     this.isUploadingMenu.set(true);
     try {
-      // Limpiar menús anteriores solo si residen en Supabase Storage legado (R2 se gestiona en backend)
+      // Clean up previous menus only if stored in legacy Supabase Storage (R2 is managed on backend)
       const oldMenus = p.current_menus || [];
       if (oldMenus.length > 0) {
         const supabaseFilesToDelete = oldMenus

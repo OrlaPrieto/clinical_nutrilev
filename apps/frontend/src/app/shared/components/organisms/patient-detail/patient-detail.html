@@ -165,7 +165,7 @@
                             <span>Copiloto IA</span>
                         </button>
 
-                        <!-- Archivos Action -->
+                        <!-- Files Action -->
                         <button (click)="showMenuModal.set(true); highlightCopy.set(false)" 
                                 [disabled]="isUploadingMenu()"
                                 class="px-3.5 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-nutri-rose/40 text-nutri-text dark:text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer">
@@ -434,7 +434,7 @@
             </div>
         }
 
-        <!-- Tab 1: Clínica / Antecedentes Compacto -->
+        <!-- Tab 1: Clinical / Medical History (Compact) -->
         @if (activeTab() === 1) {
             <div class="space-y-3.5 sm:space-y-4 md:space-y-6 animate-fade-up pb-6">
                 <!-- Mobile Compact 2-Col Weight References -->
@@ -648,7 +648,7 @@
             </div>
         }
 
-    <!-- Tab 3: Nutrición Compacto -->
+    <!-- Tab 3: Nutrition (Compact) -->
     @if (activeTab() === 3) {
             <div class="space-y-3.5 sm:space-y-6 animate-fade-up pb-6">
                 <!-- Mobile Compact AI Copilot Bar (1-line) -->
@@ -729,7 +729,7 @@
                                 </p>
                             </div>
 
-                            <!-- Evita -->
+                            <!-- Dislikes / Avoids -->
                             <div class="rounded-xl px-3 py-2 bg-rose-50/70 dark:bg-rose-500/[0.07] border border-rose-200/70 dark:border-rose-500/20">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 block">Evita</span>
                                 <p class="text-xs font-semibold text-nutri-text dark:text-slate-100 leading-snug mt-0.5">
@@ -830,7 +830,7 @@
                         </div>
                     </div>
 
-                    <!-- Column 2: Logística / Compra (Less Important) -->
+                    <!-- Column 2: Logistics / Shopping (Less Important) -->
                     <div class="lg:col-span-1 bg-white dark:bg-[#111111] p-6 rounded-3xl border border-nutri-rose/5 dark:border-white/5 shadow-sm space-y-4 flex flex-col justify-center transition-colors">
                         <div class="space-y-4">
                                 <app-m-detail-field
@@ -1007,10 +1007,10 @@
                         </div>
                     </div>
 
-                    <!-- Grid Principal de Datos -->
+                    <!-- Main Data Grid -->
                     <div class="space-y-4 md:space-y-8">
                         
-                        <!-- Grupo 1: Composición Corporal General -->
+                        <!-- Group 1: General Body Composition -->
                         <div class="space-y-2.5 md:space-y-4">
                             <div class="flex items-center gap-2 border-l-2 border-nutri-rose pl-3">
                                 <span class="text-[10px] font-black text-nutri-rose uppercase tracking-widest">Composición Corporal General</span>
@@ -1030,7 +1030,7 @@
                                     <app-a-input type="number" [showSpinner]="false" [value]="newProgress().agua_corporal" (valueChange)="updateProgressField('agua_corporal', $event)" placeholder="00.0" inputClass="!h-9 md:!h-10 !bg-nutri-bg dark:!bg-white/5 !rounded-xl !text-xs !font-bold" [dimmed]="hasHistory() && !changedFields()['agua_corporal']"></app-a-input>
                                 </div>
 
-                                <!-- Proteínas (kg) -->
+                                <!-- Protein (kg) -->
                                 <div class="space-y-0.5 md:space-y-1">
                                     <div class="flex items-center justify-between ml-1">
                                         <label class="text-[8px] font-bold text-nutri-text/40 uppercase">Proteínas (kg)</label>
@@ -1086,7 +1086,7 @@
                                     <app-a-input type="number" [showSpinner]="false" [value]="newProgress().weight" (valueChange)="updateProgressField('weight', $event)" placeholder="00.0" inputClass="!h-9 md:!h-10 !bg-nutri-bg dark:!bg-white/5 !rounded-xl !text-xs !font-bold" [dimmed]="hasHistory() && !changedFields()['weight']"></app-a-input>
                                 </div>
 
-                                <!-- M. Esquelético (kg) -->
+                                <!-- Skeletal Muscle (kg) -->
                                 <div class="space-y-0.5 md:space-y-1">
                                     <div class="flex items-center justify-between ml-1">
                                         <label class="text-[8px] font-bold text-nutri-text/40 uppercase">M. Esquelético (kg)</label>
@@ -1377,7 +1377,7 @@
                                         <app-a-input type="number" [showSpinner]="false" [value]="newProgress().cadera" (valueChange)="updateProgressField('cadera', $event)" placeholder="Cadera" inputClass="!h-9 !bg-white dark:!bg-white/5 !rounded-lg !text-[10px] !font-bold" [dimmed]="hasHistory() && !changedFields()['cadera']"></app-a-input>
                                     </div>
 
-                                    <!-- Presión Art. -->
+                                    <!-- Blood Pressure -->
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between text-[7px] font-bold text-purple-400/80 px-1">
                                             <span>Presión Art.</span>
@@ -1399,7 +1399,7 @@
                                         <app-a-input type="number" [showSpinner]="false" [value]="newProgress().pulso" (valueChange)="updateProgressField('pulso', $event)" placeholder="Pulso" inputClass="!h-9 !bg-white dark:!bg-white/5 !rounded-lg !text-[10px] !font-bold" [dimmed]="hasHistory() && !changedFields()['pulso']"></app-a-input>
                                     </div>
                                     
-                                    <!-- Pliegue Cutáneo -->
+                                    <!-- Skinfold -->
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between text-[7px] font-bold text-purple-400/80 px-1">
                                             <span>Pliegue Cutáneo</span>
@@ -1413,7 +1413,7 @@
                             </div>
                         </div>
 
-                        <!-- Paquete de Citas de Seguimiento (Solo si tiene paquete de pago activo) -->
+                        <!-- Follow-up Appointment Package (Only if an active paid package exists) -->
                         @if (patient()?.plan_citas) {
                             <div class="bg-nutri-bg/25 dark:bg-white/[0.02] p-5 rounded-[1.5rem] border border-nutri-rose/5 dark:border-white/5 space-y-3 transition-colors">
                                 <div class="flex items-center justify-between">
@@ -1453,7 +1453,7 @@
                             <textarea [(ngModel)]="newProgress().notes" class="w-full bg-nutri-bg dark:bg-white/5 dark:text-slate-200 rounded-2xl px-4 py-3 text-xs font-medium border-none outline-none focus:ring-2 focus:ring-nutri-rose/10 resize-none h-20" placeholder="Anotaciones adicionales sobre la evolución del paciente..."></textarea>
                         </div>
 
-                        <!-- Botón principal para guardar al final del formulario -->
+                        <!-- Primary save button at the bottom of the form -->
                         <div class="flex justify-end pt-2">
                             <app-a-button (onClick)="addProgressRecord()" [disabled]="addingProgress() || !newProgress().weight" [loading]="addingProgress()"
                                         label="Guardar Registro" variant="primary" size="md"
@@ -1485,7 +1485,7 @@
             </div>
         }
 
-        <!-- Tab 5: Control de Glucosa (Registro del Paciente) -->
+        <!-- Tab 5: Glucose Tracking (Patient Log) -->
         @if (activeTab() === 5) {
             <div class="space-y-4 animate-fade-up">
                 <div class="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-white dark:bg-[#111111] border border-nutri-rose/10 dark:border-white/5 shadow-sm space-y-4">
@@ -1535,7 +1535,7 @@
             </div>
         }
 
-        <!-- Tab 6: Bitácora de Notas Clínicas (Timeline) -->
+        <!-- Tab 6: Clinical Notes Log (Timeline) -->
         @if (activeTab() === 6) {
             <div class="space-y-4 animate-fade-up h-full flex flex-col">
                 <!-- Header / Counter -->
@@ -1616,7 +1616,7 @@
                                       class="w-full bg-slate-50 dark:bg-white/5 rounded-2xl p-3 text-xs sm:text-sm outline-none border border-slate-200 dark:border-white/10 focus:border-nutri-rose focus:ring-2 focus:ring-nutri-rose/10 text-slate-800 dark:text-slate-100 resize-none transition-all"></textarea>
                         </div>
 
-                        <!-- Guardar Button -->
+                        <!-- Save Button -->
                         <button type="button"
                                 (click)="addQuickNote()"
                                 [disabled]="isSavingNote() || !newNoteText().trim()"
@@ -1851,7 +1851,7 @@
 
 
 
-    <!-- Modal de Gestión de Archivos -->
+    <!-- File Management Modal -->
     @if (showMenuModal()) {
         <div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 dark:bg-black/80 backdrop-blur-md animate-fade-in"
              (click)="showMenuModal.set(false)">
@@ -1953,7 +1953,7 @@
         </div>
     }
 
-    <!-- Modal de Confirmación de Borrado de Progreso -->
+    <!-- Delete Progress Confirmation Modal -->
     @if (showDeleteProgressConfirm()) {
         <div class="fixed inset-0 z-[250] flex flex-col justify-end md:items-center md:justify-center p-0 md:p-4 bg-nutri-text/60 dark:bg-black/60 backdrop-blur-md animate-fade-in"
              (click)="cancelDeleteProgress()">
@@ -1980,7 +1980,7 @@
         </div>
     }
 
-    <!-- Modal de Vinculación de Cita -->
+    <!-- Link Appointment Modal -->
     @if (showLinkCitaConfirm()) {
         <div class="fixed inset-0 z-[1000] flex flex-col justify-end md:items-center md:justify-center p-0 md:p-4 bg-nutri-text/60 dark:bg-black/60 backdrop-blur-md animate-fade-in"
             (click)="showLinkCitaConfirm.set(false)">

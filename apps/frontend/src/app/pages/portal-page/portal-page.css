@@ -62,12 +62,12 @@
   }
 }
 
-/* Transición sincronizada para la barra lateral y el contenido principal */
+/* Synchronized transition for sidebar and main content */
 aside, .flex-1 {
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-color 0.3s ease;
 }
 
-/* Animación para abrir secciones de acordeón suavemente */
+/* Smooth animation for opening accordion sections */
 .animate-slide-down {
   animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -129,7 +129,7 @@ aside, .flex-1 {
   40%, 60% { transform: rotate(90deg); }
 }
 
-/* Muestra el bloqueo de rotación solo en dispositivos móviles/tablets (<1024px) en horizontal */
+/* Show orientation lock only on mobile/tablet devices (<1024px) in landscape */
 @media (max-width: 1024px) and (orientation: landscape) {
   .orientation-lock-overlay {
     display: flex !important;

@@ -167,7 +167,7 @@
         </span>
       </div>
 
-      <!-- TEMPLATE 1: PODIO DEL MES (Matches Mockup 1080x1350 & Story 1080x1920) -->
+      <!-- TEMPLATE 1: MONTHLY PODIUM (Matches Mockup 1080x1350 & Story 1080x1920) -->
       @if (d.template === 'podium') {
         <div class="flex-1 flex flex-col justify-between" style="padding-top: 44px;">
           <h2 style="font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 80px; line-height: 1.04; letter-spacing: -0.03em; color: #2B2420; margin: 0;">
@@ -232,7 +232,7 @@
         </div>
       }
 
-      <!-- TEMPLATE 2: ANTES Y DESPUÉS (TRANSFORMACIÓN) -->
+      <!-- TEMPLATE 2: BEFORE & AFTER (TRANSFORMATION) -->
       @if (d.template === 'transformation' && d.transformation; as tr) {
         <div class="flex-1 flex flex-col justify-center" style="gap: 44px;">
           <span style="font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #C81E57; text-transform: uppercase;">
@@ -272,7 +272,7 @@
         </div>
       }
 
-      <!-- TEMPLATE 4: RESUMEN DEL MES -->
+      <!-- TEMPLATE 4: MONTHLY SUMMARY -->
       @if (d.template === 'summary' && d.summary; as sm) {
         <div class="flex-1 flex flex-col justify-center" style="gap: 48px;">
           <span style="font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #C81E57; text-transform: uppercase;">

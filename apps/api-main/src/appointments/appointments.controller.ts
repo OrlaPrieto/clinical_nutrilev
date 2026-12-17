@@ -194,7 +194,7 @@ export class AppointmentsController {
       const event = await this.calendarService.getEvent(eventId);
       this.assertEventOwnership(event, req);
 
-      // Regla de color para cancelar es siempre Rojo '11' (Tomate)
+      // Cancellation color rule is always Tomato/Red ('11')
       await this.calendarService.updateEventColor(eventId, '11');
       this.logger.log(`[Appointments] Appointment cancelled/rejected by patient: ${email} (EventID: ${eventId})`);
       return { success: true, status: 'cancelled', colorId: '11' };

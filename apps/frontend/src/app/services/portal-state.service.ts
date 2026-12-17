@@ -331,7 +331,7 @@ export class PortalStateService {
         this.titleService.setTitle(`Portal de ${currentPatient.nombre} - Nutrilev`);
         this.progress.set(history || []);
 
-        // Filtrar citas si el paciente ya completó citas previas en la misma fecha
+        // Filter out appointments if the patient already completed earlier visits on the same date
         let effectiveApt = apt;
         if (apt && apt.upcomingAppointments && apt.upcomingAppointments.length > 0) {
           const completedCount = Number(currentPatient?.plan_citas_completadas || 0);

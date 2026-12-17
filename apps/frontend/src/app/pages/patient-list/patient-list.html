@@ -164,7 +164,7 @@
                 }
             </div>
 
-            <!-- Table Footer (Pagination - Desktop only; mobile uses progressive "Cargar más") -->
+            <!-- Table Footer (Pagination - Desktop only; mobile uses progressive "Load more") -->
             @if (!loading() && filteredPatients().length > 0) {
             <div class="hidden lg:flex flex-initial items-center justify-between gap-3 sm:gap-6 p-3 sm:p-6 bg-nutri-rose/[0.02] dark:bg-white/[0.02] border-t border-nutri-rose/10 dark:border-white/10 transition-colors">
                 <div class="hidden md:flex items-center gap-6">
@@ -278,7 +278,7 @@
 
 <!-- Modals -->
 
-<!-- Modal: Confirmar Cierre de Sesión Móvil/Desktop -->
+<!-- Modal: Confirm Mobile/Desktop Sign Out -->
 @if (showLogoutConfirmModal()) {
 <div class="fixed inset-0 z-[150] flex flex-col justify-end md:items-center md:justify-center p-0 md:p-4 bg-nutri-text/60 dark:bg-black/60 backdrop-blur-md animate-fade-in"
     (click)="closeLogoutConfirm()">
@@ -345,7 +345,7 @@
 </div>
 }
 
-<!-- Modal Rápido: Objetivo del Paciente -->
+<!-- Quick Modal: Patient Goal -->
 @if (showQuickObjetivoModal() && quickEditPatient()) {
 <div class="fixed inset-0 z-[150] flex flex-col justify-end md:items-center md:justify-center p-0 md:p-4 bg-nutri-text/60 dark:bg-black/60 backdrop-blur-md animate-fade-in"
     (click)="closeQuickEdit()">
@@ -367,7 +367,7 @@
             </button>
         </div>
 
-        <!-- Tarjetas de Selección de Objetivo -->
+        <!-- Goal Selection Cards -->
         <div class="space-y-2.5 text-left">
             <label class="text-[10px] font-bold text-nutri-text/40 dark:text-slate-500 uppercase tracking-wider block">Objetivo Principal</label>
             <div class="grid grid-cols-3 gap-3">
@@ -391,7 +391,7 @@
                     <span class="text-[10px] font-bold uppercase tracking-wider">Bajar Grasa</span>
                 </div>
 
-                <!-- Subir Músculo Card -->
+                <!-- Gain Muscle Card -->
                 <div (click)="quickEditPatient().meta_objetivo = 'subir_musculo'" 
                      class="flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all cursor-pointer select-none text-center gap-1.5 group hover:scale-[1.02] active:scale-95 duration-200"
                      [ngClass]="quickEditPatient().meta_objetivo === 'subir_musculo' 
@@ -403,7 +403,7 @@
             </div>
         </div>
 
-        <!-- Parámetros numéricos -->
+        <!-- Numeric Parameters -->
         <div class="grid grid-cols-2 gap-4 text-left">
             <div class="space-y-1">
                 <label class="text-[9px] font-bold text-nutri-text/40 dark:text-slate-500 uppercase tracking-wider block">Peso Habitual (kg)</label>
@@ -436,7 +436,7 @@
 </div>
 }
 
-<!-- Modal Rápido: Plan de Pagos / Paquete de Citas -->
+<!-- Quick Modal: Payment Plan / Appointment Package -->
 @if (showQuickPaqueteModal() && quickEditPatient()) {
 <div class="fixed inset-0 z-[150] flex flex-col justify-end md:items-center md:justify-center p-0 md:p-4 bg-nutri-text/60 dark:bg-black/60 backdrop-blur-md animate-fade-in"
     (click)="closeQuickEdit()">

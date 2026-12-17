@@ -7,7 +7,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
-    await authService.ready; // Esperar a que Supabase recupere la sesión
+    await authService.ready; // Wait for Supabase to restore the session
     
     // If logged in but role is missing, wait for it
     if (authService.isLoggedIn() && !authService.userRole()) {

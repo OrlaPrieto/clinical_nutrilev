@@ -130,7 +130,7 @@ export const FREE_CONDIMENTS_DATABASE: FreeCondiment[] = [
     tip: 'Utiliza una mínima cantidad para dar complejidad aromática a caldos o infusiones.' 
   },
 
-  // ==================== 🍋 LÍQUIDOS Y ADEREZOS ====================
+  // ==================== 🍋 LIQUIDS & DRESSINGS ====================
   { 
     name: 'Limón fresco', 
     category: 'Líquidos y Aderezos', 

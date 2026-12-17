@@ -44,7 +44,7 @@ def is_section_banner(table) -> Optional[str]:
     return None
 
 def is_dish_card(table) -> bool:
-    """Tabla de 2 columnas, 1 fila, donde C1 empieza con 'MENÚ N'"""
+    """2-column, 1-row table where C1 starts with 'MENÚ N'."""
     if len(table.rows) != 1 or len(table.columns) != 2:
         return False
     c1 = table.rows[0].cells[1].text.strip()

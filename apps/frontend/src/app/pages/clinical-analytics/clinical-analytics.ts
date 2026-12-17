@@ -67,7 +67,7 @@ export class ClinicalAnalyticsPage implements OnInit {
   activeView = signal<AnalyticsTab>('gestion');
   overview = signal<any | null>(null);
 
-  // Phase 3 (Gestión) state
+  // Phase 3 (Management) state
   tableFilter = signal<PatientTableFilter>('all');
   searchTerm = signal<string>('');
   sortColumn = signal<PatientSortColumn>('priority');

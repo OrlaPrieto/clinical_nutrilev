@@ -220,7 +220,7 @@
 
                                 <div class="h-6 w-px bg-nutri-rose/10 dark:bg-white/10"></div>
 
-                                <!-- Músculo -->
+                                <!-- Muscle -->
                                 <div class="flex flex-col items-center min-w-[42px]">
                                     <span class="text-[7.5px] font-black text-nutri-text/30 dark:text-slate-500 uppercase tracking-wider mb-0.5">Músculo</span>
                                     <div class="flex items-baseline gap-0.5">
@@ -348,7 +348,7 @@
             </div>
         }
 
-        <!-- Cargar más button -->
+        <!-- Load more button -->
         @if (history().length > visibleCount()) {
             <div class="flex justify-center pt-4 pb-2">
                 <button (click)="loadMore()" 
@@ -710,7 +710,7 @@
                             </div>
                         }
  
-                        <!-- Paquete de Citas de Seguimiento (Solo si el paciente tiene paquete activo) -->
+                        <!-- Follow-up Appointment Package (Only if the patient has an active package) -->
                         @if (patient()?.plan_citas) {
                             <div class="bg-slate-50 dark:bg-white/[0.02] rounded-2xl border border-slate-100 dark:border-white/5 p-5 space-y-3 transition-colors">
                                 <div class="flex items-center justify-between">

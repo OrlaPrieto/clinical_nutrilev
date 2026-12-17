@@ -35,7 +35,7 @@ function parseSafeDate(raw: string | Date | null | undefined): Date | null {
   if (typeof raw === 'string') {
     const trimmed = raw.trim();
     if (!trimmed) return null;
-    // Manejar formato 'YYYY-MM-DD' o medianoche UTC 'YYYY-MM-DDT00:00:00...' para evitar desfase de zona horaria
+    // Handle 'YYYY-MM-DD' or UTC midnight 'YYYY-MM-DDT00:00:00...' to prevent timezone drift
     if (/^\d{4}-\d{2}-\d{2}(T00:00:00)?/.test(trimmed)) {
       const [y, m, d] = trimmed.substring(0, 10).split('-').map(Number);
       return new Date(y, m - 1, d, 12, 0, 0);
@@ -99,7 +99,7 @@ export class AppointmentCardComponent {
     const total = this.totalPlanCitas();
     const completed = this.completedPlanCitas();
     if (total <= 1) return completed > 0 ? 100 : 0;
-    // Ancho porcentual que conecta hasta el nodo actual
+    // Percentage width connecting up to the current node
     return Math.min(100, Math.max(0, (completed / (total - 1)) * 100));
   });
 
@@ -125,7 +125,7 @@ export class AppointmentCardComponent {
 
     const completedCount = this.completedPlanCitas();
     
-    // Historial ordenado cronológicamente (más antiguo al más reciente)
+    // History sorted chronologically (oldest to newest)
     const sortedHistory = [...this.progressHistory()]
       .filter(p => p.date || (p as any).created_at)
       .sort((a, b) => {
@@ -134,18 +134,18 @@ export class AppointmentCardComponent {
         return da - db;
       });
 
-    // Los 'completedCount' registros más recientes del historial corresponden al paquete activo actual:
+    // The 'completedCount' most recent history records belong to the current active package:
     const activePackageHistory = sortedHistory.slice(-completedCount);
 
-    // Mapear registros de progreso para las citas completadas del paquete actual:
+    // Map progress records to completed appointments in the current package:
     const packageProgressRecords: (PatientProgress | undefined)[] = [];
     for (let i = 1; i <= completedCount; i++) {
-      // Buscar primero si en el historial del paquete activo hay un registro con numero_cita = i explícito
+      // First check if the active package history has an explicit record with numero_cita = i
       const explicitProg = activePackageHistory.find(p => Number(p.numero_cita) === i);
       packageProgressRecords[i - 1] = explicitProg || activePackageHistory[i - 1];
     }
 
-    // Obtener la fecha del día de la última cita completada para evitar que la siguiente cita tome el mismo día ya asistido
+    // Get the date of the last completed appointment so the next one does not match the same attended day
     let latestCompletedDayKey: string | null = null;
     if (completedCount > 0) {
       const lastCompletedRecord = packageProgressRecords.filter(Boolean).pop();
@@ -160,7 +160,7 @@ export class AppointmentCardComponent {
 
     const nextApt = this.nextAppointment();
     
-    // Obtener lista completa de citas próximas agendadas en Google Calendar (ordenadas por fecha de inicio)
+    // Get full list of upcoming appointments scheduled in Google Calendar (sorted by start date)
     const allUpcoming = (nextApt?.upcomingAppointments && nextApt.upcomingAppointments.length > 0)
       ? nextApt.upcomingAppointments
       : (nextApt?.hasAppointment && nextApt?.start ? [nextApt] : []);
@@ -172,7 +172,7 @@ export class AppointmentCardComponent {
           const aptDate = parseSafeDate(apt.start);
           if (aptDate) {
             const aptDayKey = getDayKey(aptDate);
-            // La cita siguiente en el calendario debe ser en días posteriores a la cita completada
+            // The next calendar appointment must fall on a day after the last completed appointment
             if (aptDayKey <= latestCompletedDayKey) {
               return false;
             }
@@ -186,10 +186,10 @@ export class AppointmentCardComponent {
         return da - db;
       });
 
-    // Determinar fecha ancla para proyectar las citas tentativas que falten agendar:
-    // 1) Si hay citas agendadas en calendario, usar la fecha de la ÚLTIMA cita agendada
-    // 2) Si no hay citas agendadas pero hay historial completado, usar la fecha de la última consulta completada
-    // 3) Si no hay nada, usar la fecha de creación del menú o la fecha de hoy
+    // Determine anchor date to project remaining unscheduled tentative appointments:
+    // 1) If there are scheduled calendar appointments, use the LAST scheduled appointment date
+    // 2) If none are scheduled but completed history exists, use the last completed visit date
+    // 3) Otherwise, fall back to the menu creation date or today's date
     let lastAnchorDate: Date;
     let lastAnchorSessionIndex = completedCount;
 
@@ -243,10 +243,10 @@ export class AppointmentCardComponent {
           weight: prog?.weight
         });
       } else {
-        // Cita futura del paquete: revisar si ya está agendada en Google Calendar
+        // Future package appointment: check if it is already scheduled in Google Calendar
         const upcomingIndex = i - completedCount - 1;
         if (upcomingIndex < validUpcoming.length) {
-          // Sesión encontrada en Google Calendar
+          // Session found in Google Calendar
           const apt = validUpcoming[upcomingIndex];
           const aptDate = parseSafeDate(apt.start);
           const hasTime = apt.start ? (apt.start.includes('T') || apt.start.includes(':')) : false;
@@ -275,7 +275,7 @@ export class AppointmentCardComponent {
             isNextActive: isFirstNext
           });
         } else {
-          // Citas no agendadas aún: calcular fecha tentativa proyectada a partir de la última fecha real
+          // Unscheduled appointments: project tentative date from the last real date
           const intervalDays = this.menuDurationDays();
           const stepsFromAnchor = i - lastAnchorSessionIndex;
           const daysToAdd = Math.max(1, stepsFromAnchor) * intervalDays;

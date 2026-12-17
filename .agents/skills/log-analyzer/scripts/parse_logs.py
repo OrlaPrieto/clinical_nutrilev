@@ -173,10 +173,10 @@ def analyze_logs(log_content):
         if m_push:
             if m_push.group(1):
                 name, email, time_info = m_push.group(1), m_push.group(2), m_push.group(3)
-                push_notifs.append({"name": name, "email": email, "type": "Recordatorio 30m", "detail": f"Cita a las {time_info}"})
+                push_notifs.append({"name": name, "email": email, "type": "30m Reminder", "detail": f"Appointment at {time_info}"})
             else:
                 name, email, detail = m_push.group(4), m_push.group(5), m_push.group(6)
-                push_notifs.append({"name": name, "email": email, "type": "Recordatorio Diario", "detail": detail})
+                push_notifs.append({"name": name, "email": email, "type": "Daily Reminder", "detail": detail})
 
         # 9. Calendar skipped events
         m_skip = skip_event_re.search(line)
@@ -191,37 +191,37 @@ def analyze_logs(log_content):
             db_errors.append(email)
 
     # Output formatting as Markdown
-    print("## 📊 Análisis de Logs y Telemetría del Sistema\n")
+    print("## 📊 System Logs & Telemetry Analysis\n")
     
     # 1. AI Menu Table
-    print("### 📧 Actividad de Menús IA por Paciente")
-    print("| Correo Electrónico | PDFs Subidos | Menú IA Generado (Cache MISS) | Visualizaciones (MISS + HIT) |")
+    print("### 📧 AI Menu Activity by Patient")
+    print("| Email | PDFs Uploaded | AI Menu Generated (Cache MISS) | Views (MISS + HIT) |")
     print("| :--- | :---: | :---: | :---: |")
     all_menu_emails = set(list(uploads_by_email.keys()) + list(generations_by_email.keys()) + list(views_by_email.keys()))
     if not all_menu_emails:
-        print("| *Ningún evento de menú detectado* | - | - | - |")
+        print("| *No menu events detected* | - | - | - |")
     else:
         for email in sorted(all_menu_emails):
             ups = uploads_by_email.get(email, 0)
             gens = generations_by_email.get(email, 0)
             views = views_by_email.get(email, 0)
-            gen_str = f"Sí ({gens})" if gens > 0 else "No"
+            gen_str = f"Yes ({gens})" if gens > 0 else "No"
             print(f"| {email} | {ups} | {gen_str} | {views} |")
     print()
 
     # 2. AI Metrics
     if ai_durations:
         avg_time = sum(ai_durations) / len(ai_durations)
-        print("### ⚡ Métricas de Rendimiento de IA (Model Latency)")
-        print(f"- **Total de parseos de menú por IA:** {len(ai_durations)}")
-        print(f"- **Latencia de parseo promedio (Gemini):** `{avg_time:.2f}` segundos")
-        print(f"- **Rango de latencias:** `{min(ai_durations):.2f}s` (mín) a `{max(ai_durations):.2f}s` (máx)")
+        print("### ⚡ AI Performance Metrics (Model Latency)")
+        print(f"- **Total AI menu parses:** {len(ai_durations)}")
+        print(f"- **Average parse latency (Gemini):** `{avg_time:.2f}` seconds")
+        print(f"- **Latency range:** `{min(ai_durations):.2f}s` (min) to `{max(ai_durations):.2f}s` (max)")
         print()
 
     # 3. Auth Actions Table
     if auth_actions:
-        print("### 🔑 Actividad de Autenticación y Accesos")
-        print("| Correo Electrónico | Solicitudes Magic Link | Logins Completados | Roles Solicitados | Contraseñas Restablecidas |")
+        print("### 🔑 Authentication & Access Activity")
+        print("| Email | Magic Link Requests | Completed Logins | Role Lookups | Password Resets |")
         print("| :--- | :---: | :---: | :---: | :---: |")
         for email, acts in sorted(auth_actions.items()):
             print(f"| {email} | {acts['magic']} | {acts['login']} | {acts['role']} | {acts['reset']} |")
@@ -229,8 +229,8 @@ def analyze_logs(log_content):
 
     # 4. Appointments Table
     if appointment_actions:
-        print("### 📅 Acciones de Citas por Pacientes")
-        print("| Correo Electrónico | Citas Confirmadas | Citas Canceladas / Rechazadas |")
+        print("### 📅 Patient Appointment Actions")
+        print("| Email | Confirmed Appointments | Cancelled / Rejected Appointments |")
         print("| :--- | :---: | :---: |")
         for email, acts in sorted(appointment_actions.items()):
             print(f"| {email} | {acts['confirm']} | {acts['cancel']} |")
@@ -238,8 +238,8 @@ def analyze_logs(log_content):
 
     # 5. Push Subscriptions Table
     if push_subscriptions:
-        print("### 🔔 Nuevas Suscripciones Push Web")
-        print("| Correo Electrónico | Suscripciones Registradas / Actualizadas |")
+        print("### 🔔 New Web Push Subscriptions")
+        print("| Email | Registered / Updated Subscriptions |")
         print("| :--- | :---: |")
         for email, count in sorted(push_subscriptions.items()):
             print(f"| {email} | {count} |")
@@ -247,41 +247,41 @@ def analyze_logs(log_content):
 
     # 6. Patient Progress Table
     if progress_updates:
-        print("### 🏋️ Actividad de Medidas Corporales y Progreso")
-        print("| ID del Paciente | Medidas Añadidas | Medidas Modificadas | Medidas Eliminadas |")
+        print("### 🏋️ Body Measurements & Progress Activity")
+        print("| Patient ID | Measurements Added | Measurements Updated | Measurements Deleted |")
         print("| :--- | :---: | :---: | :---: |")
         for pid, acts in sorted(progress_updates.items()):
             print(f"| {pid} | {acts['add']} | {acts['upd']} | {acts['del']} |")
         print()
 
     # 7. Push Notification Summary
-    print("### 📲 Notificaciones Push Enviadas")
-    print("| Nombre | Correo Electrónico | Tipo de Notificación | Detalle |")
+    print("### 📲 Sent Push Notifications")
+    print("| Name | Email | Notification Type | Detail |")
     print("| :--- | :--- | :--- | :--- |")
     if not push_notifs:
-        print("| *Ninguna notificación enviada* | - | - | - |")
+        print("| *No notifications sent* | - | - | - |")
     else:
         for notif in push_notifs:
             print(f"| {notif['name']} | {notif['email']} | {notif['type']} | {notif['detail']} |")
     print()
 
     # 8. Skipped & Missing events Summary
-    print("### ⚠️ Eventos Omitidos y Advertencias de DB")
+    print("### ⚠️ Skipped Events & DB Warnings")
     if skipped_events:
-        print("#### Eventos del Calendario Omitidos:")
+        print("#### Skipped Calendar Events:")
         skips_counts = {}
         for ev in skipped_events:
             key = (ev['event'], ev['reason'])
             skips_counts[key] = skips_counts.get(key, 0) + 1
         for (event, reason), count in skips_counts.items():
-            multiplier = f" (x{count} veces)" if count > 1 else ""
-            print(f"- Evento **\"{event}\"** omitido porque: *{reason}*{multiplier}")
+            multiplier = f" (x{count} times)" if count > 1 else ""
+            print(f"- Event **\"{event}\"** skipped because: *{reason}*{multiplier}")
     if db_errors:
-        print("\n#### Pacientes no encontrados en Base de Datos:")
+        print("\n#### Patients Not Found in Database:")
         for email in sorted(set(db_errors)):
-            print(f"- Correo: `{email}`")
+            print(f"- Email: `{email}`")
     if not skipped_events and not db_errors:
-        print("*No se encontraron advertencias ni eventos omitidos.*")
+        print("*No warnings or skipped events found.*")
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):

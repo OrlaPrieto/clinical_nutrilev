@@ -129,7 +129,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     const diffX = touchEndX - this.touchStartX;
     const diffY = touchEndY - this.touchStartY;
     
-    // Solo registrar si el deslizamiento es predominantemente horizontal y supera los 60px
+    // Only register if swipe is predominantly horizontal and exceeds 60px
     if (Math.abs(diffX) > 60 && Math.abs(diffY) < 40) {
       const menu = this.parsedMenu();
       if (!menu || !menu.secciones) return;
@@ -138,13 +138,13 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       const currentIndex = this.activeSectionIdx();
       
       if (diffX < 0) {
-        // Deslizar a la izquierda (Avanzar al siguiente día)
+        // Swipe left (Advance to next day)
         if (currentIndex < maxIndex) {
           this.selectSection(currentIndex + 1);
           this.triggerHapticFeedback();
         }
       } else {
-        // Deslizar a la derecha (Regresar al día anterior)
+        // Swipe right (Go back to previous day)
         if (currentIndex > 0) {
           this.selectSection(currentIndex - 1);
           this.triggerHapticFeedback();
@@ -320,7 +320,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
         console.error('Error clearing menu cache:', e);
       }
     } else {
-      // Intentar cargar del caché local de PWA (solo si coincide con parser_version 2.1)
+      // Try loading from local PWA cache (only if parser_version 2.1 matches)
       try {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
@@ -400,9 +400,9 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       if (data && !data.error) {
         this.parsedMenu.set(data);
         
-        // Guardar en caché local
+        // Save to local cache
         try {
-          // Limpiar cualquier menú antiguo en caché de este paciente (recorrido inverso para no saltar índices)
+          // Clean up any older cached menu for this patient (reverse loop to avoid skipping indices)
           for (let i = localStorage.length - 1; i >= 0; i--) {
             const key = localStorage.key(i);
             if (key && key.startsWith(`parsed_menu_${p?.email}_`) && key !== cacheKey) {
@@ -1210,7 +1210,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
               ? 'dinner_dining'
               : 'restaurant';
 
-    // Mañana / Desayuno (Yellow/Amber)
+    // Morning / Breakfast (Yellow/Amber)
     if (
       cleanTiempo.includes('desayuno') || 
       cleanTiempo.includes('licuado') || 
@@ -1264,7 +1264,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     const containsAny = (str: string, keywords: string[]) => 
       keywords.some(keyword => str.includes(keyword));
 
-    // 1. Bebidas / Líquidos (local_drink - Sky Blue)
+    // 1. Beverages / Liquids (local_drink - Sky Blue)
     const drinkKeywords = [
       'bebida', 'líquido', 'liquido', 'agua', 'té', 'te ', 'infus', 'licuado', 'café', 'cafe', 
       'jugo', 'refresco', 'soda', 'clight', 'zuko', 'suero', 'gatorade', 'powerade', 'jamaica', 
@@ -1309,7 +1309,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       };
     }
 
-    // 3. Cereales y Tubérculos (bakery_dining - Orange)
+    // 3. Grains & Tubers (bakery_dining - Orange)
     const cerealKeywords = [
       'cereal', 'tubérculo', 'tuberculo', 'pan', 'tortilla', 'avena', 'tostada', 'pasta', 
       'arroz', 'elote', 'papa', 'camote', 'quinoa', 'salvado', 'linaza', 'galleta', 
@@ -1326,7 +1326,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       };
     }
 
-    // 4. Carne, Proteínas y Leguminosas (restaurant - Rose/Red)
+    // 4. Meat, Proteins & Legumes (restaurant - Rose/Red)
     const proteinKeywords = [
       'animal', 'proteína', 'proteina', 'pollo', 'carne', 'res', 'pescado', 'atún', 'atun', 
       'cerdo', 'huevo', 'queso', 'panela', 'requesón', 'requeson', 'salmón', 'salmon', 'pavo', 
@@ -1343,7 +1343,7 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
       };
     }
 
-    // 5. Lácteos (opacity - Cyan/Blue)
+    // 5. Dairy (opacity - Cyan/Blue)
     const dairyKeywords = [
       'lácteo', 'lacteo', 'yogurt', 'yogur', 'leche', 'yakult', 'kefir', 'jocoque'
     ];

@@ -183,7 +183,7 @@ export class MenuAutomationOrganism implements OnInit {
       if (this.currentStep() < this.generationSteps().length - 1) {
         this.currentStep.update(s => s + 1);
       }
-    }, 4000); // 4 segundos por paso aprox. para 20s totales
+    }, 4000); // ~4 seconds per step for 20s total
 
     const token = this.authService.accessToken;
     const headers: { [header: string]: string } = token ? { 'Authorization': `Bearer ${token}` } : {};

@@ -36,7 +36,7 @@ ALIMENTOS_EVITAR = [
 ]
 
 # ─────────────────────────────────────────────────────────────────────────────
-# COLORES DEL TEMA
+# THEME COLORS
 # ─────────────────────────────────────────────────────────────────────────────
 COLORS = {
     "header_purple":     "976CA0",
@@ -53,7 +53,7 @@ COLORS = {
     "grupo_verdura_num": "155724",  "grupo_verdura_bg": "D4EDDA",
     "grupo_fruta_num":   "7A4000",  "grupo_fruta_bg":   "FDE8C8",
 
-    # Columnas de menú
+    # Menu columns
     "menu1_bg":   "E8F5F3",  "menu1_text": "1A7A6E",
     "menu2_bg":   "FFF3E8",  "menu2_text": "E8762B",
     "menu3_bg":   "F3EEF9",  "menu3_text": "7B3DB5",
@@ -63,7 +63,7 @@ COLORS = {
     "colacion_border": "1A7A6E",
     "colacion_text":   "555555",
 
-    # Composición corporal
+    # Body composition
     "comp_verde_bg": "F0FAF4",
     "comp_rojo_bg":  "FDE8E2",
     "comp_azul_bg":  "EBF4FA",

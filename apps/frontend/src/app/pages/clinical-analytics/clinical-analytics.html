@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <!-- Center: Gestión | Resultados Segmented Switch (Consistent Neutral Active State) -->
+      <!-- Center: Management | Results Segmented Switch (Consistent Neutral Active State) -->
       <div class="hidden md:flex items-center p-1 rounded-2xl bg-nutri-surface-elevated border border-nutri-border/[0.08]" role="tablist" aria-label="Vista clínica">
         <button type="button"
                 role="tab"
@@ -149,7 +149,7 @@
           }
         </section>
 
-        <!-- 2. Rule 3.2: 4 Non-Duplicated Editorial KPIs (Adherencia · Grasa perdida este mes · Nuevos · Bajas) -->
+        <!-- 2. Rule 3.2: 4 Non-Duplicated Editorial KPIs (Adherence · Fat lost this month · New · Churned) -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 px-1">
           <!-- Adherencia -->
           <div class="space-y-0.5">
@@ -162,7 +162,7 @@
             </p>
           </div>
 
-          <!-- Grasa perdida este mes (validated only) -->
+          <!-- Fat lost this month (validated only) -->
           <div class="space-y-0.5">
             <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none">
               @if ((currentMonthStats()?.fatLostKg ?? 0) > 0) {
@@ -180,7 +180,7 @@
             }
           </div>
 
-          <!-- Nuevos este mes (higher is better) -->
+          <!-- New patients this month (higher is better) -->
           <div class="space-y-0.5">
             <p class="text-3xl sm:text-4xl font-bold font-editorial text-nutri-text tabular-nums leading-none">
               {{ currentMonthStats()?.newPatientsCount ?? 0 }}
@@ -209,14 +209,14 @@
           </div>
         </section>
 
-        <!-- 3. Protagonist Section: Pacientes Table (Rule 3.1 Priority Sort + Rule 1.2 Review Filter + Pagination) -->
+        <!-- 3. Protagonist Section: Patients Table (Rule 3.1 Priority Sort + Rule 1.2 Review Filter + Pagination) -->
         <section id="patients-table-section" class="bg-nutri-surface rounded-3xl border border-nutri-border/[0.08] overflow-hidden">
           <!-- Table Toolbar -->
           <div class="p-4 sm:px-6 border-b border-nutri-border/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
               <h2 class="text-base font-bold font-editorial text-nutri-text">Pacientes</h2>
 
-              <!-- Unified Segmented Quick Filters (Rule 4.1 + Rule 1.2 "Datos por revisar (N)") -->
+              <!-- Unified Segmented Quick Filters (Rule 4.1 + Rule 1.2 "Data to review (N)") -->
               <div class="inline-flex flex-wrap items-center p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06] gap-0.5">
                 <button type="button" (click)="setTableFilter('all')"
                         class="px-2.5 h-7 rounded-lg text-xs font-semibold transition-all cursor-pointer"
@@ -466,7 +466,7 @@
           }
         </section>
 
-        <!-- 4. Rule 1.4: Single Evolution LINE Chart ("Cambio promedio desde la primera medición" + n) -->
+        <!-- 4. Rule 1.4: Single Evolution LINE Chart (Cumulative total change from first measurement + n) -->
         <section class="bg-nutri-surface rounded-3xl p-5 sm:p-6 border border-nutri-border/[0.08] space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
@@ -775,7 +775,7 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Podium Metric Switch (Order: Grasa corporal · Peso · Músculo) -->
+                <!-- Podium Metric Switch (Order: Body fat · Weight · Muscle) -->
                 <div class="inline-flex p-1 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.06]">
                   <button type="button" (click)="podiumMetric.set('fat')"
                           class="px-3 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer"
@@ -806,7 +806,7 @@
               </div>
             </div>
 
-            <!-- Rule 1.3: Outlier Review Queue ("Por revisar antes de publicar") -->
+            <!-- Rule 1.3: Outlier Review Queue ("Pending review before publishing") -->
             @if (activePodiumResolved().pendingOutliers.length > 0) {
               <div class="p-4 rounded-2xl border space-y-2.5"
                    style="background-color: var(--attention-soft); border-color: rgba(180, 83, 9, 0.25);">
@@ -879,9 +879,9 @@
             }
           </section>
 
-          <!-- Rule 2.4 & 2.5: Transformación Destacada + Hitos -->
+          <!-- Rule 2.4 & 2.5: Featured Transformation + Milestones -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- 3. Transformación Destacada (Never repeats podium #1, shows before -> after) -->
+            <!-- 3. Featured Transformation (Never repeats podium #1, shows before -> after) -->
             <section class="bg-nutri-surface rounded-3xl p-6 border border-nutri-border/[0.08] flex flex-col justify-between gap-4">
               <div class="flex items-center justify-between gap-3">
                 <p class="text-xs font-semibold text-nutri-muted">Transformación destacada</p>
@@ -916,7 +916,7 @@
               }
             </section>
 
-            <!-- 4. Hitos (Rule 2.5: X de Y with >=2 measurements, Metas logradas este mes: N, Mejor racha) -->
+            <!-- 4. Milestones (Rule 2.5: X of Y with >=2 measurements, Goals achieved this month: N, Best streak) -->
             <section class="bg-nutri-surface rounded-3xl p-6 border border-nutri-border/[0.08] flex flex-col justify-between gap-4">
               <div class="flex items-center justify-between gap-3">
                 <p class="text-xs font-semibold text-nutri-muted">Hitos</p>

@@ -1,55 +1,55 @@
 #!/bin/bash
 
 # =========================================================================
-# CLINICAL NUTRILEV - SCRIPT DE RESPALDO AUTOMÁTICO DE BASE DE DATOS
+# CLINICAL NUTRILEV - AUTOMATED DATABASE BACKUP SCRIPT
 # =========================================================================
-# Este script realiza un volcado (dump) completo de la base de datos de
-# Supabase (PostgreSQL), lo guarda localmente y elimina copias antiguas.
+# Performs a full PostgreSQL dump of the Supabase database, stores it
+# locally, and prunes old copies.
 # =========================================================================
 
-# --- CONFIGURACIÓN DE PARÁMETROS ---
+# --- PARAMETER CONFIGURATION ---
 
-# 1. Identificador de tu proyecto de Supabase.
-# Por defecto se usa fhzoyojghnaimmczefyc (Staging). 
-# Cambiar por tu ID de producción cuando corresponda.
+# 1. Supabase project reference ID.
+# Defaults to fhzoyojghnaimmczefyc (Staging).
+# Replace with your production project ID when appropriate.
 PROJECT_REF="fhzoyojghnaimmczefyc"
 
-# 2. Contraseña de tu base de datos de Supabase.
-# Escribe la contraseña que definiste al crear el proyecto.
-DB_PASSWORD="TU_CONTRASEÑA_DE_SUPABASE"
+# 2. Supabase database password.
+# Enter the password defined when creating the project.
+DB_PASSWORD="YOUR_SUPABASE_PASSWORD"
 
-# 3. Directorio de destino del respaldo.
-# Recomiendo cambiar esto a tu carpeta local de Google Drive, por ejemplo:
-# BACKUP_DIR="/Users/orla09i/Library/CloudStorage/GoogleDrive-tu_correo@gmail.com/Mi unidad/Backups/Nutrilev"
+# 3. Backup destination directory.
+# Recommended: point this to your local Google Drive folder, for example:
+# BACKUP_DIR="/Users/orla09i/Library/CloudStorage/GoogleDrive-your_email@gmail.com/My Drive/Backups/Nutrilev"
 BACKUP_DIR="$HOME/Backups/Clinical_Nutrilev"
 
-# 4. Retención de respaldos (cuántos días guardar copias antiguas)
+# 4. Backup retention (how many days to keep old archives)
 RETENTION_DAYS=30
 
 # =========================================================================
 
-# Crear el directorio si no existe
+# Create directory if it does not exist
 mkdir -p "$BACKUP_DIR"
 
-# Nombre del archivo con marca de tiempo
+# Timestamped filename
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 FILENAME="backup_nutrilev_${TIMESTAMP}.sql"
 OUTPUT_FILE="${BACKUP_DIR}/${FILENAME}"
 
-# Verificar si pg_dump está instalado
+# Verify pg_dump is installed
 if ! command -v pg_dump &> /dev/null; then
-    echo "❌ ERROR: 'pg_dump' no está instalado en este sistema."
-    echo "👉 En macOS, puedes instalarlo usando Homebrew corriendo:"
+    echo "❌ ERROR: 'pg_dump' is not installed on this system."
+    echo "👉 On macOS, you can install it via Homebrew by running:"
     echo "   brew install libpq"
     echo "   echo 'export PATH=\"/opt/homebrew/opt/libpq/bin:\$PATH\"' >> ~/.zshrc"
     echo "   source ~/.zshrc"
-    echo "   (O bien instalando Postgres.app desde https://postgresapp.com/)"
+    echo "   (Or by installing Postgres.app from https://postgresapp.com/)"
     exit 1
 fi
 
-echo "🚀 Iniciando respaldo de Supabase ($PROJECT_REF)..."
+echo "🚀 Starting Supabase backup ($PROJECT_REF)..."
 
-# Ejecutar pg_dump pasando la contraseña de forma segura
+# Run pg_dump passing the password via PGPASSWORD
 export PGPASSWORD="$DB_PASSWORD"
 pg_dump \
   -h "db.${PROJECT_REF}.supabase.co" \
@@ -59,20 +59,20 @@ pg_dump \
   -F p \
   -f "$OUTPUT_FILE"
 
-# Verificar si el comando se ejecutó correctamente
+# Check exit status
 if [ $? -eq 0 ]; then
-    echo "✅ Respaldo completado con éxito."
-    echo "archivo guardado en: $OUTPUT_FILE"
+    echo "✅ Backup completed successfully."
+    echo "File saved at: $OUTPUT_FILE"
     
-    # Comprimir el archivo para ahorrar espacio (opcional, recomendado)
+    # Compress archive to save space (optional, recommended)
     gzip "$OUTPUT_FILE"
-    echo "📦 Archivo comprimido: ${OUTPUT_FILE}.gz"
+    echo "📦 Compressed archive: ${OUTPUT_FILE}.gz"
     
-    # Limpiar archivos más antiguos que los días definidos
-    echo "🧹 Limpiando respaldos antiguos (mayores a $RETENTION_DAYS días)..."
+    # Prune backups older than retention window
+    echo "🧹 Cleaning up old backups (older than $RETENTION_DAYS days)..."
     find "$BACKUP_DIR" -name "backup_nutrilev_*.sql.gz" -mtime +$RETENTION_DAYS -exec rm {} \;
-    echo "✨ Todo al día."
+    echo "✨ All up to date."
 else
-    echo "❌ ERROR: No se pudo realizar el respaldo de la base de datos."
+    echo "❌ ERROR: Failed to back up the database."
     exit 1
 fi

@@ -41,7 +41,7 @@ export class AuthService {
       this.resolveReady = resolve;
     });
 
-    // Detectar parámetros de recuperación de forma sincrónica para evitar condiciones de carrera (race conditions)
+    // Detect password recovery params synchronously to prevent race conditions
     const search = window.location.search || '';
     const hash = window.location.hash || '';
     const href = window.location.href || '';
@@ -284,9 +284,9 @@ export class AuthService {
 
   async login(googleUser: any): Promise<'success' | 'pending' | 'denied'> {
     try {
-      // 1. Iniciamos sesión en Supabase primero. 
-      // Esto es necesario porque determinar el rol de un paciente 
-      // requiere lectura de base de datos que suele estar protegida por RLS.
+      // 1. Sign in with Supabase first.
+      // This is required because resolving a patient's role
+      // needs a database read that is protected by RLS.
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: 'google',
         token: googleUser.idToken
@@ -298,7 +298,7 @@ export class AuthService {
       this._accessToken.set(data.session?.access_token ?? null);
       this.currentUser.set(data.user);
 
-      // 2. Una vez autenticados, validamos el rol con permisos de usuario logueado
+      // 2. Once authenticated, validate role with logged-in user permissions
       const role = await this.determineRole(data.user.email!);
       this.userRole.set(role);
       if (role) this.storage.setItem('nutrilev_role', role);
@@ -311,7 +311,7 @@ export class AuthService {
         return 'success';
       }
 
-      // 3. Si el rol no es válido, cerramos sesión de inmediato
+      // 3. If the role is invalid, sign out immediately
       await this.logout();
       return role === 'pending' ? 'pending' : 'denied';
     } catch (err) {
@@ -466,10 +466,10 @@ export class AuthService {
       return { success: false, message: 'Error al actualizar la contraseña: ' + error.message };
     }
     
-    // Restablecer el estado de recuperación tras actualizar con éxito
+    // Reset recovery state after a successful password update
     this.isRecoveryMode.set(false);
     
-    // Obtener y confirmar el rol del usuario que acaba de recuperar contraseña para redirección
+    // Fetch and confirm the user's role after password recovery for redirect
     const session = (await supabase.auth.getSession()).data.session;
     if (session?.user?.email) {
       this.currentUser.set(session.user);

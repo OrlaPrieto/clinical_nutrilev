@@ -393,7 +393,7 @@
                       </div>
                     }
 
-                    <!-- Colación Matutina -->
+                    <!-- Morning Snack -->
                     @if (activeDay()?.colacion_matutina; as c1) {
                       <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-3 shadow-sm hover:border-nutri-rose/30 transition-all">
                         <div class="flex items-center justify-between">
@@ -448,7 +448,7 @@
                       </div>
                     }
 
-                    <!-- Colación Vespertina -->
+                    <!-- Afternoon Snack -->
                     @if (activeDay()?.colacion_vespertina; as c2) {
                       <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-3 shadow-sm hover:border-nutri-rose/30 transition-all">
                         <div class="flex items-center justify-between">
@@ -575,7 +575,7 @@
 
               <!-- CASE B: Equivalencias (3 Options) -->
               @if (!isWeekly()) {
-                <!-- Option Pills (Opción 1, 2, 3) -->
+                <!-- Option Pills (Option 1, 2, 3) -->
                 <div class="flex items-center justify-between flex-wrap gap-2">
                   <div class="flex items-center gap-2">
                     @for (menu of copilotData()?.menus; track (menu.id || $index); let i = $index) {
@@ -641,7 +641,7 @@
                       </div>
                     }
 
-                    <!-- Colación Matutina -->
+                    <!-- Morning Snack -->
                     @if (activeMenu()?.colacion_matutina; as c1) {
                       <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-3 shadow-sm hover:border-nutri-rose/30 transition-all">
                         <div class="flex items-center justify-between">
@@ -726,7 +726,7 @@
                       </div>
                     }
 
-                    <!-- Colación Vespertina -->
+                    <!-- Afternoon Snack -->
                     @if (activeMenu()?.colacion_vespertina; as c2) {
                       <div class="p-4 rounded-3xl bg-white dark:bg-[#161616] border border-slate-200/80 dark:border-white/10 space-y-3 shadow-sm hover:border-nutri-rose/30 transition-all">
                         <div class="flex items-center justify-between">

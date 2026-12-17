@@ -91,7 +91,7 @@ def generate_ai_menu():
         calories = int(request.form.get('calories', 2000))
         extra_notes = request.form.get('extra_notes', '')
         
-        # Obtenemos el texto base para referencia estructural
+        # Extract raw text for structural reference
         base_text = get_base_menu_text()
 
         docx_bytes = generate_full_menu_docx(
@@ -273,13 +273,13 @@ def get_shopping_list():
     try:
         from services.ai_service import parse_menu_document_to_json, generate_shopping_list_from_parsed_menu_ai, build_shopping_list_from_parsed_menu
 
-        # 1. Reutilizar menú ya digitalizado si viene de caché, o digitalizar solo si hace falta
+        # 1. Reuse already-parsed menu from cache, or parse only if needed
         if parsed_menu and isinstance(parsed_menu, dict) and parsed_menu.get("secciones"):
             print(f"[ShoppingList] Reusing cached parsed_menu with {len(parsed_menu.get('secciones', []))} sections.")
         else:
             parsed_menu = parse_menu_document_to_json(menu_url, gemini_key)
         
-        # 2. Generar la lista de compras clínica enriquecida con IA a partir del menú ya estructurado
+        # 2. Generate AI-enriched clinical shopping list from the structured menu
         if parsed_menu and parsed_menu.get("secciones"):
             shopping_json = generate_shopping_list_from_parsed_menu_ai(parsed_menu, gemini_key)
             if shopping_json and len(shopping_json) > 0:

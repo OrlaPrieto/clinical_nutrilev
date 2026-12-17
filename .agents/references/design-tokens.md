@@ -24,22 +24,22 @@ Colors are reactively configured via CSS variables under the parent `.theme-*` c
 For consistent spacing, shadows, and radii, use these Tailwind component shortcuts defined in [styles.scss](file:///Users/orla09i/Desktop/Projects/clinical_nutrilev/apps/frontend/src/styles.scss):
 
 * **`.btn-primary`**
-  * *Description:* Pulsante principal.
+  * *Description:* Primary button.
   * *Classes:* `bg-nutri-rose text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-nutri-rose/90 active:scale-95 flex items-center justify-center gap-2`
 * **`.btn-secondary`**
-  * *Description:* Pulsante secundario / contorno.
+  * *Description:* Secondary / outline button.
   * *Classes:* `bg-white text-nutri-rose border-2 border-nutri-rose px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-nutri-rose/5 active:scale-95 flex items-center justify-center gap-2`
 * **`.card-nutri`**
-  * *Description:* Tarjetas clínicas principales de contenido.
+  * *Description:* Primary clinical content cards.
   * *Classes:* `bg-white dark:bg-[#111111] rounded-4xl shadow-nutri border border-nutri-rose/10 p-6 transition-all duration-300 hover:border-nutri-rose/30`
 * **`.input-nutri`**
-  * *Description:* Estilo de inputs de texto y selectores.
+  * *Description:* Text input and select styling.
   * *Classes:* `w-full bg-white dark:bg-white/5 border-2 border-nutri-rose/10 rounded-2xl px-6 py-4 outline-none transition-all duration-300 focus:border-nutri-rose/40 focus:ring-4 focus:ring-nutri-rose/5`
 * **`.modal-overlay`**
-  * *Description:* Fondo opaco detrás de modales.
+  * *Description:* Opaque backdrop behind modals.
   * *Classes:* `fixed inset-0 bg-nutri-text/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity duration-300`
 * **`.modal-content`**
-  * *Description:* Contenedor interno del modal.
+  * *Description:* Inner modal container.
   * *Classes:* `bg-nutri-bg w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-5xl shadow-2xl relative animate-fade-up`
 
 ---

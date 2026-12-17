@@ -31,7 +31,7 @@ def extract_retry_delay(e: Exception) -> float:
     return 0.0
 
 def _normalizar_menu(menu_json: dict) -> dict:
-    """Garantiza que los 3 menús tengan las mismas equivalencias que el esquema_dia."""
+    """Ensure all 3 menus share the same SMAE equivalences as esquema_dia."""
     esquema = menu_json.get("esquema_dia", {})
     menus   = menu_json.get("menus", menu_json)
     MK      = ["menu_1", "menu_2", "menu_3"]
@@ -147,7 +147,7 @@ def sanitize_copilot_response(data: dict) -> dict:
                             })
                             seen_groups.add(norm_g)
 
-                # Para comidas principales, rellenar los 5 grupos SMAE para mantener simetría
+                # For main meals, pad all 5 SMAE groups to preserve symmetry
                 if meal_key in ["desayuno", "comida", "cena"]:
                     for g in standard_groups:
                         if g not in seen_groups:
@@ -156,10 +156,10 @@ def sanitize_copilot_response(data: dict) -> dict:
                                 "grupo": g,
                                 "descripcion": "—"
                             })
-                    # Ordenar por el orden estándar SMAE: Cereales, POA, Grasas, Frutas, Verduras
+                    # Sort by standard SMAE order: Cereales, POA, Grasas, Frutas, Verduras
                     normalized_eqs.sort(key=lambda x: standard_groups.index(x["grupo"]) if x["grupo"] in standard_groups else 99)
                 elif meal_key in ["colacion_matutina", "colacion_vespertina"]:
-                    # Si no hay equivalencias en la colación pero hay descripción
+                    # If a snack has no equivalences but has a description
                     if not normalized_eqs and meal_data.get("descripcion"):
                         desc = str(meal_data.get("descripcion"))
                         normalized_eqs.append({
@@ -188,7 +188,7 @@ def sanitize_copilot_response(data: dict) -> dict:
                     elif meal_data.get("descripcion"):
                         meal_data["nombre_platillo"] = str(meal_data.get("descripcion"))[:40]
 
-            # Garantizar que existan los objetos de colación en el menú
+            # Ensure snack objects exist in the menu
             for col_k, def_title, def_grp, def_desc in [
                 ("colacion_matutina", "Fruta de temporada", "Frutas", "1 pza de manzana o 1.5 tazas de fresas (150g)"),
                 ("colacion_vespertina", "Verdura con limón", "Verduras", "1 taza de jícama y pepino picado (130g)")
@@ -564,7 +564,7 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
     if not parsed_menu or not isinstance(parsed_menu, dict):
         return []
 
-    # 1. Extraer ingredientes limpios y compactos de todas las secciones
+    # 1. Extract clean, compact ingredients from all sections
     ingredient_lines = []
     for sec in parsed_menu.get("secciones", []):
         sec_name = sec.get("nombre", "Día")
@@ -709,7 +709,7 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                     continue
                 break
 
-    # Fallback determinista si todos los modelos de IA fallaron
+    # Deterministic fallback if all AI models failed
     print("[ShoppingList AI] Falling back to deterministic Python builder.")
     return build_shopping_list_from_parsed_menu(parsed_menu)
 def _clean_and_trim_menu_text(raw_text: str) -> str:
@@ -774,7 +774,7 @@ def _enrich_raw_cooked_conversions(sections: list) -> None:
                         cooked_val = int(round(val * 0.80))
                         ing["peso_cocido_crudo"] = f"{int(val)}g crudo ≈ {cooked_val}g cocido"
 
-                # 3. Arroz y Pastas (Expansión 2.5x)
+                # 3. Rice and Pasta (2.5x expansion)
                 elif any(k in name_lower for k in ["arroz", "pasta", "fideo", "espagueti", "sopa de pasta"]):
                     if "1/2 taza" in cant_str:
                         ing["peso_cocido_crudo"] = "1/2 taza cocido ≈ 40g crudo"
@@ -821,7 +821,7 @@ def _segment_menu_document(full_text: str) -> dict:
         main_content = cleaned
         notes_text = ""
 
-    # 2. Detectar encabezados de secciones/días (Lunes, Martes, Miércoles, Jueves, Viernes, Sábado, Domingo, DÍA X, Menú Opción X, Opción X)
+    # 2. Detect section/day headers (Lunes..Domingo, DÍA X, Menú Opción X, Opción X)
     day_names = [
         r"lunes(?:\s*(?:/|-|y)\s*s[aá]bado)?",
         r"martes(?:\s*(?:/|-|y)\s*domingo)?",
@@ -857,7 +857,7 @@ def _segment_menu_document(full_text: str) -> dict:
                     "text": f"{clean_title}\n{sec_body}"
                 })
     else:
-        # Fallback si no hay delimitadores estándar múltiples (menú único o formato libre)
+        # Fallback when no multiple standard delimiters exist (single menu or free format)
         meta_text = main_content[:600].strip()
         sections.append({
             "name": "Menú Principal",
@@ -959,7 +959,7 @@ def _call_gemini_micro_task(
 
 
 def _parse_single_section_ai(sec_name: str, sec_text: str, gemini_key: str) -> dict:
-    """Estructura un único menú/sección en un subproceso rápido y liviano."""
+    """Structure a single menu/section in a fast, lightweight worker call."""
     section_schema = {
         "type": "OBJECT",
         "properties": {
@@ -1023,7 +1023,7 @@ def _parse_single_section_ai(sec_name: str, sec_text: str, gemini_key: str) -> d
 
 
 def _parse_metadata_and_notes_ai(meta_text: str, notes_text: str, gemini_key: str) -> dict:
-    """Extrae metadatos del paciente, calorías, macronutrientes, recomendaciones y suplementos."""
+    """Extract patient metadata, calories, macronutrients, recommendations, and supplements."""
     meta_schema = {
         "type": "OBJECT",
         "properties": {
@@ -1086,7 +1086,7 @@ def _sanitize_dish_titles(structured_sections: list) -> None:
                 ing_names = [i.get("nombre", "").strip() for i in ings if i.get("nombre")]
                 joined_ings = " ".join(ing_names).lower()
 
-                # Detecciones culinarias precisas según ingredientes
+                # Precise culinary detections based on ingredients
                 if "pan" in joined_ings and any(k in joined_ings for k in ["pollo", "pechuga", "jamon", "jamón", "atun", "atún", "huevo", "queso", "panela"]):
                     protein = next((p for p in ["pechuga de pollo", "pollo", "jamón de pavo", "jamón", "atún", "huevo", "queso panela"] if p in joined_ings), "pollo")
                     meal["platillo"] = f"Sándwich de {protein}"
@@ -1155,7 +1155,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
             chunks.append(chunk)
         file_bytes = b"".join(chunks)
 
-    # 1. Extraer texto con preservación de estructura tabular (DOCX/PDF) y preparar PDF multimodal
+    # 1. Extract text preserving tabular structure (DOCX/PDF) and prepare multimodal PDF
     full_text = ""
     pdf_bytes: Optional[bytes] = None
     is_docx = 'officedocument.wordprocessingml.document' in content_type or menu_url.lower().split('?')[0].endswith('.docx')
@@ -1308,7 +1308,7 @@ def parse_menu_document_to_json(menu_url: str, gemini_key: str) -> dict:
     if not structured_sections:
         raise ValueError("No se pudieron extraer las secciones del menú nutricional.")
 
-    # 3. Enriquecimiento Determinista en Python (SMAE crudo vs cocido, Títulos y Emojis)
+    # 3. Deterministic enrichment in Python (SMAE raw vs cooked, titles, and emojis)
     _enrich_raw_cooked_conversions(structured_sections)
     _sanitize_dish_titles(structured_sections)
     
@@ -1421,12 +1421,12 @@ def normalize_mexican_query(dish_name: str, search_term: str) -> str:
     """
     combined = f"{dish_name or ''} {search_term or ''}".lower()
     
-    # 1. Buscar coincidencias en el diccionario gastronómico mexicano
+    # 1. Look up matches in the Mexican culinary dictionary
     for key, mapped_query in MEXICAN_DISH_SEARCH_MAP.items():
         if key in combined:
             return mapped_query
 
-    # 2. Si ya viene un término formateado en inglés por la IA, asegurar contexto si es platillo mexicano
+    # 2. If the AI already returned an English term, add context for Mexican dishes
     raw_term = (search_term or dish_name or "healthy food").lower()
     mexican_keywords = ["taco", "tostada", "nopal", "salsa", "chile", "frijol", "panela", "tortilla", "tamal", "guacamole"]
     if any(kw in combined for kw in mexican_keywords) and "mexican" not in raw_term:
@@ -1462,12 +1462,12 @@ def get_fallback_image(query: str) -> str:
     if any(kw in query_lower for kw in ["chicken", "pollo", "beef", "carne", "fish", "pescado", "tacos", "fajitas", "picadillo", "tinga", "tostadas", "comida", "lunch", "dinner"]):
         return "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?q=80&w=800&auto=format&fit=crop"
         
-    # Default fotografía culinaria general
+    # Default general food photography query
     return "https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=800&auto=format&fit=crop"
 
 
 def fetch_unsplash_image(query: str, access_key: str) -> Optional[str]:
-    """Consulta la API oficial de Unsplash buscando fotografías gastronómicas landscape."""
+    """Query the official Unsplash API for landscape food photography."""
     import urllib.parse
     import requests
 
@@ -1493,7 +1493,7 @@ def fetch_unsplash_image(query: str, access_key: str) -> Optional[str]:
 
 
 def fetch_pexels_image(query: str, pexels_key: str) -> Optional[str]:
-    """Consulta la API de Pexels buscando imágenes fotográficas landscape de alimentos."""
+    """Query the Pexels API for landscape food photography."""
     import urllib.parse
     import requests
 
@@ -1531,15 +1531,15 @@ def fetch_dish_image_url(dish_name: str, search_term: str = "", unsplash_key: st
         return _DISH_IMAGE_CACHE[final_query]
     
     img_url = ""
-    # 1. Intentar Unsplash API (máxima calidad en fotografía gastronómica)
+    # 1. Try Unsplash API (highest quality food photography)
     if unsplash_key:
         img_url = fetch_unsplash_image(final_query, unsplash_key)
 
-    # 2. Intentar Pexels API (segundo nivel de respaldo)
+    # 2. Try Pexels API (secondary fallback)
     if not img_url and pexels_key:
         img_url = fetch_pexels_image(final_query, pexels_key)
 
-    # 3. Fallback categorizado HD si no hay claves o falla la conexión
+    # 3. Categorized HD fallback when keys are missing or network fails
     if not img_url:
         img_url = get_fallback_image(final_query)
 
@@ -1550,7 +1550,7 @@ def fetch_dish_image_url(dish_name: str, search_term: str = "", unsplash_key: st
 
 
 def detect_target_menu_format(menu_format: str = "auto", previous_menu_summary: str = "") -> str:
-    """Detecta si el formato objetivo debe ser 'equivalencias' u 'semanal'."""
+    """Detect whether the target format should be 'equivalencias' or 'semanal'."""
     if menu_format in ("equivalencias", "semanal"):
         return menu_format
 
@@ -1630,7 +1630,7 @@ def generate_menu_copilot_suggestion(
 
     progreso_context = "\n".join(delta_lines)
 
-    # 2. Extraer y formatear Notas Clínicas y de Evolución del Paciente
+    # 2. Extract and format patient clinical and progress notes
     clinical_notes_parts = []
     if patient_context.get("notas"):
         clinical_notes_parts.append(f"• Notas generales del expediente: {patient_context.get('notas')}")
@@ -1655,7 +1655,7 @@ def generate_menu_copilot_suggestion(
 
     clinical_notes_context = "\n".join(clinical_notes_parts) if clinical_notes_parts else "• Sin notas clínicas específicas registradas."
 
-    # 3. Cargar el Catálogo Oficial de Platillos Nutrilev
+    # 3. Load the official Nutrilev Dish Catalog
     dishes_catalog = get_nutrilev_dishes_catalog()
     catalog_lines = []
     for d in dishes_catalog:
@@ -1667,7 +1667,7 @@ def generate_menu_copilot_suggestion(
             catalog_lines.append(f"• [{name}]: {desc}")
     catalog_text = "\n".join(catalog_lines) if catalog_lines else "• Catálogo estándar SMAE disponible."
 
-    # 4. Schema de respuesta JSON según formato
+    # 4. JSON response schema by format
     meal_item_schema = {
         "type": "OBJECT",
         "properties": {

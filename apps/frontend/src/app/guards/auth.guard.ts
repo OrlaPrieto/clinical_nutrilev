@@ -6,7 +6,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  await authService.ready; // Esperar a que Supabase recupere la sesión
+  await authService.ready; // Wait for Supabase to restore the session
 
   if (authService.isLoggedIn()) {
     return true;

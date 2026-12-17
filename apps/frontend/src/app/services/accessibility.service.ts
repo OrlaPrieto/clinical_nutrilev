@@ -18,7 +18,7 @@ export class AccessibilityService {
   public colorblindMode$: Observable<ColorblindOption>;
 
   constructor() {
-    // Cargar preferencias iniciales de localStorage o usar por defecto
+    // Load initial preferences from localStorage or use defaults
     const savedFontSize = (localStorage.getItem(this.FONT_SIZE_KEY) as FontSizeOption) || 'normal';
     const savedColorblind = (localStorage.getItem(this.COLORBLIND_KEY) as ColorblindOption) || 'default';
 
@@ -28,26 +28,26 @@ export class AccessibilityService {
     this.fontSize$ = this.fontSizeSubject.asObservable();
     this.colorblindMode$ = this.colorblindSubject.asObservable();
 
-    // Aplicar las clases iniciales
+    // Apply initial CSS classes
     this.applyFontSize(savedFontSize);
     this.applyColorblindMode(savedColorblind);
   }
 
-  // Actualizar tamaño de letra
+  // Update font size
   setFontSize(size: FontSizeOption): void {
     localStorage.setItem(this.FONT_SIZE_KEY, size);
     this.fontSizeSubject.next(size);
     this.applyFontSize(size);
   }
 
-  // Actualizar modo de color / daltonismo
+  // Update colorblind / contrast mode
   setColorblindMode(mode: ColorblindOption): void {
     localStorage.setItem(this.COLORBLIND_KEY, mode);
     this.colorblindSubject.next(mode);
     this.applyColorblindMode(mode);
   }
 
-  // Obtener valores actuales de forma sincrónica
+  // Get current values synchronously
   getCurrentFontSize(): FontSizeOption {
     return this.fontSizeSubject.value;
   }

@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 
 # ─────────────────────────────────────────────────────────────────────────────
-# PROMPTS Y CONFIGURACIÓN GEMINI
+# GEMINI PROMPTS AND CONFIGURATION
 # ─────────────────────────────────────────────────────────────────────────────
 
 SYSTEM_PROMPT = """Eres NutriArchitect, sistema experto en nutrición clínica. Generas planes de alimentación en JSON estricto. NUNCA produces texto fuera del JSON.

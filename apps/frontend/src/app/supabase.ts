@@ -4,7 +4,7 @@ import { environment } from '../environments/environment';
 const supabaseUrl = environment.supabaseUrl;
 const supabaseKey = environment.supabaseKey;
 
-// Capturar el hash o query string de recuperación antes de que el cliente de Supabase lo limpie de la URL
+// Capture recovery hash or query string before the Supabase client strips it from the URL
 if (typeof window !== 'undefined') {
   const search = window.location.search || '';
   const hash = window.location.hash || '';

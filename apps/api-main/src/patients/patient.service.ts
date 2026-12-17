@@ -505,7 +505,7 @@ export class PatientService {
     const result = await this.storageService.uploadMenuPdf(file, email, fileName);
     if (result && result.url) {
       console.log(`[PdfUpload] Pre-parsing menu & shopping list in background for: ${result.url}`);
-      // Pre-calentar caché en segundo plano de forma encadenada (primero menú, luego lista de súper)
+      // Pre-warm cache sequentially in the background (menu first, then shopping list)
       (async () => {
         try {
           await this.getParsedMenu(result.url, undefined, true);

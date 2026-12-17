@@ -355,7 +355,7 @@ export class PatientListPage implements OnInit {
       };
       await this.patientService.addPatientEntry(payload);
 
-      // Si se asignó 1 cita completada, sincronizar el registro más reciente para que tenga 'numero_cita: 1'
+      // If 1 completed appointment was assigned, sync the most recent record to have 'numero_cita: 1'
       if (p.plan_citas && p.plan_citas_completadas === 1) {
         try {
           const history = await this.patientService.getPatientProgress(p.email, true);

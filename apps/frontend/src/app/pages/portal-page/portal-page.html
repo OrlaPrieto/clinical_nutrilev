@@ -106,10 +106,10 @@
                                 </div>
                             </section>
 
-                            <!-- 2. Quick Actions (Samsung-Health-Inspired Cropped Corner Cards: Menú de hoy & Lista de súper) -->
+                            <!-- 2. Quick Actions (Samsung-Health-Inspired Cropped Corner Cards: Today's Menu & Shopping List) -->
                             @if (isMenuValid()) {
                                 <section class="grid grid-cols-2 gap-3">
-                                    <!-- Menú de hoy -->
+                                    <!-- Today's Menu -->
                                     <button type="button"
                                             (click)="setActiveTab('menu')"
                                             class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[140px] text-left flex flex-col justify-between bg-gradient-to-br from-rose-50/90 via-white to-orange-50/75 dark:from-rose-500/[0.10] dark:via-nutri-surface dark:to-orange-500/[0.06] !border-rose-200/70 dark:!border-rose-400/20">
@@ -131,7 +131,7 @@
                                         </div>
                                     </button>
 
-                                    <!-- Lista de súper -->
+                                    <!-- Shopping List -->
                                     <button type="button"
                                             (click)="openShoppingList()"
                                             class="group card-mobile card-interactive relative overflow-hidden p-4 min-h-[140px] text-left flex flex-col justify-between bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/75 dark:from-emerald-500/[0.10] dark:via-nutri-surface dark:to-teal-500/[0.06] !border-emerald-200/70 dark:!border-emerald-400/20">
@@ -1048,7 +1048,7 @@
                           [class.font-medium]="activeTab() !== 'today'">Hoy</span>
                 </button>
 
-                <!-- Mi Menú -->
+                <!-- My Menu -->
                 <button type="button"
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'menu'"
@@ -1078,7 +1078,7 @@
                           [class.font-medium]="activeTab() !== 'progress'">Progreso</span>
                 </button>
 
-                <!-- Guías -->
+                <!-- Guides -->
                 <button type="button"
                         role="tab"
                         [attr.aria-selected]="activeTab() === 'guides'"

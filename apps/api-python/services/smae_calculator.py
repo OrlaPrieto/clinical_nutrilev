@@ -4,7 +4,7 @@ Motor Matemático Determinista de Cuadro Dietosintético y Equivalencias SMAE
 NutriArchitect Copilot · Clinical Nutrilev
 """
 
-# Constantes Nutrimetales por Porción Estándar SMAE
+# Nutritional Constants per Standard SMAE Serving
 SMAE_GROUPS_INFO = {
     "Verduras": {"kcal": 25, "prot_g": 2.0, "carb_g": 4.0, "fat_g": 0.0},
     "Frutas":   {"kcal": 60, "prot_g": 0.0, "carb_g": 15.0, "fat_g": 0.0},
@@ -27,7 +27,7 @@ def calculate_smae_dietosintetico(target_calories: int, protein_pct: float = 25.
     target_carb_g = round((target_calories * (carbs_pct / 100.0)) / 4.0)
     target_fat_g  = round((target_calories * (fat_pct / 100.0)) / 9.0)
 
-    # 2. Base Verduras y Frutas según rango calórico
+    # 2. Base Vegetables and Fruits by caloric range
     if target_calories < 1400:
         eq_verduras = 3
         eq_frutas = 2
@@ -50,7 +50,7 @@ def calculate_smae_dietosintetico(target_calories: int, protein_pct: float = 25.
     
     prot_from_cereales = eq_cereales * 2.0
 
-    # 4. POA (Proteína de Origen Animal - Cubre resto de Proteína)
+    # 4. POA (Animal-Origin Protein - covers remaining protein target)
     remaining_prot = max(0, target_prot_g - (prot_from_base + prot_from_cereales))
     eq_poa = max(3, round(remaining_prot / 7.0))
     
@@ -66,7 +66,7 @@ def calculate_smae_dietosintetico(target_calories: int, protein_pct: float = 25.
     calc_fat_g  = round((eq_poa * 5.0) + (eq_grasas * 5.0))
     calc_kcals  = round((eq_verduras * 25) + (eq_frutas * 60) + (eq_cereales * 70) + (eq_poa * 75) + (eq_grasas * 45))
 
-    # Distribución sugerida por tiempos de comida
+    # Suggested distribution across meal times
     meal_distribution = {
         "desayuno": {
             "Cereales": str(max(1, round(eq_cereales * 0.3))),

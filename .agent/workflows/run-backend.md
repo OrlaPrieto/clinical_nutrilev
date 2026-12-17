@@ -1,35 +1,35 @@
 ---
-description: Como instalar dependencias y correr el backend de Python localmente
+description: How to install dependencies and run the Python backend locally
 ---
 
-Para configurar y ejecutar el servidor de Flask que procesa los menús, sigue estos pasos:
+To configure and run the Flask server that processes menus, follow these steps:
 
-1. **Crear un entorno virtual (Recomendado)**:
-   Esto mantiene las dependencias de Python aisladas del sistema.
+1. **Create a virtual environment (Recommended)**:
+   This keeps Python dependencies isolated from the system.
    ```bash
    python3 -m venv venv
    ```
 
-2. **Activar el entorno virtual**:
+2. **Activate the virtual environment**:
    ```bash
    source venv/bin/activate
    ```
 
 // turbo
-3. **Instalar las dependencias**:
+3. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Configurar variables de entorno**:
-   Asegúrate de tener un archivo `.env` en la raíz del proyecto con tu API Key:
+4. **Configure environment variables**:
+   Make sure you have a `.env` file in the project root with your API Key:
    ```env
-   GEMINI_API_KEY=tu_api_key_aqui
+   GEMINI_API_KEY=your_api_key_here
    ```
 
-5. **Ejecutar el backend**:
+5. **Run the backend**:
    ```bash
    python api/index.py
    ```
 
-El servidor estará disponible en `http://127.0.0.1:5000`. El frontend ya está configurado para redirigir las peticiones `/api/*` a este servidor local si usas `vercel dev` o si el proxy de desarrollo está activo.
+The server will be available at `http://127.0.0.1:5000`. The frontend is already configured to proxy `/api/*` requests to this local server when using `vercel dev` or when the development proxy is active.

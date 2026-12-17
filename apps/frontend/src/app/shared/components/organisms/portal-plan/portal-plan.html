@@ -78,7 +78,7 @@
       }
     </div>
     
-    <!-- Alerta de digitalización parcial si faltó alguna opción -->
+    <!-- Partial parsing alert if any menu option was missed -->
     @if (parsedMenu()?.has_partial_error) {
       <div class="bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 p-4 sm:p-5 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 animate-fade-in shadow-sm">
         <div class="flex gap-3 items-start">

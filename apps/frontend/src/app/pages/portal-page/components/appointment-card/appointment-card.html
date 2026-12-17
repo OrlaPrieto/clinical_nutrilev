@@ -41,7 +41,7 @@
                     </div>
                 </div>
 
-                <!-- Acciones de confirmación (44px+ touch targets) -->
+                <!-- Confirmation actions (44px+ touch targets) -->
                 <div class="flex items-center gap-2.5 w-full">
                     @if (nextAppointment()?.status === 'pending') {
                         @if (showConfirmButtons()) {
@@ -165,7 +165,7 @@
         </div>
     }
 
-    <!-- SECCIÓN DE PAQUETE DE CITAS (EDITORIAL WATERCOLOR CARD) -->
+    <!-- APPOINTMENT PACKAGE SECTION (EDITORIAL WATERCOLOR CARD) -->
     @if (totalPlanCitas() > 0) {
         <section class="card-mobile p-5 relative overflow-hidden">
             <div class="relative z-10 space-y-4">

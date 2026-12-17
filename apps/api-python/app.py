@@ -1,10 +1,10 @@
 import sys
-# Asegurar que stdout y stderr estén sin buffering en entornos como Render
+# Ensure stdout and stderr are unbuffered in environments like Render
 try:
     sys.stdout.reconfigure(line_buffering=True)
     sys.stderr.reconfigure(line_buffering=True)
 except AttributeError:
-    pass # Por si se ejecuta en un entorno que no lo soporte
+    pass # In case this runs in an environment that does not support reconfigure
 
 from flask import Flask, jsonify
 from flask_cors import CORS

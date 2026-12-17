@@ -9,7 +9,7 @@ import { from, Observable, of, switchMap, take, tap, catchError, map, throwError
 export class GoogleCalendarService {
   private apiUrl = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
   
-  // Claves para localStorage
+  // localStorage keys
   private readonly TOKEN_KEY = 'google_calendar_access_token';
   private readonly EXPIRY_KEY = 'google_calendar_token_expiry';
 
@@ -18,7 +18,7 @@ export class GoogleCalendarService {
     private authService: SocialAuthService
   ) { }
 
-  // Obtiene el token de caché o vuelve a pedirlo con getAccessToken
+  // Retrieve cached token or request a new one via getAccessToken
   private getAccessToken(forcePrompt: boolean = false): Observable<string> {
     const now = new Date().getTime();
     
@@ -31,7 +31,7 @@ export class GoogleCalendarService {
            if (expiryTime > now) {
                return of(cachedToken);
            } else {
-               // Limpiar si expiró
+               // Clear if expired
                localStorage.removeItem(this.TOKEN_KEY);
                localStorage.removeItem(this.EXPIRY_KEY);
            }
@@ -40,7 +40,7 @@ export class GoogleCalendarService {
 
     return from(this.authService.getAccessToken(GoogleLoginProvider.PROVIDER_ID)).pipe(
       tap(token => {
-         // Guardamos el token por 12 horas en localStorage para que sobreviva a recargas de página (F5)
+         // Cache the token for 12 hours in localStorage so it survives page reloads (F5)
          const expiryTime = new Date().getTime() + (12 * 60 * 60 * 1000);
          localStorage.setItem(this.TOKEN_KEY, token);
          localStorage.setItem(this.EXPIRY_KEY, expiryTime.toString());
@@ -52,7 +52,7 @@ export class GoogleCalendarService {
     return this.getAccessToken(false).pipe(
       switchMap(token => this.doCreateEventCall(token, patientName, patientEmail, startTime, endTime, cost, appointmentNumber)),
       catchError(err => {
-        // En caso de que haya aspirado el token nativo pero Google devuelva 401, forzamos un nuevo popup
+        // If the native token expired and Google returns 401, force a fresh popup
         if (err.status === 401 || err.status === 403) {
           localStorage.removeItem(this.TOKEN_KEY);
           localStorage.removeItem(this.EXPIRY_KEY);

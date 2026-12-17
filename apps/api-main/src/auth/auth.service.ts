@@ -152,9 +152,9 @@ export class AuthService {
       }
     }
 
-    // Intentar crear el usuario en Supabase Auth en caso de que no exista aún.
-    // Si ya existe, este llamado fallará con un error de duplicado (ej. 'Email already registered'),
-    // el cual podemos ignorar de forma segura ya que el usuario ya existe.
+    // Attempt to create the user in Supabase Auth in case they do not exist yet.
+    // If the user already exists, this call fails with a duplicate error (e.g. 'Email already registered'),
+    // which we can safely ignore since the user already exists.
     const { error: createError } = await this.supabaseService
       .getClient()
       .auth.admin.createUser({

@@ -11,19 +11,19 @@ export class PwaInstallService {
 
   constructor() {
     window.addEventListener('beforeinstallprompt', (e) => {
-      // Evita que Chrome muestre el prompt nativo chico y en su lugar usamos nuestro banner.
+      // Prevent Chrome's mini native prompt so we can show our custom banner instead.
       e.preventDefault();
       this.deferredPrompt = e;
       this.showInstallBanner.set(true);
     });
 
-    // Detectar iOS Safari para mostrar instrucciones manuales (ya que no soporta beforeinstallprompt)
+    // Detect iOS Safari to show manual instructions (since it does not support beforeinstallprompt)
     if (typeof window !== 'undefined' && window.navigator) {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
       const userAgent = window.navigator.userAgent.toLowerCase();
       this.isIos = /iphone|ipad|ipod/.test(userAgent);
 
-      // Si está en iOS y la app NO está ya instalada (standalone), mostramos el banner a los 3 segundos
+      // On iOS, if the app is NOT already installed (standalone), show the banner after 3 seconds
       if (this.isIos && !isStandalone) {
         setTimeout(() => {
           this.showInstallBanner.set(true);
