@@ -226,14 +226,10 @@
           }
 
           <!-- Editorial Meal Card (Compact Collapsed vs. Expanded) -->
-          <div class="relative rounded-3xl transition-all duration-200 overflow-hidden"
-               [ngClass]="mealDone
-                 ? 'meal-card-done-mesh border border-emerald-500/25 dark:border-emerald-500/30'
-                 : mealPastMissed
-                   ? 'meal-card-pending-mesh border border-amber-400/35 dark:border-amber-400/30'
-                   : mealFocused
-                     ? 'bg-nutri-surface dark:bg-nutri-surface-elevated border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
-                     : 'bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10'">
+          <div class="relative rounded-3xl transition-all duration-200 overflow-hidden bg-nutri-surface dark:bg-nutri-surface-elevated"
+               [ngClass]="mealFocused
+                 ? 'border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
+                 : 'border border-nutri-border/15 dark:border-white/10'">
 
             <!-- Subtle Top-Right Status Dot (Green = Completed, Amber = Past Pending) -->
             @if (mealDone) {
