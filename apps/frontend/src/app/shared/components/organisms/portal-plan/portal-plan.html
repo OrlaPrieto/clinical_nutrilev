@@ -231,17 +231,6 @@
                  ? 'border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
                  : 'border border-nutri-border/15 dark:border-white/10'">
 
-            <!-- Subtle Top-Right Status Dot (Green = Completed, Amber = Past Pending) -->
-            @if (mealDone) {
-              <span class="absolute top-3 right-3.5 w-2.5 h-2.5 rounded-full bg-emerald-500/80 dark:bg-emerald-400/80 ring-4 ring-emerald-500/15 pointer-events-none"
-                    title="Comido"
-                    aria-label="Comido"></span>
-            } @else if (mealPastMissed) {
-              <span class="absolute top-3 right-3.5 w-2.5 h-2.5 rounded-full bg-amber-400/80 dark:bg-amber-400/70 ring-4 ring-amber-400/15 pointer-events-none"
-                    title="Pendiente"
-                    aria-label="Pendiente"></span>
-            }
-
             <!-- Clickable Card Header (toggles accordion; photo still opens lightbox) -->
             <div (click)="toggleMealExpanded(secName, meal.tiempo, idx)"
                  (keydown.enter)="toggleMealExpanded(secName, meal.tiempo, idx)"
