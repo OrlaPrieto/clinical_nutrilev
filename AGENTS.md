@@ -40,6 +40,7 @@ clinical_nutrilev/
 - **DB Backup (local prod snapshot):** `npm run backup:db`
 
 ## 4. General Coding & Workflow Rules
+- **Test-First Development (TDD — MANDATORY):** Never write or modify production feature/bugfix code without creating or updating the corresponding unit/contract tests **first** (Red → Green → Refactor). Every new endpoint, DTO field, service method, UI logic, or bug fix must start with a failing test covering the expected behavior, then implement the minimal code to make `npm run test:all` pass.
 - **Language:** Write ALL code, comments, identifiers, docs, and Git commits (Conventional Commits) in **English**. User-facing UI copy stays in **Spanish**; chat replies match the user's language.
 - **Strict Typing & Validation:** Avoid `any`; define interfaces in `libs/shared` or `core/models`. Validate all NestJS inputs with `class-validator` DTOs (`whitelist: true`, `forbidNonWhitelisted: true` — every frontend payload field MUST exist in the DTO).
 - **Error Handling & UX:** Never use browser `alert()` or `confirm()` in Angular controllers; always inject `ToastService` for feedback and use in-app modals/bottom sheets.

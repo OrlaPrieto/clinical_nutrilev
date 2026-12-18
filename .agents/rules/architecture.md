@@ -7,6 +7,8 @@ description: Architecture patterns and exemplar references for creating Angular 
 
 Follow the exact conventions of the best-structured files already in this repository. Do not invent new folder hierarchies or third-party dependencies.
 
+> **Test-First Rule:** Before implementing any new component logic, service, endpoint, DTO field, or bug fix, write the corresponding Jest (`*.spec.ts`) or Python (`apps/api-python/tests/test_*.py`) test first, verify it fails for the right reason, and only then write the implementation until `npm run test:all` passes.
+
 ## 1. Frontend (Angular 21) — `apps/frontend/src/app/`
 
 ### Exemplar Files
