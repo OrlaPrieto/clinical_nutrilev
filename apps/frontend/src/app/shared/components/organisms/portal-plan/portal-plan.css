@@ -99,3 +99,38 @@
     transform: translateY(0);
   }
 }
+
+/* Greeting-style multi-radial mesh gradients for meal cards */
+.meal-card-done-mesh {
+  background:
+    radial-gradient(at 0% 0%, rgba(167, 243, 208, 0.78) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(153, 246, 228, 0.66) 0px, transparent 54%),
+    radial-gradient(at 52% 100%, rgba(236, 253, 245, 0.92) 0px, transparent 62%),
+    linear-gradient(135deg, #fcfffd 0%, #edfcf4 100%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+:host-context(.dark) .meal-card-done-mesh {
+  background:
+    radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.20) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(20, 184, 166, 0.15) 0px, transparent 55%),
+    linear-gradient(135deg, #13211c 0%, #101715 100%);
+  box-shadow: none;
+}
+
+.meal-card-pending-mesh {
+  background:
+    radial-gradient(at 0% 0%, rgba(253, 230, 138, 0.80) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(254, 215, 170, 0.72) 0px, transparent 54%),
+    radial-gradient(at 52% 100%, rgba(255, 251, 235, 0.92) 0px, transparent 62%),
+    linear-gradient(135deg, #fffefb 0%, #fff4e0 100%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+:host-context(.dark) .meal-card-pending-mesh {
+  background:
+    radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.19) 0px, transparent 58%),
+    radial-gradient(at 92% 14%, rgba(249, 115, 22, 0.14) 0px, transparent 55%),
+    linear-gradient(135deg, #221c12 0%, #181511 100%);
+  box-shadow: none;
+}

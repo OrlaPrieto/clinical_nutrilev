@@ -228,9 +228,9 @@
           <!-- Editorial Meal Card (Compact Collapsed vs. Expanded) -->
           <div class="relative rounded-3xl transition-all duration-200 overflow-hidden"
                [ngClass]="mealDone
-                 ? 'bg-gradient-to-br from-emerald-50/90 via-emerald-50/45 to-teal-50/80 dark:from-emerald-500/[0.14] dark:via-emerald-500/[0.06] dark:to-teal-500/[0.11] border border-emerald-500/25 dark:border-emerald-500/25'
+                 ? 'meal-card-done-mesh border border-emerald-500/25 dark:border-emerald-500/30'
                  : mealPastMissed
-                   ? 'bg-gradient-to-br from-amber-50/95 via-amber-50/45 to-orange-50/75 dark:from-amber-500/[0.14] dark:via-amber-500/[0.06] dark:to-orange-500/[0.10] border border-amber-400/35 dark:border-amber-400/30'
+                   ? 'meal-card-pending-mesh border border-amber-400/35 dark:border-amber-400/30'
                    : mealFocused
                      ? 'bg-nutri-surface dark:bg-nutri-surface-elevated border-[1.5px] border-nutri-rose/45 dark:border-nutri-rose/50 shadow-sm'
                      : 'bg-nutri-surface dark:bg-nutri-surface-elevated border border-nutri-border/15 dark:border-white/10'">
