@@ -70,6 +70,7 @@ export class ClinicalAnalyticsPage implements OnInit {
   overview = signal<any | null>(null);
   appointmentStats = signal<AppointmentStats | null>(null);
   appointmentStatsLoading = signal<boolean>(true);
+  selectedConsultationMonthKey = signal<string>('');
 
   // Phase 3 (Management) state
   tableFilter = signal<PatientTableFilter>('all');
@@ -153,6 +154,40 @@ export class ClinicalAnalyticsPage implements OnInit {
       return stats.weekCount;
     }
     return this.summary().appointmentsThisWeekCount || 0;
+  });
+
+  consultationMonthOptions = computed(() => this.appointmentStats()?.monthlyBreakdown || []);
+
+  effectiveConsultationMonthKey = computed(() => {
+    const selected = this.selectedConsultationMonthKey();
+    const options = this.consultationMonthOptions();
+    if (selected && options.some((m) => m.monthKey === selected)) {
+      return selected;
+    }
+    const currentKey = this.appointmentStats()?.currentMonthKey;
+    if (currentKey && options.some((m) => m.monthKey === currentKey)) {
+      return currentKey;
+    }
+    return options.length > 0 ? options[options.length - 1].monthKey : '';
+  });
+
+  selectedConsultationMonth = computed(() => {
+    const stats = this.appointmentStats();
+    const options = this.consultationMonthOptions();
+    const key = this.effectiveConsultationMonthKey();
+    const found = options.find((m) => m.monthKey === key);
+    if (found) {
+      return {
+        count: found.count,
+        label: found.label,
+        isCurrentMonth: !stats?.currentMonthKey || found.monthKey === stats.currentMonthKey,
+      };
+    }
+    return {
+      count: stats?.monthCount ?? 0,
+      label: stats?.monthLabel || 'Mes actual',
+      isCurrentMonth: true,
+    };
   });
 
   hasAnyActionItems = computed(() => {
@@ -569,6 +604,10 @@ export class ClinicalAnalyticsPage implements OnInit {
 
     this.appointmentStatsLoading.set(false);
     this.loading.set(false);
+  }
+
+  selectConsultationMonth(monthKey: string) {
+    this.selectedConsultationMonthKey.set(monthKey);
   }
 
   setView(view: AnalyticsTab) {

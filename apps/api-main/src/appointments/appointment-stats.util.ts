@@ -8,6 +8,14 @@ export interface CalendarEventLike {
   } | null;
 }
 
+export interface MonthlyAppointmentCount {
+  monthKey: string;
+  monthIndex: number;
+  shortLabel: string;
+  label: string;
+  count: number;
+}
+
 export interface AppointmentStatsResponse {
   weekCount: number;
   monthCount: number;
@@ -15,6 +23,8 @@ export interface AppointmentStatsResponse {
   weekLabel: string;
   monthLabel: string;
   yearLabel: string;
+  currentMonthKey: string;
+  monthlyBreakdown: MonthlyAppointmentCount[];
   source: 'google_calendar' | 'unavailable';
 }
 
@@ -109,6 +119,9 @@ function computeChihuahuaBoundaries(now: Date = new Date()) {
       : `${wsDay} ${SPANISH_MONTHS_SHORT[wsMonth]}–${weDay} ${SPANISH_MONTHS_SHORT[weMonth]}`;
 
   return {
+    year,
+    month,
+    currentMonthKey: `${year}-${pad2(month + 1)}`,
     weekStartMs: new Date(weekStartIso).getTime(),
     weekEndMs: new Date(weekEndIso).getTime() + 999,
     monthStartMs: new Date(monthStartIso).getTime(),
@@ -123,6 +136,20 @@ function computeChihuahuaBoundaries(now: Date = new Date()) {
     monthLabel: `${SPANISH_MONTHS_FULL[month]} ${year}`,
     yearLabel: `${year}`,
   };
+}
+
+function createEmptyMonthlyBreakdown(year: number): MonthlyAppointmentCount[] {
+  return SPANISH_MONTHS_FULL.map((fullName, monthIndex) => {
+    const shortRaw = SPANISH_MONTHS_SHORT[monthIndex];
+    const shortLabel = shortRaw.charAt(0).toUpperCase() + shortRaw.slice(1);
+    return {
+      monthKey: `${year}-${pad2(monthIndex + 1)}`,
+      monthIndex,
+      shortLabel,
+      label: `${fullName} ${year}`,
+      count: 0,
+    };
+  });
 }
 
 export function getAppointmentStatsFetchRange(now: Date = new Date()): {
@@ -144,6 +171,8 @@ export function buildUnavailableAppointmentStats(now: Date = new Date()): Appoin
     weekLabel: b.weekLabel,
     monthLabel: b.monthLabel,
     yearLabel: b.yearLabel,
+    currentMonthKey: b.currentMonthKey,
+    monthlyBreakdown: createEmptyMonthlyBreakdown(b.year),
     source: 'unavailable',
   };
 }
@@ -153,6 +182,7 @@ export function computeAppointmentStats(
   now: Date = new Date(),
 ): AppointmentStatsResponse {
   const b = computeChihuahuaBoundaries(now);
+  const monthlyBreakdown = createEmptyMonthlyBreakdown(b.year);
   let weekCount = 0;
   let monthCount = 0;
   let yearCount = 0;
@@ -182,6 +212,11 @@ export function computeAppointmentStats(
     }
     if (startMs >= b.yearStartMs && startMs <= b.yearEndMs) {
       yearCount++;
+      const localStart = toChihuahuaWallClock(new Date(startMs));
+      const mIdx = localStart.getUTCMonth();
+      if (monthlyBreakdown[mIdx]) {
+        monthlyBreakdown[mIdx].count++;
+      }
     }
   }
 
@@ -192,6 +227,8 @@ export function computeAppointmentStats(
     weekLabel: b.weekLabel,
     monthLabel: b.monthLabel,
     yearLabel: b.yearLabel,
+    currentMonthKey: b.currentMonthKey,
+    monthlyBreakdown,
     source: 'google_calendar',
   };
 }

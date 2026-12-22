@@ -73,6 +73,13 @@ describe('ClinicalAnalyticsPage - Consultation Stats (Week / Month / Year)', () 
         weekLabel: '21–27 dic',
         monthLabel: 'Diciembre 2026',
         yearLabel: '2026',
+        currentMonthKey: '2026-12',
+        monthlyBreakdown: [
+          { monthKey: '2026-01', monthIndex: 0, shortLabel: 'Ene', label: 'Enero 2026', count: 35 },
+          { monthKey: '2026-02', monthIndex: 1, shortLabel: 'Feb', label: 'Febrero 2026', count: 40 },
+          { monthKey: '2026-03', monthIndex: 2, shortLabel: 'Mar', label: 'Marzo 2026', count: 42 },
+          { monthKey: '2026-12', monthIndex: 11, shortLabel: 'Dic', label: 'Diciembre 2026', count: 58 },
+        ],
         source: 'google_calendar',
       }),
     };
@@ -123,6 +130,23 @@ describe('ClinicalAnalyticsPage - Consultation Stats (Week / Month / Year)', () 
     expect(statsSection?.textContent).toContain('Diciembre 2026');
     expect(statsSection?.textContent).toContain('2026');
     expect(el.textContent).toContain('14 citas esta semana');
+  });
+
+  it('allows selecting a specific month to inspect its consultation count', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const selectEl = el.querySelector('[data-testid="consultations-month-select"]') as HTMLSelectElement | null;
+    expect(selectEl).not.toBeNull();
+
+    component.selectConsultationMonth('2026-03');
+    fixture.detectChanges();
+
+    const monthCard = el.querySelector('[data-testid="consultations-month-card"]');
+    expect(monthCard?.textContent).toContain('42');
+    expect(monthCard?.textContent).toContain('Marzo 2026');
   });
 
   it('handles appointment stats failure gracefully without breaking clinical overview', async () => {

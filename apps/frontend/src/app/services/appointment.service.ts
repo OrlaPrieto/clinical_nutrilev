@@ -16,6 +16,14 @@ export interface Appointment {
   upcomingAppointments?: Appointment[];
 }
 
+export interface MonthlyAppointmentCount {
+  monthKey: string;
+  monthIndex: number;
+  shortLabel: string;
+  label: string;
+  count: number;
+}
+
 export interface AppointmentStats {
   weekCount: number;
   monthCount: number;
@@ -23,6 +31,8 @@ export interface AppointmentStats {
   weekLabel: string;
   monthLabel: string;
   yearLabel: string;
+  currentMonthKey?: string;
+  monthlyBreakdown?: MonthlyAppointmentCount[];
   source: 'google_calendar' | 'unavailable';
 }
 
@@ -114,13 +124,31 @@ export class AppointmentService {
   async getAppointmentStats(): Promise<AppointmentStats> {
     if (this.authService.isDevMode()) {
       const now = new Date();
+      const year = now.getFullYear();
+      const currentMonthIndex = now.getMonth();
+      const monthsFull = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+      ];
+      const monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const mockCounts = [42, 38, 48, 45, 51, 49, 44, 53, 47, 55, 52, 64];
+      const monthlyBreakdown: MonthlyAppointmentCount[] = monthsFull.map((name, idx) => ({
+        monthKey: `${year}-${String(idx + 1).padStart(2, '0')}`,
+        monthIndex: idx,
+        shortLabel: monthsShort[idx],
+        label: `${name} ${year}`,
+        count: mockCounts[idx],
+      }));
+
       return {
         weekCount: 18,
-        monthCount: 64,
-        yearCount: 540,
+        monthCount: mockCounts[currentMonthIndex],
+        yearCount: mockCounts.reduce((acc, n) => acc + n, 0),
         weekLabel: 'Semana actual',
-        monthLabel: now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
-        yearLabel: `${now.getFullYear()}`,
+        monthLabel: `${monthsFull[currentMonthIndex]} ${year}`,
+        yearLabel: `${year}`,
+        currentMonthKey: `${year}-${String(currentMonthIndex + 1).padStart(2, '0')}`,
+        monthlyBreakdown,
         source: 'google_calendar',
       };
     }

@@ -47,6 +47,22 @@ describe('appointment-stats.util', () => {
     expect(stats.monthLabel).toBe('Diciembre 2026');
     expect(stats.weekLabel).toBe('21–27 dic');
     expect(stats.source).toBe('google_calendar');
+    expect(stats.monthlyBreakdown).toHaveLength(12);
+    expect(stats.monthlyBreakdown[2]).toEqual({
+      monthKey: '2026-03',
+      monthIndex: 2,
+      shortLabel: 'Mar',
+      label: 'Marzo 2026',
+      count: 1,
+    });
+    expect(stats.monthlyBreakdown[11]).toEqual({
+      monthKey: '2026-12',
+      monthIndex: 11,
+      shortLabel: 'Dic',
+      label: 'Diciembre 2026',
+      count: 3,
+    });
+    expect(stats.monthlyBreakdown[0].count).toBe(0);
   });
 
   it('excludes cancelled events (colorId "11" or status "cancelled") and all-day events', () => {
@@ -75,5 +91,7 @@ describe('appointment-stats.util', () => {
     expect(stats.monthCount).toBe(0);
     expect(stats.yearCount).toBe(0);
     expect(stats.source).toBe('google_calendar');
+    expect(stats.monthlyBreakdown).toHaveLength(12);
+    expect(stats.monthlyBreakdown.every((m) => m.count === 0)).toBe(true);
   });
 });

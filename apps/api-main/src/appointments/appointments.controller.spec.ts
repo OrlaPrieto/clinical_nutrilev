@@ -127,6 +127,7 @@ describe('AppointmentsController - Google Calendar Business Rules', () => {
     expect(res.weekCount).toBe(1);
     expect(res.monthCount).toBe(1);
     expect(res.yearCount).toBe(1);
+    expect(res.monthlyBreakdown).toHaveLength(12);
   });
 
   it('returns graceful unavailable stats when Google Calendar fails', async () => {
@@ -140,5 +141,6 @@ describe('AppointmentsController - Google Calendar Business Rules', () => {
     expect(res.weekCount).toBe(0);
     expect(res.monthCount).toBe(0);
     expect(res.yearCount).toBe(0);
+    expect(res.monthlyBreakdown).toHaveLength(12);
   });
 });
