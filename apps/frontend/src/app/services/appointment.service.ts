@@ -16,6 +16,16 @@ export interface Appointment {
   upcomingAppointments?: Appointment[];
 }
 
+export interface AppointmentStats {
+  weekCount: number;
+  monthCount: number;
+  yearCount: number;
+  weekLabel: string;
+  monthLabel: string;
+  yearLabel: string;
+  source: 'google_calendar' | 'unavailable';
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -99,6 +109,23 @@ export class AppointmentService {
     }
 
     return firstValueFrom(this.http.post<any>(`${this.apiUrl}/cancel`, { email, eventId }));
+  }
+
+  async getAppointmentStats(): Promise<AppointmentStats> {
+    if (this.authService.isDevMode()) {
+      const now = new Date();
+      return {
+        weekCount: 18,
+        monthCount: 64,
+        yearCount: 540,
+        weekLabel: 'Semana actual',
+        monthLabel: now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
+        yearLabel: `${now.getFullYear()}`,
+        source: 'google_calendar',
+      };
+    }
+
+    return firstValueFrom(this.http.get<AppointmentStats>(`${this.apiUrl}/stats`));
   }
 }
 

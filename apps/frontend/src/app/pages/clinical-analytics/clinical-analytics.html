@@ -130,7 +130,7 @@
               </button>
               <span aria-hidden="true">·</span>
               <span class="font-medium text-nutri-muted">
-                {{ summary().appointmentsThisWeekCount }} {{ summary().appointmentsThisWeekCount === 1 ? 'cita esta semana' : 'citas esta semana' }}
+                {{ appointmentsThisWeekCount() }} {{ appointmentsThisWeekCount() === 1 ? 'cita esta semana' : 'citas esta semana' }}
               </span>
             </div>
             @if (tableFilter() !== 'all') {
@@ -206,6 +206,54 @@
                 {{ cmpDrop.text }}
               </p>
             }
+          </div>
+        </section>
+
+        <!-- 2b. Consultations Volume (Week · Month · Year from Google Calendar) -->
+        <section data-testid="consultations-stats"
+                 class="bg-nutri-surface rounded-3xl p-4 sm:p-5 border border-nutri-border/[0.08]">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <app-a-icon name="calendar_month" size="18px" customClass="text-nutri-rose"></app-a-icon>
+              <h2 class="text-sm font-bold font-editorial text-nutri-text">Consultas agendadas</h2>
+            </div>
+            @if (appointmentStats()?.source === 'unavailable') {
+              <span class="text-[11px] font-medium text-nutri-muted">Agenda no disponible</span>
+            } @else {
+              <span class="text-[11px] text-nutri-muted">Sin canceladas</span>
+            }
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-5">
+            <div class="rounded-2xl bg-nutri-surface-elevated/70 px-3 py-2.5 sm:px-4 sm:py-3 border border-nutri-border/[0.06]">
+              <p class="text-[11px] font-medium text-nutri-muted">Esta semana</p>
+              <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
+                {{ appointmentStats()?.source === 'unavailable' ? '—' : (appointmentStats()?.weekCount ?? 0) }}
+              </p>
+              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
+                {{ appointmentStats()?.weekLabel || 'Semana actual' }}
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-nutri-surface-elevated/70 px-3 py-2.5 sm:px-4 sm:py-3 border border-nutri-border/[0.06]">
+              <p class="text-[11px] font-medium text-nutri-muted">Este mes</p>
+              <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
+                {{ appointmentStats()?.source === 'unavailable' ? '—' : (appointmentStats()?.monthCount ?? 0) }}
+              </p>
+              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
+                {{ appointmentStats()?.monthLabel || 'Mes actual' }}
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-nutri-surface-elevated/70 px-3 py-2.5 sm:px-4 sm:py-3 border border-nutri-border/[0.06]">
+              <p class="text-[11px] font-medium text-nutri-muted">Este año</p>
+              <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
+                {{ appointmentStats()?.source === 'unavailable' ? '—' : (appointmentStats()?.yearCount ?? 0) }}
+              </p>
+              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
+                {{ appointmentStats()?.yearLabel || '' }}
+              </p>
+            </div>
           </div>
         </section>
 

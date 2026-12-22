@@ -69,19 +69,31 @@ export class GoogleCalendarService {
   }
 
   /**
-   * Get tomorrow's events to send push notifications.
+   * Fetch all events within a date range (paginated so full-year queries are never truncated).
    */
   async getEventsForRange(timeMin: string, timeMax: string): Promise<any[]> {
     try {
       const calendar = this.getCalendarClient();
-      const response = await calendar.events.list({
-        calendarId: this.calendarId,
-        timeMin,
-        timeMax,
-        singleEvents: true,
-        orderBy: 'startTime',
-      });
-      return response.data.items || [];
+      const allEvents: any[] = [];
+      let pageToken: string | undefined;
+
+      do {
+        const response = await calendar.events.list({
+          calendarId: this.calendarId,
+          timeMin,
+          timeMax,
+          singleEvents: true,
+          orderBy: 'startTime',
+          maxResults: 2500,
+          pageToken,
+        });
+        if (response.data.items?.length) {
+          allEvents.push(...response.data.items);
+        }
+        pageToken = response.data.nextPageToken || undefined;
+      } while (pageToken);
+
+      return allEvents;
     } catch (error: any) {
       this.logger.error(`Error fetching events for range: ${error.message}`);
       throw error;

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { PatientService } from '../../services/patient';
+import { AppointmentService, AppointmentStats } from '../../services/appointment.service';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -55,6 +56,7 @@ const OUTLIER_APPROVALS_KEY = 'nutrilev-outlier-approvals-v1';
 })
 export class ClinicalAnalyticsPage implements OnInit {
   private patientService = inject(PatientService);
+  private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private titleService = inject(Title);
@@ -66,6 +68,8 @@ export class ClinicalAnalyticsPage implements OnInit {
   periodSwitching = signal<boolean>(false);
   activeView = signal<AnalyticsTab>('gestion');
   overview = signal<any | null>(null);
+  appointmentStats = signal<AppointmentStats | null>(null);
+  appointmentStatsLoading = signal<boolean>(true);
 
   // Phase 3 (Management) state
   tableFilter = signal<PatientTableFilter>('all');
@@ -143,13 +147,21 @@ export class ClinicalAnalyticsPage implements OnInit {
     return list.length > 1 ? list[list.length - 2] : null;
   });
 
+  appointmentsThisWeekCount = computed(() => {
+    const stats = this.appointmentStats();
+    if (stats && stats.source === 'google_calendar') {
+      return stats.weekCount;
+    }
+    return this.summary().appointmentsThisWeekCount || 0;
+  });
+
   hasAnyActionItems = computed(() => {
     const s = this.summary();
     return (
       (s.packagesEndingSoonCount || 0) > 0 ||
       (s.staleFollowupCount || 0) > 0 ||
       (s.dataNeedsReviewCount || 0) > 0 ||
-      (s.appointmentsThisWeekCount || 0) > 0
+      this.appointmentsThisWeekCount() > 0
     );
   });
 
@@ -526,15 +538,37 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   async loadOverview() {
     this.loading.set(true);
-    try {
-      const data = await this.patientService.getClinicalAnalyticsOverview();
-      this.overview.set(data);
-    } catch (err) {
-      console.error('Error loading clinical analytics:', err);
+    this.appointmentStatsLoading.set(true);
+
+    const [overviewResult, statsResult] = await Promise.allSettled([
+      this.patientService.getClinicalAnalyticsOverview(),
+      this.appointmentService.getAppointmentStats(),
+    ]);
+
+    if (overviewResult.status === 'fulfilled') {
+      this.overview.set(overviewResult.value);
+    } else {
+      console.error('Error loading clinical analytics:', overviewResult.reason);
       this.toastService.show('No se pudo cargar el progreso clínico', 'error');
-    } finally {
-      this.loading.set(false);
     }
+
+    if (statsResult.status === 'fulfilled') {
+      this.appointmentStats.set(statsResult.value);
+    } else {
+      console.warn('Unable to load appointment stats:', statsResult.reason);
+      this.appointmentStats.set({
+        weekCount: 0,
+        monthCount: 0,
+        yearCount: 0,
+        weekLabel: 'Semana actual',
+        monthLabel: 'Mes actual',
+        yearLabel: `${new Date().getFullYear()}`,
+        source: 'unavailable',
+      });
+    }
+
+    this.appointmentStatsLoading.set(false);
+    this.loading.set(false);
   }
 
   setView(view: AnalyticsTab) {
