@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { PatientService } from '../../services/patient';
-import { AppointmentService, AppointmentStats } from '../../services/appointment.service';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { ToastService } from '../../shared/services/toast.service';
@@ -56,7 +55,6 @@ const OUTLIER_APPROVALS_KEY = 'nutrilev-outlier-approvals-v1';
 })
 export class ClinicalAnalyticsPage implements OnInit {
   private patientService = inject(PatientService);
-  private appointmentService = inject(AppointmentService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private titleService = inject(Title);
@@ -68,8 +66,6 @@ export class ClinicalAnalyticsPage implements OnInit {
   periodSwitching = signal<boolean>(false);
   activeView = signal<AnalyticsTab>('gestion');
   overview = signal<any | null>(null);
-  appointmentStats = signal<AppointmentStats | null>(null);
-  appointmentStatsLoading = signal<boolean>(true);
   selectedConsultationMonthKey = signal<string>('');
 
   // Phase 3 (Management) state
@@ -148,44 +144,63 @@ export class ClinicalAnalyticsPage implements OnInit {
     return list.length > 1 ? list[list.length - 2] : null;
   });
 
-  appointmentsThisWeekCount = computed(() => {
-    const stats = this.appointmentStats();
-    if (stats && stats.source === 'google_calendar') {
-      return stats.weekCount;
-    }
-    return this.summary().appointmentsThisWeekCount || 0;
+  consultationStats = computed(() => {
+    const raw = this.overview()?.consultationStats;
+    if (raw) return raw;
+    return {
+      weekCount: this.summary().appointmentsThisWeekCount || 0,
+      weekUniquePatientsCount: 0,
+      weekLabel: 'Semana actual',
+      monthCount: 0,
+      monthUniquePatientsCount: 0,
+      monthLabel: 'Mes actual',
+      yearCount: 0,
+      yearUniquePatientsCount: 0,
+      yearLabel: `${new Date().getFullYear()}`,
+      currentMonthKey: '',
+      monthlyBreakdown: [] as Array<{
+        monthKey: string;
+        monthIndex: number;
+        shortLabel: string;
+        label: string;
+        count: number;
+        uniquePatientsCount: number;
+      }>,
+    };
   });
 
-  consultationMonthOptions = computed(() => this.appointmentStats()?.monthlyBreakdown || []);
+  consultationMonthOptions = computed(() => this.consultationStats().monthlyBreakdown || []);
 
   effectiveConsultationMonthKey = computed(() => {
     const selected = this.selectedConsultationMonthKey();
     const options = this.consultationMonthOptions();
-    if (selected && options.some((m) => m.monthKey === selected)) {
+    if (selected && options.some((m: any) => m.monthKey === selected)) {
       return selected;
     }
-    const currentKey = this.appointmentStats()?.currentMonthKey;
-    if (currentKey && options.some((m) => m.monthKey === currentKey)) {
+    const currentKey = this.consultationStats().currentMonthKey;
+    if (currentKey && options.some((m: any) => m.monthKey === currentKey)) {
       return currentKey;
     }
     return options.length > 0 ? options[options.length - 1].monthKey : '';
   });
 
   selectedConsultationMonth = computed(() => {
-    const stats = this.appointmentStats();
+    const stats = this.consultationStats();
     const options = this.consultationMonthOptions();
     const key = this.effectiveConsultationMonthKey();
-    const found = options.find((m) => m.monthKey === key);
+    const found = options.find((m: any) => m.monthKey === key);
     if (found) {
       return {
         count: found.count,
+        uniquePatientsCount: found.uniquePatientsCount ?? 0,
         label: found.label,
-        isCurrentMonth: !stats?.currentMonthKey || found.monthKey === stats.currentMonthKey,
+        isCurrentMonth: !stats.currentMonthKey || found.monthKey === stats.currentMonthKey,
       };
     }
     return {
-      count: stats?.monthCount ?? 0,
-      label: stats?.monthLabel || 'Mes actual',
+      count: stats.monthCount ?? 0,
+      uniquePatientsCount: stats.monthUniquePatientsCount ?? 0,
+      label: stats.monthLabel || 'Mes actual',
       isCurrentMonth: true,
     };
   });
@@ -196,7 +211,7 @@ export class ClinicalAnalyticsPage implements OnInit {
       (s.packagesEndingSoonCount || 0) > 0 ||
       (s.staleFollowupCount || 0) > 0 ||
       (s.dataNeedsReviewCount || 0) > 0 ||
-      this.appointmentsThisWeekCount() > 0
+      (s.appointmentsThisWeekCount || 0) > 0
     );
   });
 
@@ -573,37 +588,15 @@ export class ClinicalAnalyticsPage implements OnInit {
 
   async loadOverview() {
     this.loading.set(true);
-    this.appointmentStatsLoading.set(true);
-
-    const [overviewResult, statsResult] = await Promise.allSettled([
-      this.patientService.getClinicalAnalyticsOverview(),
-      this.appointmentService.getAppointmentStats(),
-    ]);
-
-    if (overviewResult.status === 'fulfilled') {
-      this.overview.set(overviewResult.value);
-    } else {
-      console.error('Error loading clinical analytics:', overviewResult.reason);
+    try {
+      const data = await this.patientService.getClinicalAnalyticsOverview();
+      this.overview.set(data);
+    } catch (err) {
+      console.error('Error loading clinical analytics:', err);
       this.toastService.show('No se pudo cargar el progreso clínico', 'error');
+    } finally {
+      this.loading.set(false);
     }
-
-    if (statsResult.status === 'fulfilled') {
-      this.appointmentStats.set(statsResult.value);
-    } else {
-      console.warn('Unable to load appointment stats:', statsResult.reason);
-      this.appointmentStats.set({
-        weekCount: 0,
-        monthCount: 0,
-        yearCount: 0,
-        weekLabel: 'Semana actual',
-        monthLabel: 'Mes actual',
-        yearLabel: `${new Date().getFullYear()}`,
-        source: 'unavailable',
-      });
-    }
-
-    this.appointmentStatsLoading.set(false);
-    this.loading.set(false);
   }
 
   selectConsultationMonth(monthKey: string) {

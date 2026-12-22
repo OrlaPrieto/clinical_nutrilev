@@ -130,7 +130,7 @@
               </button>
               <span aria-hidden="true">·</span>
               <span class="font-medium text-nutri-muted">
-                {{ appointmentsThisWeekCount() }} {{ appointmentsThisWeekCount() === 1 ? 'cita esta semana' : 'citas esta semana' }}
+                {{ summary().appointmentsThisWeekCount }} {{ summary().appointmentsThisWeekCount === 1 ? 'cita esta semana' : 'citas esta semana' }}
               </span>
             </div>
             @if (tableFilter() !== 'all') {
@@ -209,42 +209,41 @@
           </div>
         </section>
 
-        <!-- 2b. Consultations Volume (Week · Month · Year from Google Calendar) -->
+        <!-- 2b. Consultations Volume (Week · Month · Year from patient_progress measurements) -->
         <section data-testid="consultations-stats"
                  class="bg-nutri-surface rounded-3xl p-4 sm:p-5 border border-nutri-border/[0.08]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <app-a-icon name="calendar_month" size="18px" customClass="text-nutri-rose"></app-a-icon>
-              <h2 class="text-sm font-bold font-editorial text-nutri-text">Consultas agendadas</h2>
+              <h2 class="text-sm font-bold font-editorial text-nutri-text">Consultas registradas</h2>
             </div>
             <div class="flex items-center gap-2">
-              @if (appointmentStats()?.source === 'unavailable') {
-                <span class="text-[11px] font-medium text-nutri-muted">Agenda no disponible</span>
-              } @else {
-                @if (consultationMonthOptions().length > 0) {
-                  <select data-testid="consultations-month-select"
-                          [ngModel]="effectiveConsultationMonthKey()"
-                          (ngModelChange)="selectConsultationMonth($event)"
-                          aria-label="Seleccionar mes de consultas"
-                          class="h-8 px-2.5 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.1] text-xs font-semibold text-nutri-text outline-none cursor-pointer">
-                    @for (m of consultationMonthOptions(); track m.monthKey) {
-                      <option [value]="m.monthKey">{{ m.label }}</option>
-                    }
-                  </select>
-                }
-                <span class="hidden sm:inline text-[11px] text-nutri-muted">Sin canceladas</span>
+              @if (consultationMonthOptions().length > 0) {
+                <select data-testid="consultations-month-select"
+                        [ngModel]="effectiveConsultationMonthKey()"
+                        (ngModelChange)="selectConsultationMonth($event)"
+                        aria-label="Seleccionar mes de consultas"
+                        class="h-8 px-2.5 rounded-xl bg-nutri-surface-elevated border border-nutri-border/[0.1] text-xs font-semibold text-nutri-text outline-none cursor-pointer">
+                  @for (m of consultationMonthOptions(); track m.monthKey) {
+                    <option [value]="m.monthKey">{{ m.label }}</option>
+                  }
+                </select>
               }
+              <span class="hidden sm:inline text-[11px] text-nutri-muted">Basado en mediciones</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3 sm:gap-5">
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-5">
             <div class="rounded-2xl bg-nutri-surface-elevated/70 px-3 py-2.5 sm:px-4 sm:py-3 border border-nutri-border/[0.06]">
               <p class="text-[11px] font-medium text-nutri-muted">Esta semana</p>
               <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
-                {{ appointmentStats()?.source === 'unavailable' ? '—' : (appointmentStats()?.weekCount ?? 0) }}
+                {{ consultationStats().weekCount }}
               </p>
-              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
-                {{ appointmentStats()?.weekLabel || 'Semana actual' }}
+              <p class="text-[11px] font-medium text-nutri-text/80 tabular-nums mt-0.5">
+                {{ consultationStats().weekUniquePatientsCount }} {{ consultationStats().weekUniquePatientsCount === 1 ? 'paciente' : 'pacientes' }}
+              </p>
+              <p class="text-[10px] sm:text-[11px] text-nutri-muted/80 truncate mt-0.5">
+                {{ consultationStats().weekLabel }}
               </p>
             </div>
 
@@ -254,9 +253,12 @@
                 {{ selectedConsultationMonth().isCurrentMonth ? 'Este mes' : 'Por mes' }}
               </p>
               <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
-                {{ appointmentStats()?.source === 'unavailable' ? '—' : selectedConsultationMonth().count }}
+                {{ selectedConsultationMonth().count }}
               </p>
-              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
+              <p class="text-[11px] font-medium text-nutri-text/80 tabular-nums mt-0.5">
+                {{ selectedConsultationMonth().uniquePatientsCount }} {{ selectedConsultationMonth().uniquePatientsCount === 1 ? 'paciente diferente' : 'pacientes diferentes' }}
+              </p>
+              <p class="text-[10px] sm:text-[11px] text-nutri-muted/80 truncate mt-0.5">
                 {{ selectedConsultationMonth().label }}
               </p>
             </div>
@@ -264,10 +266,13 @@
             <div class="rounded-2xl bg-nutri-surface-elevated/70 px-3 py-2.5 sm:px-4 sm:py-3 border border-nutri-border/[0.06]">
               <p class="text-[11px] font-medium text-nutri-muted">Este año</p>
               <p class="text-2xl sm:text-3xl font-bold font-editorial text-nutri-text tabular-nums leading-tight mt-0.5">
-                {{ appointmentStats()?.source === 'unavailable' ? '—' : (appointmentStats()?.yearCount ?? 0) }}
+                {{ consultationStats().yearCount }}
               </p>
-              <p class="text-[11px] text-nutri-muted/80 truncate mt-0.5">
-                {{ appointmentStats()?.yearLabel || '' }}
+              <p class="text-[11px] font-medium text-nutri-text/80 tabular-nums mt-0.5">
+                {{ consultationStats().yearUniquePatientsCount }} {{ consultationStats().yearUniquePatientsCount === 1 ? 'paciente' : 'pacientes' }}
+              </p>
+              <p class="text-[10px] sm:text-[11px] text-nutri-muted/80 truncate mt-0.5">
+                {{ consultationStats().yearLabel }}
               </p>
             </div>
           </div>

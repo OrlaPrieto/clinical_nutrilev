@@ -4,7 +4,6 @@ import { AppointmentsController } from './appointments.controller';
 describe('AppointmentsController - Google Calendar Business Rules', () => {
   const mockCalendarService = {
     getEvent: jest.fn(),
-    getEventsForRange: jest.fn(),
     updateEventColor: jest.fn(),
     updateEventColorAndDescription: jest.fn(),
   };
@@ -111,36 +110,5 @@ describe('AppointmentsController - Google Calendar Business Rules', () => {
         makeReq('patient@example.com', 'patient'),
       ),
     ).rejects.toThrow(HttpException);
-  });
-
-  it('returns weekly, monthly, and yearly appointment stats from Google Calendar', async () => {
-    const nowIso = new Date().toISOString();
-    mockCalendarService.getEventsForRange.mockResolvedValue([
-      { id: 'a1', status: 'confirmed', colorId: '10', start: { dateTime: nowIso } },
-      { id: 'a2', status: 'confirmed', colorId: '11', start: { dateTime: nowIso } },
-    ]);
-
-    const res = await controller.getAppointmentStats();
-
-    expect(mockCalendarService.getEventsForRange).toHaveBeenCalledTimes(1);
-    expect(res.source).toBe('google_calendar');
-    expect(res.weekCount).toBe(1);
-    expect(res.monthCount).toBe(1);
-    expect(res.yearCount).toBe(1);
-    expect(res.monthlyBreakdown).toHaveLength(12);
-  });
-
-  it('returns graceful unavailable stats when Google Calendar fails', async () => {
-    mockCalendarService.getEventsForRange.mockRejectedValue(
-      new Error('Google authentication has not been initialized.'),
-    );
-
-    const res = await controller.getAppointmentStats();
-
-    expect(res.source).toBe('unavailable');
-    expect(res.weekCount).toBe(0);
-    expect(res.monthCount).toBe(0);
-    expect(res.yearCount).toBe(0);
-    expect(res.monthlyBreakdown).toHaveLength(12);
   });
 });

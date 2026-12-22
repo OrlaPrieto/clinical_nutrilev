@@ -17,6 +17,7 @@ import {
   ClinicalGoalType,
 } from '@shared/index';
 import { UpdateProgressDto } from './dto/update-progress.dto';
+import { computeConsultationStatsFromProgress } from './consultation-stats.util';
 
 function getChihuahuaNowISO(date: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -1377,6 +1378,8 @@ export class PatientService {
       ? Math.round((measuredLast30DaysCount / activePatients.length) * 100)
       : 0;
 
+    const consultationStats = computeConsultationStatsFromProgress(allProgress || []);
+
     return {
       summary: {
         totalPatients: totalAllPatients,
@@ -1401,8 +1404,9 @@ export class PatientService {
         packagesEndingSoonCount,
         staleFollowupCount,
         expiredMenusCount,
-        appointmentsThisWeekCount: 0,
+        appointmentsThisWeekCount: consultationStats.weekCount,
       },
+      consultationStats,
       demographics: {
         totalPatients: totalAllPatients,
         avgAge,

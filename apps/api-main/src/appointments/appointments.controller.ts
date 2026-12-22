@@ -14,15 +14,8 @@ import {
 import { GoogleCalendarService } from './google-calendar.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PatientAuthGuard } from '../common/guards/patient-auth.guard';
-import { AdminGuard } from '../common/guards/admin.guard';
 import { ConfigService } from '@nestjs/config';
 import { PatientService } from '../patients/patient.service';
-import {
-  AppointmentStatsResponse,
-  buildUnavailableAppointmentStats,
-  computeAppointmentStats,
-  getAppointmentStatsFetchRange,
-} from './appointment-stats.util';
 
 @Controller('api/appointments')
 export class AppointmentsController {
@@ -35,23 +28,6 @@ export class AppointmentsController {
     private readonly configService: ConfigService,
     private readonly patientService: PatientService,
   ) {}
-
-  /**
-   * Retrieves weekly, monthly, and yearly consultation counts for the nutritionist from Google Calendar.
-   */
-  @Get('stats')
-  @UseGuards(AdminGuard)
-  async getAppointmentStats(): Promise<AppointmentStatsResponse> {
-    const now = new Date();
-    try {
-      const { timeMin, timeMax } = getAppointmentStatsFetchRange(now);
-      const events = await this.calendarService.getEventsForRange(timeMin, timeMax);
-      return computeAppointmentStats(events, now);
-    } catch (error: any) {
-      this.logger.warn(`Unable to fetch appointment stats from Google Calendar: ${error.message}`);
-      return buildUnavailableAppointmentStats(now);
-    }
-  }
 
   /**
    * Retrieves the next upcoming appointment and the list of all upcoming package appointments for a patient.
