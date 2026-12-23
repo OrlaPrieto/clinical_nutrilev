@@ -741,6 +741,27 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   }
 
+  parseReplacementOption(raw: string): { emoji: string; name: string; amount: string } {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) {
+      return { emoji: '', name: '', amount: '' };
+    }
+
+    // Extract optional leading emoji cluster (e.g. "🌾 ", "🍚 ", "🥔 ")
+    const emojiMatch = trimmed.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s+(.*)$/u);
+    const emoji = emojiMatch ? emojiMatch[1] : '';
+    const rest = (emojiMatch ? emojiMatch[2] : trimmed).trim();
+
+    const colonIdx = rest.indexOf(':');
+    if (colonIdx === -1) {
+      return { emoji, name: rest, amount: '' };
+    }
+
+    const name = rest.slice(0, colonIdx).trim();
+    const amount = rest.slice(colonIdx + 1).trim();
+    return { emoji, name, amount };
+  }
+
   canReplace(ing: any): boolean {
     if (!ing) return false;
 
