@@ -110,5 +110,10 @@ describe('PortalPlanOrganism - Equivalents Modal Redesign', () => {
     expect(firstRow?.querySelector('[data-testid="equiv-item-whole"]')?.textContent?.trim()).toBe('1');
     expect(firstRow?.querySelector('[data-testid="equiv-item-fraction"]')?.textContent?.trim()).toBe('⅓');
     expect(firstRow?.querySelector('[data-testid="equiv-item-unit"]')?.textContent?.trim()).toBe('cucharadas');
+
+    const secondRow = el.querySelectorAll('[data-testid="equiv-item-amount"]')[1];
+    expect(secondRow?.querySelector('[data-testid="equiv-item-whole"]')?.textContent?.trim()).toBe('0.1');
+    expect(secondRow?.querySelector('[data-testid="equiv-item-unit"]')?.textContent?.trim()).toBe('tza');
+    expect(secondRow?.querySelector('[data-testid="equiv-item-note"]')?.textContent?.trim()).toBe('≈ 25g');
   });
 });

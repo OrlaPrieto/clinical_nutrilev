@@ -522,9 +522,9 @@
 
               @if (parsed.amount) {
                 <div data-testid="equiv-item-amount"
-                     class="shrink-0 pl-3.5 border-l border-nutri-border/[0.08] text-right min-w-[76px] flex flex-col items-end justify-center">
+                     class="shrink-0 pl-3.5 border-l border-nutri-border/[0.08] text-right min-w-[84px] flex flex-col items-end justify-center">
                   @if (parsed.whole || parsed.fraction) {
-                    <div class="inline-flex items-baseline justify-end tabular-nums leading-none">
+                    <div class="inline-flex items-baseline justify-end flex-wrap tabular-nums leading-none">
                       @if (parsed.whole) {
                         <span data-testid="equiv-item-whole"
                               class="text-base sm:text-lg font-extrabold text-nutri-text tracking-tight">
@@ -537,21 +537,18 @@
                           {{ parsed.fraction }}
                         </span>
                       }
+                      @if (parsed.unit) {
+                        <span data-testid="equiv-item-unit"
+                              class="ml-1 text-xs font-bold text-nutri-text/80">
+                          {{ parsed.unit }}
+                        </span>
+                      }
                     </div>
-                    @if (parsed.unit || parsed.note) {
-                      <div class="flex items-center justify-end gap-1 mt-1 leading-none">
-                        @if (parsed.unit) {
-                          <span data-testid="equiv-item-unit"
-                                class="text-[11px] font-semibold text-nutri-muted">
-                            {{ parsed.unit }}
-                          </span>
-                        }
-                        @if (parsed.note) {
-                          <span class="text-[10px] font-medium text-nutri-muted/75 tabular-nums">
-                            · {{ parsed.note }}
-                          </span>
-                        }
-                      </div>
+                    @if (parsed.note) {
+                      <span data-testid="equiv-item-note"
+                            class="mt-1 text-[11px] font-medium text-nutri-muted tabular-nums leading-none">
+                        ≈ {{ parsed.note }}
+                      </span>
                     }
                   } @else {
                     <span class="text-xs font-bold text-nutri-text tabular-nums leading-tight">
