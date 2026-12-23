@@ -1,13 +1,13 @@
 @if (showModal()) {
     <div class="fixed inset-0 z-[105] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-sm overscroll-contain animate-fade-in"
          (click)="closeModal()">
-        <div class="bg-nutri-surface text-nutri-text w-full sm:max-w-4xl h-[92vh] sm:h-[82vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-sheet border-t sm:border border-nutri-rose/15 dark:border-white/10 overflow-hidden flex flex-col animate-sheet-up"
+        <div class="bg-nutri-surface text-nutri-text w-full sm:max-w-4xl h-[92vh] sm:h-[82vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-sheet border-t sm:border border-emerald-600/15 dark:border-white/10 overflow-hidden flex flex-col animate-sheet-up"
              (click)="$event.stopPropagation()">
 
-            <!-- Warm Nutrilev Hero Header -->
+            <!-- Botanical Green Hero Header -->
             <div data-testid="condiments-hero-header"
                  class="relative px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-nutri-border/[0.08] shrink-0"
-                 style="background: var(--nutri-hero-mesh);">
+                 style="background: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 58%), radial-gradient(at 92% 14%, rgba(52, 211, 153, 0.10) 0px, transparent 54%);">
                 <!-- Drag Handle -->
                 <div class="pb-3 flex justify-center sm:hidden">
                     <div class="w-10 h-1 rounded-full bg-nutri-border/20"></div>
@@ -15,13 +15,14 @@
 
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-nutri-surface/90 border border-nutri-rose/15 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                        <div class="w-11 h-11 rounded-2xl bg-nutri-surface/90 border border-emerald-600/20 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5">
                             <img src="/images/illustrations/food-libres.webp"
                                  alt="Condimentos libres"
                                  class="w-full h-full object-contain" />
                         </div>
                         <div class="min-w-0">
-                            <span class="block text-[10px] font-bold uppercase tracking-widest text-nutri-rose">
+                            <span class="block text-[10px] font-bold uppercase tracking-widest"
+                                  style="color: var(--positive);">
                                 Especias e ingredientes sin calorías
                             </span>
                             <h3 class="text-lg font-extrabold text-nutri-text leading-tight truncate">
@@ -32,7 +33,7 @@
                     <button type="button"
                             (click)="closeModal()"
                             aria-label="Cerrar condimentos"
-                            class="w-9 h-9 rounded-full bg-nutri-surface/85 dark:bg-nutri-surface-elevated border border-nutri-border/[0.08] hover:border-nutri-rose/30 active:scale-90 flex items-center justify-center transition-all text-nutri-muted hover:text-nutri-text shrink-0 cursor-pointer">
+                            class="w-9 h-9 rounded-full bg-nutri-surface/85 dark:bg-nutri-surface-elevated border border-nutri-border/[0.08] hover:border-emerald-600/30 active:scale-90 flex items-center justify-center transition-all text-nutri-muted hover:text-nutri-text shrink-0 cursor-pointer">
                         <app-a-icon name="close" size="18px"></app-a-icon>
                     </button>
                 </div>
@@ -54,12 +55,12 @@
                                    (input)="onSearch($event)"
                                    type="text"
                                    placeholder="Buscar condimento..."
-                                   class="w-full h-11 pl-10 pr-10 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/70 rounded-2xl border border-nutri-border/[0.08] text-sm font-medium text-nutri-text outline-none focus:border-nutri-rose/40 focus:ring-2 focus:ring-nutri-rose/15 transition-all placeholder:text-nutri-muted">
+                                   class="w-full h-11 pl-10 pr-10 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/70 rounded-2xl border border-nutri-border/[0.08] text-sm font-medium text-nutri-text outline-none focus:border-emerald-600/40 focus:ring-2 focus:ring-emerald-500/15 transition-all placeholder:text-nutri-muted">
                             @if (searchTerm()) {
                                 <button type="button"
                                         (click)="clearSearch(searchInput)"
                                         aria-label="Limpiar búsqueda"
-                                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-nutri-muted hover:text-nutri-rose transition-colors cursor-pointer">
+                                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-nutri-muted hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">
                                     <app-a-icon name="cancel" size="18px"></app-a-icon>
                                 </button>
                             }
@@ -71,10 +72,10 @@
                                 <button type="button"
                                         (click)="selectCategory(cat.id)"
                                         [ngClass]="selectedCategory() === cat.id
-                                            ? 'text-white border-transparent shadow-pink-soft'
+                                            ? 'text-white border-transparent shadow-sm'
                                             : 'bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 text-nutri-muted hover:text-nutri-text border-nutri-border/[0.08]'"
                                         [style.background]="selectedCategory() === cat.id
-                                            ? 'linear-gradient(135deg, var(--nutri-gradient-from), var(--nutri-gradient-to))'
+                                            ? 'linear-gradient(135deg, #047857, #10b981)'
                                             : null"
                                         class="px-3.5 py-2 text-xs font-bold rounded-full border flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all select-none cursor-pointer shrink-0">
                                     <span>{{ cat.emoji }}</span>
@@ -98,16 +99,16 @@
                                     <div data-testid="condiment-card"
                                          (click)="selectCondiment(condiment)"
                                          [ngClass]="selectedCondiment()?.name === condiment.name
-                                             ? 'border-nutri-rose/40 bg-nutri-rose-extra/50 dark:bg-nutri-rose/10'
+                                             ? 'border-emerald-600/35 bg-emerald-500/[0.07] dark:bg-emerald-400/10'
                                              : 'bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'"
-                                         class="group/item flex items-center justify-between gap-2.5 px-3.5 py-3 border rounded-2xl hover:border-nutri-rose/30 transition-colors cursor-pointer">
+                                         class="group/item flex items-center justify-between gap-2.5 px-3.5 py-3 border rounded-2xl hover:border-emerald-600/30 transition-colors cursor-pointer">
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             <span class="w-9 h-9 rounded-xl bg-nutri-surface border border-nutri-border/[0.06] flex items-center justify-center text-lg shrink-0 shadow-xs"
                                                   aria-hidden="true">
                                                 {{ condiment.emoji }}
                                             </span>
                                             <div class="min-w-0">
-                                                <h4 class="text-[13px] sm:text-sm font-semibold text-nutri-text group-hover/item:text-nutri-rose transition-colors leading-snug break-words">
+                                                <h4 class="text-[13px] sm:text-sm font-semibold text-nutri-text group-hover/item:text-emerald-700 dark:group-hover/item:text-emerald-400 transition-colors leading-snug break-words">
                                                     {{ condiment.name }}
                                                 </h4>
                                                 @if (searchTerm()) {
@@ -127,7 +128,7 @@
                                         <button type="button"
                                                 (click)="selectCondiment(condiment); $event.stopPropagation()"
                                                 aria-label="Ver detalles del condimento"
-                                                class="w-8 h-8 rounded-xl bg-nutri-surface border border-nutri-border/[0.08] group-hover/item:border-nutri-rose/30 group-hover/item:text-nutri-rose flex items-center justify-center text-nutri-muted transition-colors shrink-0 active:scale-95 cursor-pointer">
+                                                class="w-8 h-8 rounded-xl bg-nutri-surface border border-nutri-border/[0.08] group-hover/item:border-emerald-600/30 group-hover/item:text-emerald-700 dark:group-hover/item:text-emerald-400 flex items-center justify-center text-nutri-muted transition-colors shrink-0 active:scale-95 cursor-pointer">
                                             <app-a-icon name="chevron_right" size="18px"></app-a-icon>
                                         </button>
                                     </div>
@@ -160,9 +161,9 @@
                         <div class="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
 
                             <!-- Selected Condiment Hero Card -->
-                            <div class="p-5 rounded-3xl border border-nutri-rose/15 text-center space-y-2"
-                                 style="background: var(--nutri-hero-mesh);">
-                                <div class="w-14 h-14 rounded-2xl bg-nutri-surface/90 border border-nutri-rose/15 flex items-center justify-center text-3xl mx-auto shadow-xs">
+                            <div class="p-5 rounded-3xl border border-emerald-600/20 text-center space-y-2"
+                                 style="background: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 58%), radial-gradient(at 92% 14%, rgba(52, 211, 153, 0.10) 0px, transparent 54%);">
+                                <div class="w-14 h-14 rounded-2xl bg-nutri-surface/90 border border-emerald-600/20 flex items-center justify-center text-3xl mx-auto shadow-xs">
                                     {{ detail.emoji }}
                                 </div>
                                 <h4 class="font-extrabold text-base text-nutri-text leading-snug">{{ detail.name }}</h4>
@@ -185,11 +186,13 @@
                             <!-- Tip / Recommended use -->
                             @if (detail.tip) {
                                 <div class="space-y-1.5">
-                                    <span class="text-[11px] font-bold text-nutri-rose inline-flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold inline-flex items-center gap-1.5"
+                                          style="color: var(--positive);">
                                         <app-a-icon name="lightbulb" size="15px"></app-a-icon>
                                         <span>Consejo clínico-culinario</span>
                                     </span>
-                                    <p class="text-xs sm:text-[13px] text-nutri-text font-medium leading-relaxed bg-nutri-rose-extra/60 dark:bg-nutri-rose/10 p-3.5 rounded-2xl border border-nutri-rose/20">
+                                    <p class="text-xs sm:text-[13px] text-nutri-text font-medium leading-relaxed p-3.5 rounded-2xl border border-emerald-600/20 dark:border-emerald-400/25"
+                                       style="background: var(--positive-soft);">
                                         {{ detail.tip }}
                                     </p>
                                 </div>
@@ -201,8 +204,8 @@
                              style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
                             <button type="button"
                                     (click)="closeDetail()"
-                                    class="w-full h-11 rounded-2xl text-white text-sm font-bold tracking-wide shadow-pink-soft hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
-                                    style="background: linear-gradient(135deg, var(--nutri-gradient-from), var(--nutri-gradient-to));">
+                                    class="w-full h-11 rounded-2xl text-white text-sm font-bold tracking-wide shadow-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+                                    style="background: linear-gradient(135deg, #047857, #10b981);">
                                 Entendido
                             </button>
                         </div>

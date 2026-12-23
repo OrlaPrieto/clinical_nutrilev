@@ -16,11 +16,14 @@ describe('FreeCondimentsModalComponent - Modern Nutrilev Redesign', () => {
     component = fixture.componentInstance;
   });
 
-  it('renders Nutrilev hero header and condiment cards for the active category', () => {
+  it('renders botanical green hero header and condiment cards without pink rose accents', () => {
     fixture.detectChanges();
 
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[data-testid="condiments-hero-header"]')).not.toBeNull();
+    const header = el.querySelector('[data-testid="condiments-hero-header"]');
+    expect(header).not.toBeNull();
+    expect(header?.innerHTML).not.toContain('text-nutri-rose');
+    expect(header?.innerHTML).toContain('var(--positive)');
 
     const cards = el.querySelectorAll('[data-testid="condiment-card"]');
     expect(cards.length).toBeGreaterThan(0);
