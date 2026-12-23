@@ -1,71 +1,82 @@
 @if (showModal()) {
     <div class="fixed inset-0 z-[105] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-sm overscroll-contain animate-fade-in"
          (click)="closeModal()">
-        <div class="bg-nutri-surface text-nutri-text w-full sm:max-w-4xl h-[92vh] sm:h-[82vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-sheet border-t sm:border border-nutri-border/[0.08] overflow-hidden flex flex-col animate-sheet-up"
+        <div class="bg-nutri-surface text-nutri-text w-full sm:max-w-4xl h-[92vh] sm:h-[82vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-sheet border-t sm:border border-nutri-rose/15 dark:border-white/10 overflow-hidden flex flex-col animate-sheet-up"
              (click)="$event.stopPropagation()">
 
-            <!-- Drag Handle -->
-            <div class="pt-3 pb-1 flex justify-center shrink-0 sm:hidden">
-                <div class="w-10 h-1.5 rounded-full bg-nutri-border/[0.16]"></div>
-            </div>
-
-            <!-- Header -->
-            <div class="px-5 pt-2 pb-4 border-b border-nutri-border/[0.08] flex items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/12 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-                        <app-a-icon name="dining" size="20px"></app-a-icon>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-nutri-text leading-tight truncate">Condimentos Libres</h3>
-                        <p class="text-xs font-medium text-nutri-muted mt-0.5 truncate">Especias e ingredientes sin calorías</p>
-                    </div>
+            <!-- Warm Nutrilev Hero Header -->
+            <div data-testid="condiments-hero-header"
+                 class="relative px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-nutri-border/[0.08] shrink-0"
+                 style="background: var(--nutri-hero-mesh);">
+                <!-- Drag Handle -->
+                <div class="pb-3 flex justify-center sm:hidden">
+                    <div class="w-10 h-1 rounded-full bg-nutri-border/20"></div>
                 </div>
-                <button type="button"
-                        (click)="closeModal()"
-                        aria-label="Cerrar condimentos"
-                        class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated active:scale-95 flex items-center justify-center transition-transform text-nutri-muted shrink-0 cursor-pointer">
-                    <app-a-icon name="close" size="20px"></app-a-icon>
-                </button>
+
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-nutri-surface/90 border border-nutri-rose/15 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                            <img src="/images/illustrations/food-libres.webp"
+                                 alt="Condimentos libres"
+                                 class="w-full h-full object-contain" />
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-widest text-nutri-rose">
+                                Especias e ingredientes sin calorías
+                            </span>
+                            <h3 class="text-lg font-extrabold text-nutri-text leading-tight truncate">
+                                Condimentos Libres
+                            </h3>
+                        </div>
+                    </div>
+                    <button type="button"
+                            (click)="closeModal()"
+                            aria-label="Cerrar condimentos"
+                            class="w-9 h-9 rounded-full bg-nutri-surface/85 dark:bg-nutri-surface-elevated border border-nutri-border/[0.08] hover:border-nutri-rose/30 active:scale-90 flex items-center justify-center transition-all text-nutri-muted hover:text-nutri-text shrink-0 cursor-pointer">
+                        <app-a-icon name="close" size="18px"></app-a-icon>
+                    </button>
+                </div>
             </div>
 
             <!-- Body Wrapper -->
             <div class="flex-1 overflow-hidden flex flex-col md:flex-row relative">
-                
+
                 <!-- Left Column: Search & Condiments List -->
-                <div class="flex-1 flex flex-col overflow-hidden p-6 md:p-8 space-y-6">
-                    
+                <div class="flex-1 flex flex-col overflow-hidden px-4 sm:px-6 md:px-7 pt-4 pb-5 space-y-3.5">
+
                     <!-- Search Input & Tabs Bar -->
-                    <div class="space-y-4 shrink-0">
+                    <div class="space-y-3 shrink-0">
                         <div class="relative w-full">
-                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-nutri-text/30 dark:text-white/20">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-nutri-muted">
                                 <app-a-icon name="search" size="18px"></app-a-icon>
                             </span>
                             <input #searchInput
                                    (input)="onSearch($event)"
-                                   type="text" 
-                                   placeholder="Buscar condimento..." 
-                                   class="w-full pl-11 pr-10 py-3.5 bg-nutri-bg dark:bg-white/5 rounded-2xl border border-nutri-rose/10 dark:border-white/10 text-sm font-semibold text-nutri-text dark:text-slate-200 outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all placeholder:text-nutri-text/30 dark:placeholder:text-white/20">
+                                   type="text"
+                                   placeholder="Buscar condimento..."
+                                   class="w-full h-11 pl-10 pr-10 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/70 rounded-2xl border border-nutri-border/[0.08] text-sm font-medium text-nutri-text outline-none focus:border-nutri-rose/40 focus:ring-2 focus:ring-nutri-rose/15 transition-all placeholder:text-nutri-muted">
                             @if (searchTerm()) {
-                                <button (click)="clearSearch(searchInput)" 
-                                        class="absolute inset-y-0 right-0 pr-4 flex items-center text-emerald-500/65 hover:text-emerald-500 transition-colors">
+                                <button type="button"
+                                        (click)="clearSearch(searchInput)"
+                                        aria-label="Limpiar búsqueda"
+                                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-nutri-muted hover:text-nutri-rose transition-colors cursor-pointer">
                                     <app-a-icon name="cancel" size="18px"></app-a-icon>
                                 </button>
                             }
                         </div>
 
                         <!-- Horizontal Scroll Category List -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-2 scroll-hide scroll-smooth scrollbar-thin">
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1 pr-4 scroll-hide scroll-smooth scrollbar-thin">
                             @for (cat of categories; track cat.id) {
-                                <button (click)="selectCategory(cat.id)"
-                                        [class.bg-emerald-500]="selectedCategory() === cat.id"
-                                        [class.text-white]="selectedCategory() === cat.id"
-                                        [class.bg-nutri-bg]="selectedCategory() !== cat.id"
-                                        [class.dark:bg-white/5]="selectedCategory() !== cat.id"
-                                        [class.text-nutri-text/60]="selectedCategory() !== cat.id"
-                                        [class.dark:text-slate-400]="selectedCategory() !== cat.id"
-                                        [class.border-emerald-500/20]="selectedCategory() === cat.id"
-                                        [class.border-emerald-500/5]="selectedCategory() !== cat.id"
-                                        class="px-4 py-2 text-xs font-bold rounded-full border flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all select-none">
+                                <button type="button"
+                                        (click)="selectCategory(cat.id)"
+                                        [ngClass]="selectedCategory() === cat.id
+                                            ? 'text-white border-transparent shadow-pink-soft'
+                                            : 'bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 text-nutri-muted hover:text-nutri-text border-nutri-border/[0.08]'"
+                                        [style.background]="selectedCategory() === cat.id
+                                            ? 'linear-gradient(135deg, var(--nutri-gradient-from), var(--nutri-gradient-to))'
+                                            : null"
+                                        class="px-3.5 py-2 text-xs font-bold rounded-full border flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all select-none cursor-pointer shrink-0">
                                     <span>{{ cat.emoji }}</span>
                                     <span>{{ cat.label }}</span>
                                 </button>
@@ -74,39 +85,50 @@
                     </div>
 
                     <!-- Condiments List Scroll Container -->
-                    <div class="flex-1 overflow-y-auto space-y-3 custom-scrollbar pr-1">
+                    <div class="flex-1 overflow-y-auto custom-scrollbar pr-0.5">
                         @if (filteredCondiments().length === 0) {
-                            <div class="flex flex-col items-center justify-center py-16 text-center opacity-40">
-                                <app-a-icon name="search_off" class="mb-4" size="large"></app-a-icon>
-                                <h4 class="font-bold serif">No encontramos condimentos</h4>
-                                <p class="text-[10px] uppercase font-black tracking-widest mt-2">Intenta buscar otra especia o hierba</p>
+                            <div class="flex flex-col items-center justify-center py-14 text-center space-y-2">
+                                <app-a-icon name="search_off" customClass="text-nutri-muted/40" size="36px"></app-a-icon>
+                                <h4 class="font-bold text-sm text-nutri-text">No encontramos condimentos</h4>
+                                <p class="text-xs text-nutri-muted">Intenta buscar otra especia o hierba</p>
                             </div>
                         } @else {
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pb-3">
                                 @for (condiment of filteredCondiments(); track condiment.name) {
-                                    <div (click)="selectCondiment(condiment)"
-                                         [class.border-emerald-500/30]="selectedCondiment()?.name === condiment.name"
-                                         [class.bg-emerald-500/[0.02]]="selectedCondiment()?.name === condiment.name"
-                                         class="group/item flex items-center justify-between p-4 bg-nutri-bg/20 dark:bg-white/1 border border-nutri-rose/5 dark:border-white/5 rounded-3xl hover:border-emerald-500/20 dark:hover:border-white/10 hover:bg-white dark:hover:bg-white/5 hover:shadow-lg hover:shadow-emerald-500/[0.02] transition-all duration-300 cursor-pointer">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-nutri-rose/10 dark:border-white/5 flex items-center justify-center text-xl shrink-0">
+                                    <div data-testid="condiment-card"
+                                         (click)="selectCondiment(condiment)"
+                                         [ngClass]="selectedCondiment()?.name === condiment.name
+                                             ? 'border-nutri-rose/40 bg-nutri-rose-extra/50 dark:bg-nutri-rose/10'
+                                             : 'bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 border-nutri-border/[0.08]'"
+                                         class="group/item flex items-center justify-between gap-2.5 px-3.5 py-3 border rounded-2xl hover:border-nutri-rose/30 transition-colors cursor-pointer">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span class="w-9 h-9 rounded-xl bg-nutri-surface border border-nutri-border/[0.06] flex items-center justify-center text-lg shrink-0 shadow-xs"
+                                                  aria-hidden="true">
                                                 {{ condiment.emoji }}
-                                            </div>
-                                            <div>
-                                                <h4 class="text-sm font-bold text-nutri-text dark:text-slate-200 group-hover/item:text-emerald-500 transition-colors leading-tight">{{ condiment.name }}</h4>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <h4 class="text-[13px] sm:text-sm font-semibold text-nutri-text group-hover/item:text-nutri-rose transition-colors leading-snug break-words">
+                                                    {{ condiment.name }}
+                                                </h4>
                                                 @if (searchTerm()) {
-                                                    <span class="inline-block px-1.5 py-0.5 mt-1 text-[7px] rounded-md font-extrabold uppercase tracking-widest text-white shrink-0" [style.background-color]="getCategoryColor(condiment.category)">
+                                                    <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] rounded-md font-bold uppercase tracking-wider text-white shrink-0"
+                                                          [style.background-color]="getCategoryColor(condiment.category)">
                                                         {{ condiment.category }}
                                                     </span>
                                                 } @else {
-                                                    <p class="text-[10px] text-nutri-text/40 dark:text-slate-500 mt-0.5 font-medium line-clamp-1 pr-2">{{ condiment.description }}</p>
+                                                    <p class="text-[11px] text-nutri-muted mt-0.5 font-medium line-clamp-1">
+                                                        {{ condiment.description }}
+                                                    </p>
                                                 }
                                             </div>
                                         </div>
-                                        
+
                                         <!-- Open Detail Action Button -->
-                                        <button class="w-9 h-9 rounded-xl bg-emerald-500/5 border border-emerald-500/10 group-hover/item:bg-emerald-500 group-hover/item:text-white flex items-center justify-center text-emerald-500 transition-all shrink-0 active:scale-95">
-                                            <app-a-icon name="arrow_forward" size="18px"></app-a-icon>
+                                        <button type="button"
+                                                (click)="selectCondiment(condiment); $event.stopPropagation()"
+                                                aria-label="Ver detalles del condimento"
+                                                class="w-8 h-8 rounded-xl bg-nutri-surface border border-nutri-border/[0.08] group-hover/item:border-nutri-rose/30 group-hover/item:text-nutri-rose flex items-center justify-center text-nutri-muted transition-colors shrink-0 active:scale-95 cursor-pointer">
+                                            <app-a-icon name="chevron_right" size="18px"></app-a-icon>
                                         </button>
                                     </div>
                                 }
@@ -116,65 +138,73 @@
                 </div>
 
                 <!-- Right Column: Condiment Detail Drawer -->
-                @if (selectedCondiment()) {
-                    <div class="absolute inset-0 md:relative md:inset-auto w-full md:w-80 border-t md:border-t-0 md:border-l border-emerald-500/10 dark:border-white/5 bg-white dark:bg-[#121212] z-50 flex flex-col overflow-hidden animate-slide-in-right">
-                        
-                        <!-- Detail Header (Back button on left, vector icon) -->
+                @if (selectedCondiment(); as detail) {
+                    <div data-testid="condiment-detail-drawer"
+                         class="absolute inset-0 md:relative md:inset-auto w-full md:w-80 border-t md:border-t-0 md:border-l border-nutri-border/[0.08] bg-nutri-surface z-50 flex flex-col overflow-hidden animate-slide-in-right">
+
+                        <!-- Detail Header -->
                         <div class="px-4 py-3.5 border-b border-nutri-border/[0.08] flex items-center gap-2.5 bg-nutri-surface shrink-0">
                             <button type="button"
                                     (click)="closeDetail()"
                                     aria-label="Volver a la lista"
-                                    class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated active:scale-95 flex items-center justify-center transition-transform text-nutri-text shrink-0 cursor-pointer">
-                                <app-a-icon name="arrow_back" size="20px"></app-a-icon>
+                                    class="w-9 h-9 rounded-full bg-nutri-surface-elevated border border-nutri-border/[0.08] active:scale-95 flex items-center justify-center transition-transform text-nutri-text shrink-0 cursor-pointer">
+                                <app-a-icon name="arrow_back" size="18px"></app-a-icon>
                             </button>
-                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                <app-a-icon name="info" size="20px"></app-a-icon>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm text-nutri-text leading-tight truncate">Detalles e Ideas</h4>
+                                <p class="text-[11px] text-nutri-muted truncate">Uso libre en tus platillos</p>
                             </div>
-                            <h4 class="font-bold text-base text-nutri-text leading-tight truncate">Detalles e Ideas</h4>
                         </div>
 
                         <!-- Detail Scroll Content -->
-                        <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-                            
-                            <!-- Selected Condiment Detail Card -->
-                            <div class="bg-nutri-bg/30 dark:bg-white/2 p-5 rounded-3xl border border-emerald-500/5 dark:border-white/5 text-center space-y-2">
-                                <div class="w-14 h-14 rounded-2xl bg-white dark:bg-white/5 border border-emerald-500/10 dark:border-white/10 flex items-center justify-center text-3xl mx-auto shadow-inner">
-                                    {{ selectedCondiment()?.emoji }}
+                        <div class="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
+
+                            <!-- Selected Condiment Hero Card -->
+                            <div class="p-5 rounded-3xl border border-nutri-rose/15 text-center space-y-2"
+                                 style="background: var(--nutri-hero-mesh);">
+                                <div class="w-14 h-14 rounded-2xl bg-nutri-surface/90 border border-nutri-rose/15 flex items-center justify-center text-3xl mx-auto shadow-xs">
+                                    {{ detail.emoji }}
                                 </div>
-                                <h4 class="font-bold text-base text-nutri-text dark:text-slate-200 serif leading-snug">{{ selectedCondiment()?.name }}</h4>
-                                <span class="inline-block px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-widest text-white rounded-full shadow-sm" [style.background-color]="getCategoryColor(selectedCondiment()!.category)">
-                                    {{ selectedCondiment()?.category }}
+                                <h4 class="font-extrabold text-base text-nutri-text leading-snug">{{ detail.name }}</h4>
+                                <span class="inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white rounded-full"
+                                      [style.background-color]="getCategoryColor(detail.category)">
+                                    {{ detail.category }}
                                 </span>
                             </div>
 
                             <!-- Description -->
-                            <div class="space-y-2">
-                                <label class="text-[10px] font-bold text-nutri-text/40 dark:text-slate-500 uppercase tracking-wider block">¿Qué aporta?</label>
-                                <p class="text-xs text-nutri-text/80 dark:text-slate-300 font-medium leading-relaxed bg-nutri-bg/20 dark:bg-white/1 p-4 rounded-2xl border border-nutri-rose/5">
-                                    {{ selectedCondiment()?.description }}
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-bold text-nutri-muted uppercase tracking-wider block">
+                                    ¿Qué aporta?
+                                </span>
+                                <p class="text-xs sm:text-[13px] text-nutri-text font-medium leading-relaxed bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 p-3.5 rounded-2xl border border-nutri-border/[0.08]">
+                                    {{ detail.description }}
                                 </p>
                             </div>
 
                             <!-- Tip / Recommended use -->
-                            @if (selectedCondiment()?.tip) {
-                                <div class="space-y-2">
-                                    <label class="text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
+                            @if (detail.tip) {
+                                <div class="space-y-1.5">
+                                    <span class="text-[11px] font-bold text-nutri-rose inline-flex items-center gap-1.5">
                                         <app-a-icon name="lightbulb" size="15px"></app-a-icon>
-                                        <span>Consejo Clínico-Culinario</span>
-                                    </label>
-                                    <p class="text-xs text-emerald-800 dark:text-emerald-300 font-bold leading-relaxed bg-emerald-500/5 dark:bg-emerald-500/5 p-4 rounded-2xl border border-emerald-500/10 shadow-inner">
-                                        {{ selectedCondiment()?.tip }}
+                                        <span>Consejo clínico-culinario</span>
+                                    </span>
+                                    <p class="text-xs sm:text-[13px] text-nutri-text font-medium leading-relaxed bg-nutri-rose-extra/60 dark:bg-nutri-rose/10 p-3.5 rounded-2xl border border-nutri-rose/20">
+                                        {{ detail.tip }}
                                     </p>
                                 </div>
                             }
                         </div>
 
                         <!-- Detail Footer -->
-                        <div class="p-4 border-t border-nutri-border/[0.08] bg-nutri-surface shrink-0 flex justify-end"
+                        <div class="px-5 pt-3 border-t border-nutri-border/[0.08] bg-nutri-surface shrink-0"
                              style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
-                            <app-a-button (onClick)="closeDetail()" label="Listo" variant="primary" size="lg"
-                                        customClass="!bg-emerald-500 hover:!bg-emerald-600 !border-emerald-500 !rounded-2xl active:scale-95 transition-all">
-                            </app-a-button>
+                            <button type="button"
+                                    (click)="closeDetail()"
+                                    class="w-full h-11 rounded-2xl text-white text-sm font-bold tracking-wide shadow-pink-soft hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+                                    style="background: linear-gradient(135deg, var(--nutri-gradient-from), var(--nutri-gradient-to));">
+                                Entendido
+                            </button>
                         </div>
                     </div>
                 }

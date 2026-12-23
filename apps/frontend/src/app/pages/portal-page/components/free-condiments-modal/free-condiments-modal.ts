@@ -1,13 +1,12 @@
 import { Component, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonComponent } from '../../../../shared/components/atoms/button/button';
 import { IconComponent } from '../../../../shared/components/atoms/icon/icon';
 import { FREE_CONDIMENTS_DATABASE, FreeCondiment } from '../../../../shared/data/free-condiments-db';
 
 @Component({
   selector: 'app-free-condiments-modal',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, IconComponent],
+  imports: [CommonModule, IconComponent],
   templateUrl: './free-condiments-modal.html',
   styleUrl: './free-condiments-modal.css',
   changeDetection: ChangeDetectionStrategy.OnPush
