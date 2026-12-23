@@ -17,6 +17,7 @@ describe('PatientService', () => {
     select: jest.fn().mockReturnThis(),
     insert: jest.fn().mockReturnThis(),
     update: jest.fn().mockReturnThis(),
+    upsert: jest.fn().mockResolvedValue({ error: null }),
     delete: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     ilike: jest.fn().mockReturnThis(),
@@ -45,6 +46,7 @@ describe('PatientService', () => {
     mockSupabaseClient.select.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.insert.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.update.mockReturnValue(mockSupabaseClient);
+    mockSupabaseClient.upsert.mockResolvedValue({ error: null });
     mockSupabaseClient.delete.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.eq.mockReturnValue(mockSupabaseClient);
     mockSupabaseClient.ilike.mockReturnValue(mockSupabaseClient);
@@ -196,6 +198,59 @@ describe('PatientService', () => {
       expect(result).toEqual({ success: true });
       expect(mockSupabaseClient.delete).toHaveBeenCalled();
       expect(mockSupabaseClient.eq).toHaveBeenCalledWith('email', 'test@test.com');
+    });
+  });
+
+  describe('getShoppingList cache versioning', () => {
+    it('regenerates legacy unversioned cached shopping_list arrays and persists versioned wrapper', async () => {
+      const legacyArray = [
+        { category: '🥦 VERDURAS Y HORTALIZAS', items: [{ icon: '🧅', name: 'Cebolla', amount: '1 pza', tip: '' }] },
+      ];
+      const freshCategories = [
+        ...legacyArray,
+        { category: '🥩 PROTEÍNAS Y CARNES', items: [{ icon: '🫘', name: 'Frijoles', amount: '1.5 tazas', tip: '' }] },
+      ];
+
+      mockSupabaseClient.maybeSingle.mockResolvedValueOnce({
+        data: { shopping_list: legacyArray, parsed_menu: { secciones: [{ nombre: 'Lunes' }] } },
+        error: null,
+      });
+
+      const aiGateway = (service as any).aiGatewayService as AiGatewayService;
+      const aiSpy = jest.spyOn(aiGateway, 'getShoppingList').mockResolvedValueOnce(freshCategories);
+
+      const res = await service.getShoppingList('https://example.com/menu.pdf');
+
+      expect(aiSpy).toHaveBeenCalledTimes(1);
+      expect(res).toEqual(freshCategories);
+      expect(mockSupabaseClient.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          menu_url: 'https://example.com/menu.pdf',
+          shopping_list: expect.objectContaining({
+            version: '2.0',
+            categories: freshCategories,
+          }),
+        }),
+      );
+    });
+
+    it('returns unwrapped categories array on cache HIT for version 2.0 shopping_list', async () => {
+      const v2Categories = [
+        { category: '🥩 PROTEÍNAS Y CARNES', items: [{ icon: '🫘', name: 'Frijoles', amount: '1.5 tazas', tip: '' }] },
+      ];
+
+      mockSupabaseClient.maybeSingle.mockResolvedValueOnce({
+        data: { shopping_list: { version: '2.0', categories: v2Categories }, parsed_menu: null },
+        error: null,
+      });
+
+      const aiGateway = (service as any).aiGatewayService as AiGatewayService;
+      const aiSpy = jest.spyOn(aiGateway, 'getShoppingList');
+
+      const res = await service.getShoppingList('https://example.com/menu-v2.pdf');
+
+      expect(aiSpy).not.toHaveBeenCalled();
+      expect(res).toEqual(v2Categories);
     });
   });
 });

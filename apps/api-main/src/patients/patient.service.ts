@@ -277,6 +277,21 @@ export class PatientService {
     return false;
   }
 
+  private readonly SHOPPING_LIST_CACHE_VERSION = '2.0';
+
+  private extractValidCachedShoppingList(raw: any): any[] | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null;
+    }
+    if (raw.version !== this.SHOPPING_LIST_CACHE_VERSION || !Array.isArray(raw.categories)) {
+      return null;
+    }
+    if (this.isShoppingListCorrupted(raw.categories)) {
+      return null;
+    }
+    return raw.categories;
+  }
+
   async getMenuCacheStatus(menuUrl: string): Promise<{ hasParsedMenu: boolean; hasShoppingList: boolean }> {
     if (!menuUrl) return { hasParsedMenu: false, hasShoppingList: false };
     const cleanMenuUrl = menuUrl.split('?')[0];
@@ -292,10 +307,7 @@ export class PatientService {
       Array.isArray(cached.parsed_menu.secciones) &&
       cached.parsed_menu.secciones.length > 0,
     );
-    const hasShoppingList = Boolean(
-      cached?.shopping_list &&
-      !this.isShoppingListCorrupted(cached.shopping_list),
-    );
+    const hasShoppingList = Boolean(this.extractValidCachedShoppingList(cached?.shopping_list));
     return { hasParsedMenu, hasShoppingList };
   }
 
@@ -320,13 +332,13 @@ export class PatientService {
           .eq('menu_url', cleanMenuUrl)
           .maybeSingle() as any;
 
-        const isCorrupted = cached?.shopping_list ? this.isShoppingListCorrupted(cached.shopping_list) : false;
-        if (!forceRefresh && cached && cached.shopping_list && !isCorrupted) {
-          console.log(`[ShoppingList] Cache HIT for menu URL: ${cleanMenuUrl}`);
-          return cached.shopping_list;
+        const validCachedCategories = this.extractValidCachedShoppingList(cached?.shopping_list);
+        if (!forceRefresh && validCachedCategories) {
+          console.log(`[ShoppingList] Cache HIT (v${this.SHOPPING_LIST_CACHE_VERSION}) for menu URL: ${cleanMenuUrl}`);
+          return validCachedCategories;
         }
-        if (isCorrupted) {
-          console.log(`[ShoppingList] Detected corrupted cached list (misclassified produce). Auto-regenerating for: ${cleanMenuUrl}`);
+        if (cached?.shopping_list && !validCachedCategories) {
+          console.log(`[ShoppingList] Stale or corrupted cached shopping_list detected. Auto-regenerating (v${this.SHOPPING_LIST_CACHE_VERSION}) for: ${cleanMenuUrl}`);
         }
 
         const cachedParsedMenu = !forceRefresh && cached?.parsed_menu ? cached.parsed_menu : undefined;
@@ -344,7 +356,10 @@ export class PatientService {
           console.log(`[ShoppingList] Successfully generated shopping list via AI for menu URL: ${cleanMenuUrl}`);
           const upsertPayload: Record<string, any> = {
             menu_url: cleanMenuUrl,
-            shopping_list: result,
+            shopping_list: {
+              version: this.SHOPPING_LIST_CACHE_VERSION,
+              categories: result,
+            },
           };
           if (cached?.parsed_menu && !forceRefresh) {
             upsertPayload.parsed_menu = cached.parsed_menu;

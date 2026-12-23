@@ -334,9 +334,11 @@ _SHOPPING_CATEGORY_RULES = {
             "jamon", "jamón", "pavo", "chorizo", "salchicha", "lomo", "arrachera",
             "sardina", "machaca", "queso panela", "queso cottage", "cottage",
             "queso oaxaca", "requeson", "requesón", "tofu", "suero de leche",
-            "proteina", "proteína", "whey", "frijoles", "lentejas", "queso",
+            "proteina", "proteína", "whey", "frijol", "frijoles", "lenteja",
+            "lentejas", "garbanzo", "garbanzos", "habas", "alubias", "edamame",
+            "soya", "queso",
         ],
-        "tip": "Elegir cortes magros y pechuga sin piel; jamón de pavo bajo en sodio."
+        "tip": "Elegir cortes magros, pechuga sin piel y leguminosas naturales sin sal añadida."
     },
     "🥦 VERDURAS Y HORTALIZAS": {
         "icon": "🥦",
@@ -365,11 +367,11 @@ _SHOPPING_CATEGORY_RULES = {
     "🍞 CEREALES Y TUBÉRCULOS": {
         "icon": "🍞",
         "keywords": [
-            "pan pita", "pan de caja", "pan", "bimbo", "nature own", "tortilla",
-            "tortillas", "avena", "quinoa", "arroz", "galletas de arroz",
-            "galletas habaneras", "galletas", "tostadas", "tostada", "pasta",
-            "tornillo", "coditos", "codito", "espagueti", "papa", "camote",
-            "granola", "all-bran", "cereal",
+            "pan pita", "pan de caja", "pan tostado", "bolillo", "pan", "bimbo",
+            "nature own", "tortilla", "tortillas", "avena", "quinoa", "arroz",
+            "galletas de arroz", "galletas habaneras", "galletas", "tostadas",
+            "tostada", "palomitas", "pasta", "tornillo", "coditos", "codito",
+            "espagueti", "papa", "camote", "granola", "all-bran", "cereal",
         ],
         "tip": "Preferir versiones 100% integrales y sin azúcares añadidos."
     },
@@ -386,9 +388,10 @@ _SHOPPING_CATEGORY_RULES = {
     "🥛 LÁCTEOS Y BEBIDAS": {
         "icon": "🥛",
         "keywords": [
-            "leche de coco", "bebida de coco", "leche", "yogur", "yogurt",
+            "leche de coco", "bebida de coco", "leche", "yogur", "yogurt", "yoghurt",
             "kefir", "kéfir", "te verde", "té verde", "te de", "té", "cafe",
-            "café", "agua de limon", "agua de limón", "bebida",
+            "café", "agua de jamaica", "jamaica", "agua de limon", "agua de limón",
+            "agua de horchata", "bebida",
         ],
         "tip": "Leche descremada o vegetal sin azúcar añadida; yogur griego natural."
     },
@@ -422,78 +425,96 @@ def _classify_ingredient_rule(name: str) -> tuple:
 def _is_plain_water(name: str) -> bool:
     norm = _normalize_text_for_match(name)
     return norm in {"agua", "agua natural", "beber agua", "beber agua natural", "agua simple"} or (
-        "agua natural" in norm and "limon" not in norm and "coco" not in norm
+        "agua natural" in norm and "limon" not in norm and "coco" not in norm and "jamaica" not in norm
     )
 
 
-def build_shopping_list_from_parsed_menu(parsed_menu: dict) -> list:
+_PREP_NOISE_PATTERNS = [
+    r"\b(?:previamente\s+)?(?:cocid[ao]s?|crud[ao]s?|en\s+crudo|pesar\s+en\s+crudo)\b",
+    r"\b(?:en\s+cubos|en\s+rodajas|en\s+tiras|en\s+cuadros|deshebrad[ao]s?|picad[ao]s?|rallad[ao]s?|rebanad[ao]s?|molido)\b",
+    r"\b(?:integrad[ao]s?|revuelt[ao]s?|untad[ao]s?|guisad[ao]s?|a\s+la\s+plancha|para\s+acompanar|para\s+acompañar|al\s+gusto)\b",
+    r"\bs/a\b|\bsin\s+azucar\b|\bsin\s+azúcar\b",
+]
+
+
+def _split_compound_ingredient_name(raw_name: str) -> list:
     """
-    Construye la lista de compras categorizada y consolidada directamente
-    a partir del menú estructurado en 0ms, sumando cantidades reales sin truncar.
+    Splits compound ingredient strings like 'lechuga, rábano, zanahoria' or 'brócoli y ejotes'
+    into individual items while preserving genuine multi-word names.
+    """
+    import re
+    cleaned = re.sub(r"\([^)]*\)", "", (raw_name or "")).strip()
+    if not cleaned:
+        return []
+
+    # Split on commas first, then on ' y ' / ' e ' when both sides look like standalone foods
+    comma_parts = [p.strip() for p in cleaned.split(",") if p.strip()]
+    results = []
+    for part in comma_parts:
+        subparts = [s.strip() for s in re.split(r"\s+(?:y|e)\s+", part, flags=re.IGNORECASE) if s.strip()]
+        if len(subparts) > 1 and all(len(s) >= 3 for s in subparts):
+            # Keep together if the second part is just a prep modifier (e.g. 'cocida y deshebrada')
+            prep_only = {"deshebrada", "deshebrado", "cocida", "cocido", "picada", "picado", "rallada", "rallado"}
+            if all(_normalize_text_for_match(s) in prep_only for s in subparts[1:]):
+                results.append(part)
+            else:
+                results.extend(subparts)
+        else:
+            results.append(part)
+    return results
+
+
+def _canonicalize_ingredient_name(raw_name: str) -> tuple:
+    """
+    Normalizes an ingredient into (canonical_key, display_name) so variants of the same
+    supermarket item (e.g. 'Frijoles de la olla integrados' and 'Frijoles graneados')
+    merge cleanly into one canonical item ('frijoles', 'Frijoles').
+    """
+    import re
+    norm = _normalize_text_for_match(raw_name)
+    if not norm:
+        return "", ""
+
+    # High-value synonym/family rules (order matters: more specific first)
+    canonical_rules = [
+        (r"\bfrijol(?:es)?\b", ("frijoles", "Frijoles")),
+        (r"\blentejas?\b", ("lentejas", "Lentejas")),
+        (r"\bgarbanzos?\b", ("garbanzos", "Garbanzos")),
+        (r"\bclaras?\s+de\s+huevo\b|\bclaras?\b", ("claras de huevo", "Claras de huevo")),
+        (r"\bhuevo(?:s)?\s+entero\b|\bhuevos?\b", ("huevo", "Huevo")),
+        (r"\bpechuga\b.*\bpollo\b|\bpollo\b.*\bpechuga\b|\bpechuga\s+deshebrada\b", ("pechuga de pollo", "Pechuga de pollo")),
+        (r"\bespinacas?\b", ("espinacas", "Espinacas")),
+        (r"\bagua\s+de\s+jamaica\b", ("agua de jamaica", "Agua de jamaica")),
+        (r"\bagua\s+de\s+limon\b", ("agua de limon", "Agua de limón")),
+    ]
+    for pattern, mapped in canonical_rules:
+        if re.search(pattern, norm):
+            return mapped
+
+    # Clean trailing prep noise while preserving meaningful product qualifiers
+    display = re.sub(r"\([^)]*\)", "", raw_name).strip()
+    for pat in _PREP_NOISE_PATTERNS:
+        display = re.sub(pat, "", display, flags=re.IGNORECASE)
+    display = re.sub(r"\s{2,}", " ", display).strip(" ,.-;:")
+    if not display:
+        display = raw_name.strip()
+
+    key = _normalize_text_for_match(display)
+    display_clean = display[0].upper() + display[1:] if display else ""
+    return key, display_clean
+
+
+def extract_canonical_ingredients(parsed_menu: dict) -> list:
+    """
+    Deterministically extracts 100% of ingredients from parsed_menu, splits compounds,
+    merges synonyms, aggregates exact amounts, and assigns stable IDs (ing_1, ing_2, ...).
     """
     if not parsed_menu or not isinstance(parsed_menu, dict):
         return []
 
-    categorized_items = {cat: {} for cat in _SHOPPING_CATEGORY_RULES}
+    by_key = {}
+    order = []
 
-    for sec in parsed_menu.get("secciones", []):
-        for meal in sec.get("tiempos_comida", []):
-            for ing in meal.get("ingredientes", []):
-                name = (ing.get("nombre") or "").strip()
-                amount = (ing.get("cantidad") or "").strip()
-                if not name or _is_plain_water(name):
-                    continue
-
-                matched_cat, matched_icon, matched_tip = _classify_ingredient_rule(name)
-                norm_key = name.strip().capitalize()
-
-                if norm_key not in categorized_items[matched_cat]:
-                    categorized_items[matched_cat][norm_key] = {
-                        "icon": matched_icon,
-                        "name": norm_key,
-                        "amounts": [amount] if amount else [],
-                        "tip": matched_tip
-                    }
-                else:
-                    if amount:
-                        categorized_items[matched_cat][norm_key]["amounts"].append(amount)
-
-    result_categories = []
-    for cat_name, items_dict in categorized_items.items():
-        if items_dict:
-            items_list = []
-            for _, data in items_dict.items():
-                items_list.append({
-                    "icon": data["icon"],
-                    "name": data["name"],
-                    "amount": _aggregate_amounts(data["amounts"]),
-                    "tip": data["tip"]
-                })
-            result_categories.append({
-                "category": cat_name,
-                "items": items_list
-            })
-
-    return result_categories
-
-
-def _ensure_shopping_list_completeness(ai_categories: list, parsed_menu: dict) -> list:
-    """
-    Verifies that no distinct ingredient from parsed_menu was dropped by the AI.
-    If any ingredient is missing, computes its aggregated amount deterministically
-    and inserts it into the corresponding category.
-    """
-    if not ai_categories or not parsed_menu:
-        return ai_categories
-
-    existing_names_norm = []
-    for cat in ai_categories:
-        for item in cat.get("items", []):
-            n = _normalize_text_for_match(item.get("name", ""))
-            if n:
-                existing_names_norm.append(n)
-
-    missing_by_cat = {}
     for sec in parsed_menu.get("secciones", []):
         for meal in sec.get("tiempos_comida", []):
             for ing in meal.get("ingredientes", []):
@@ -502,36 +523,175 @@ def _ensure_shopping_list_completeness(ai_categories: list, parsed_menu: dict) -
                 if not raw_name or _is_plain_water(raw_name):
                     continue
 
-                norm_ing = _normalize_text_for_match(raw_name)
-                # Check if ingredient core words already appear in AI output
-                tokens = [t for t in norm_ing.replace(",", " ").split() if len(t) > 3 and t not in {"taza", "tazas", "pieza", "piezas", "para", "peso", "crudo", "cocido", "cocida", "rallada", "rallado", "picado", "picada", "fresca", "fresco", "natural", "gusto"}]
-                already_covered = any(
-                    norm_ing in existing or existing in norm_ing or (tokens and any(tok in existing for tok in tokens))
-                    for existing in existing_names_norm
-                )
-                if already_covered:
-                    continue
+                parts = _split_compound_ingredient_name(raw_name)
+                is_split = len(parts) > 1
+                for part in parts:
+                    if not part or _is_plain_water(part):
+                        continue
+                    key, display = _canonicalize_ingredient_name(part)
+                    if not key:
+                        continue
+                    if key not in by_key:
+                        cat_name, icon, tip = _classify_ingredient_rule(display)
+                        by_key[key] = {
+                            "key": key,
+                            "name": display,
+                            "category": cat_name,
+                            "icon": icon,
+                            "tip": tip,
+                            "amounts": [],
+                        }
+                        order.append(key)
+                    # Only attach the exact amount if the ingredient wasn't split from a shared multi-item total
+                    if amount and not is_split:
+                        by_key[key]["amounts"].append(amount)
 
-                cat_name, icon, tip = _classify_ingredient_rule(raw_name)
-                key = raw_name.capitalize()
-                if key not in missing_by_cat:
-                    missing_by_cat[key] = {
-                        "category": cat_name,
-                        "icon": icon,
-                        "name": key,
-                        "amounts": [amount] if amount else [],
-                        "tip": tip,
-                    }
-                elif amount:
-                    missing_by_cat[key]["amounts"].append(amount)
+    canonical_list = []
+    for idx, key in enumerate(order, start=1):
+        entry = by_key[key]
+        canonical_list.append({
+            "id": f"ing_{idx}",
+            "key": entry["key"],
+            "name": entry["name"],
+            "amount": _aggregate_amounts(entry["amounts"]),
+            "category": entry["category"],
+            "icon": entry["icon"],
+            "tip": entry["tip"],
+        })
+    return canonical_list
 
-    if not missing_by_cat:
+
+def build_shopping_list_from_parsed_menu(parsed_menu: dict) -> list:
+    """
+    Construye la lista de compras categorizada y consolidada directamente
+    a partir del menú estructurado en 0ms, sumando cantidades reales sin truncar.
+    """
+    canonical_items = extract_canonical_ingredients(parsed_menu)
+    if not canonical_items:
+        return []
+
+    categorized_items = {cat: [] for cat in _SHOPPING_CATEGORY_RULES}
+    for item in canonical_items:
+        cat_name = item["category"]
+        if cat_name not in categorized_items:
+            categorized_items[cat_name] = []
+        categorized_items[cat_name].append({
+            "icon": item["icon"],
+            "name": item["name"],
+            "amount": item["amount"],
+            "tip": item["tip"],
+        })
+
+    return [
+        {"category": cat_name, "items": items_list}
+        for cat_name, items_list in categorized_items.items()
+        if items_list
+    ]
+
+
+_STOP_TOKENS_FOR_COVERAGE = {
+    "de", "la", "el", "en", "con", "sin", "para", "del", "los", "las", "al", "una", "uno",
+    "taza", "tazas", "pieza", "piezas", "pza", "pzas", "para", "peso", "crudo", "cruda",
+    "cocido", "cocida", "cocidos", "cocidas", "rallada", "rallado", "picado", "picada",
+    "fresca", "fresco", "frescos", "frescas", "natural", "naturales", "gusto", "olla",
+    "graneados", "integrados", "integradas", "entero", "entera", "enteros", "enteras",
+    "baby", "escolar", "light", "ligth", "cero", "horneadas", "horneado", "descremada",
+}
+
+
+def _extract_significant_tokens(norm_name: str) -> list:
+    import re
+    words = re.findall(r"[a-z0-9]+", norm_name)
+    sig = [w for w in words if len(w) >= 3 and w not in _STOP_TOKENS_FOR_COVERAGE]
+    return sig if sig else [w for w in words if len(w) >= 2]
+
+
+def _token_matches_whole_word(token: str, target_norm: str) -> bool:
+    """
+    Whole-word match with basic Spanish singular/plural tolerance (e.g. frijol <-> frijoles,
+    ejote <-> ejotes, fresa <-> fresas) — NEVER arbitrary substring match ('olla' in 'cebolla').
+    """
+    import re
+    candidates = {token}
+    if token.endswith("es") and len(token) > 4:
+        candidates.add(token[:-2])
+    if token.endswith("s") and len(token) > 3:
+        candidates.add(token[:-1])
+    else:
+        candidates.add(token + "s")
+        candidates.add(token + "es")
+
+    pattern = r"\b(?:" + "|".join(re.escape(c) for c in candidates) + r")\b"
+    return bool(re.search(pattern, target_norm))
+
+
+def _is_canonical_item_covered(canonical_item: dict, existing_names_norm: list) -> bool:
+    """
+    Returns True ONLY if ALL significant core tokens of the canonical ingredient appear
+    as whole words in at least one AI output item. Prevents false positives like:
+    - 'frijoles de la olla' matching 'cebolla'
+    - 'queso cottage' matching 'queso panela'
+    - 'pan tostado' matching 'tostadas horneadas'
+    - 'aceite en aerosol' matching 'aceite de oliva'
+    - 'salsa verde' matching 'manzana verde'
+    - 'agua de limon' matching 'agua de jamaica'
+    """
+    norm_ing = _normalize_text_for_match(canonical_item.get("name", ""))
+    if not norm_ing:
+        return True
+
+    sig_tokens = _extract_significant_tokens(norm_ing)
+    for existing in existing_names_norm:
+        if norm_ing == existing:
+            return True
+        if sig_tokens and all(_token_matches_whole_word(tok, existing) for tok in sig_tokens):
+            return True
+    return False
+
+
+def _ensure_shopping_list_completeness(
+    ai_categories: list,
+    parsed_menu: dict,
+    canonical_items: list = None,
+) -> list:
+    """
+    Verifies 100% coverage against canonical_items using exact source_ids first,
+    then strict whole-word core-token matching. Strips internal source_ids before returning.
+    """
+    if not ai_categories or not parsed_menu:
         return ai_categories
 
-    print(f"[ShoppingList AI] Coverage check recovered {len(missing_by_cat)} omitted ingredients: {list(missing_by_cat.keys())}")
+    if canonical_items is None:
+        canonical_items = extract_canonical_ingredients(parsed_menu)
+
+    covered_ids = set()
+    existing_names_norm = []
+    for cat in ai_categories:
+        for item in cat.get("items", []):
+            src_ids = item.pop("source_ids", None)
+            if isinstance(src_ids, list):
+                for sid in src_ids:
+                    if isinstance(sid, str):
+                        covered_ids.add(sid.strip())
+            n = _normalize_text_for_match(item.get("name", ""))
+            if n:
+                existing_names_norm.append(n)
+
+    missing_items = []
+    for c_item in canonical_items:
+        if c_item["id"] in covered_ids:
+            continue
+        if _is_canonical_item_covered(c_item, existing_names_norm):
+            continue
+        missing_items.append(c_item)
+
+    if not missing_items:
+        return ai_categories
+
+    print(f"[ShoppingList AI] Coverage check recovered {len(missing_items)} omitted ingredients: {[m['name'] for m in missing_items]}")
     cat_index = {c.get("category"): c for c in ai_categories if c.get("category")}
 
-    for _, info in missing_by_cat.items():
+    for info in missing_items:
         cat_name = info["category"]
         if cat_name not in cat_index:
             new_cat = {"category": cat_name, "items": []}
@@ -540,7 +700,7 @@ def _ensure_shopping_list_completeness(ai_categories: list, parsed_menu: dict) -
         cat_index[cat_name]["items"].append({
             "icon": info["icon"],
             "name": info["name"],
-            "amount": _aggregate_amounts(info["amounts"]),
+            "amount": info["amount"],
             "tip": info["tip"],
         })
 
@@ -549,34 +709,24 @@ def _ensure_shopping_list_completeness(ai_categories: list, parsed_menu: dict) -
 
 def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: str) -> list:
     """
-    Genera la lista de compras de alta precisión clínica con Gemini
-    alimentándole los ingredientes ya estructurados, con razonamiento habilitado
-    para sumas exactas, separación estricta de alimentos y verificación de cobertura.
+    Genera la lista de compras de alta precisión clínica con arquitectura híbrida:
+    1) Extracción y consolidación 100% determinista en Python con IDs únicos por alimento.
+    2) Gemini convierte a cantidades prácticas de súper, clasifica y redacta tips devolviendo source_ids.
+    3) Verificación matemática de cobertura al 100% (por source_ids y palabra completa).
     """
     if not parsed_menu or not isinstance(parsed_menu, dict):
         return []
 
-    # 1. Extract clean, compact ingredients from all sections
-    ingredient_lines = []
-    for sec in parsed_menu.get("secciones", []):
-        sec_name = sec.get("nombre", "Día")
-        for meal in sec.get("tiempos_comida", []):
-            meal_time = meal.get("tiempo", "Comida")
-            platillo = meal.get("platillo", "")
-            ings = meal.get("ingredientes", [])
-            ing_strs = [
-                f"{i.get('cantidad', '')} {i.get('nombre', '')}".strip()
-                for i in ings
-                if i.get('nombre') and not _is_plain_water(i.get('nombre'))
-            ]
-            if ing_strs:
-                ingredient_lines.append(f"- {sec_name} ({meal_time} - {platillo}): {', '.join(ing_strs)}")
-
-    if not ingredient_lines:
+    canonical_items = extract_canonical_ingredients(parsed_menu)
+    if not canonical_items:
         return []
 
+    ingredient_lines = [
+        f"- [{item['id']}] {item['name']} — {item['amount']}"
+        for item in canonical_items
+    ]
     ingredientes_str = "\n".join(ingredient_lines)
-    print(f"[ShoppingList AI] Structured meals with ingredients: {len(ingredient_lines)}")
+    print(f"[ShoppingList AI] Canonical ingredients prepared: {len(canonical_items)}")
 
     shopping_schema = {
         "type": "OBJECT",
@@ -598,11 +748,16 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                                 "type": "OBJECT",
                                 "properties": {
                                     "icon": {"type": "STRING", "description": "Un único emoji representativo del alimento."},
-                                    "name": {"type": "STRING", "description": "Nombre de UN SOLO alimento (ej. Pechuga de pollo, Espinacas, Lechuga, Avena, Quinoa). PROHIBIDO combinar dos alimentos distintos."},
-                                    "amount": {"type": "STRING", "description": "Suma matemática exacta consolidada para todo el plan (ej. '310 g', '2.75 piezas', '10 rebanadas')."},
-                                    "tip": {"type": "STRING", "description": "Consejo práctico de selección en el supermercado."}
+                                    "name": {"type": "STRING", "description": "Nombre limpio de UN SOLO alimento (ej. Pechuga de pollo, Frijoles, Espinacas, Lechuga, Avena). PROHIBIDO combinar dos alimentos distintos."},
+                                    "amount": {"type": "STRING", "description": "Cantidad práctica de compra en el supermercado (ej. '900 g', '1 bolsa (500 g)', '3 piezas')."},
+                                    "tip": {"type": "STRING", "description": "Consejo práctico de selección en el supermercado."},
+                                    "source_ids": {
+                                        "type": "ARRAY",
+                                        "items": {"type": "STRING"},
+                                        "description": "Lista exacta de IDs [ing_X] de la entrada cubiertos por este ítem."
+                                    }
                                 },
-                                "required": ["icon", "name", "amount", "tip"]
+                                "required": ["icon", "name", "amount", "tip", "source_ids"]
                             }
                         }
                     },
@@ -615,38 +770,37 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
 
     system_prompt = (
         "Eres un asistente experto en nutrición clínica y compras de supermercado inteligentes. "
-        "Tu tarea es consolidar con precisión matemática el 100% de los ingredientes del plan alimenticio "
-        "en formato JSON estricto, sin omitir ni fusionar alimentos distintos."
+        "Recibirás una lista pre-consolidada de ingredientes con IDs únicos [ing_1], [ing_2], etc. "
+        "Tu tarea es clasificar el 100% de los IDs en formato JSON estricto, convirtiendo cantidades "
+        "a unidades prácticas de supermercado sin omitir ni fusionar alimentos distintos."
     )
 
     prompt = f"""
-    Analiza la lista estructurada de comidas e ingredientes del plan del paciente:
-    
+    Clasifica y formatea el 100% de los siguientes ingredientes pre-consolidados del plan del paciente:
+
     {ingredientes_str}
-    
-    REGLAS CRÍTICAS DE CONSOLIDACIÓN:
-    1. **1 ALIMENTO = 1 ÍTEM (PROHIBIDO FUSIONAR ALIMENTOS DISTINTOS):**
-       - NUNCA combines dos alimentos diferentes en una misma línea (ej. PROHIBIDO "Avena y Quinoa", "Espinacas y lechuga", "Pepino y jícama", "Pimiento, cebolla y tomate").
-       - Cada verdura, fruta, cereal, proteína o semilla distinta debe tener su propio ítem independiente para que el paciente pueda tacharlo por separado en el súper.
-    2. **COBERTURA 100% (CERO OMISIONES):**
-       - Incluye TODOS los ingredientes sin excepción: guarniciones, verduras en ensaladas o paréntesis (brócoli, rábano, repollo morado, jícama, pepino, elote, ejotes), frutas (fresas, papaya, pera, durazno, melón), cereales (arroz, galletas de arroz, pan pita), aceites (aceite en aerosol, aceite de oliva), semillas/suplementos (chía, nuez de la india, almendras, proteína), hierbas/condimentos (limón, cilantro, albahaca, salsa) y bebidas preparadas (té verde, leche de coco).
-       - NO incluyas agua natural simple de hidratación en la lista de compras.
-    3. **CANTIDADES PRÁCTICAS DE SUPERMERCADO (SIN SUMAS LARGA NI DECIMALES RAROS):**
-       - NUNCA escribas cadenas largas con `+` (ej. PROHIBIDO `"1/4 pza + 1/4 pza + 1/2 pza..."`).
-       - Suma internamente todas las apariciones del mismo alimento y devuelve **UNA sola cantidad práctica de compra en el súper**:
-         - Frutas/verduras/huevos por pieza: redondea hacia arriba a piezas enteras prácticas (ej. `2.75` aguacates -> `"3 piezas"`, `1.5` plátanos -> `"2 piezas"`).
-         - Hojas y vegetales por tazas (espinacas, lechuga, brócoli, zanahoria): convierte a unidad de súper legible (ej. `"1 manojo (aprox. 250 g)"` o `"2 bolsas / 8 tazas"`).
-         - Carnes, quesos y granos: suma el peso total neto (ej. `"310 g"`, `"1.2 kg"`, `"1 paquete (10 reb.)"`).
-         - El campo `amount` debe ser corto y limpio (máximo ~25 caracteres).
+
+    REGLAS CRÍTICAS:
+    1. **COBERTURA 100% DE IDs (CERO OMISIONES):**
+       - CADA ID `[ing_X]` de la lista anterior DEBE aparecer en `source_ids` de exactamente un ítem de tu respuesta.
+       - Incluye sin excepción leguminosas (frijoles, lentejas, garbanzos), verduras, frutas, cereales, panes, lácteos, grasas, semillas, hierbas/condimentos y bebidas preparadas.
+    2. **1 ALIMENTO = 1 ÍTEM (PROHIBIDO FUSIONAR ALIMENTOS DISTINTOS):**
+       - NUNCA combines dos alimentos diferentes en una misma línea (ej. PROHIBIDO "Espinacas y lechuga", "Queso panela y cottage", "Pan tostado y tostadas").
+       - Solo agrupa dos IDs si son literalmente el mismo producto de supermercado.
+    3. **CANTIDADES PRÁCTICAS DE SUPERMERCADO:**
+       - Redondea piezas hacia arriba (ej. `2.75 piezas` -> `"3 piezas"`).
+       - Hojas/vegetales en tazas -> unidad práctica (ej. `"1 manojo"`, `"1 bolsa (250 g)"`).
+       - Carnes, quesos, granos y leguminosas -> peso o empaque práctico (ej. `"1 bolsa (500 g)"`, `"900 g"`).
+       - Campo `amount` corto y limpio (máximo ~25 caracteres), sin cadenas largas con `+`.
     4. **CLASIFICACIÓN ESTRICTA EN CATEGORÍAS:**
-       - 🥩 PROTEÍNAS Y CARNES
+       - 🥩 PROTEÍNAS Y CARNES (incluye carnes, pollo, pescado, huevo, quesos y leguminosas como frijoles, lentejas, garbanzos)
        - 🥦 VERDURAS Y HORTALIZAS
        - 🍎 FRUTAS FRESCAS
-       - 🍞 CEREALES Y TUBÉRCULOS
-       - 🥜 GRASAS Y SEMILLAS
-       - 🥛 LÁCTEOS Y BEBIDAS
-       - 🧂 DESPENSA Y CONDIMENTOS
-    5. **CONSEJOS PRÁCTICOS (`tip`):** Agrega una recomendación breve de compra fresca o lectura de etiquetas por producto.
+       - 🍞 CEREALES Y TUBÉRCULOS (panes, tortillas, tostadas, arroz, avena, pasta, papa, camote, palomitas)
+       - 🥜 GRASAS Y SEMILLAS (aguacate, aceites, mayonesa, crema, nueces, almendras, semillas)
+       - 🥛 LÁCTEOS Y BEBIDAS (leche, yogur, té, café, agua de jamaica, agua de limón)
+       - 🧂 DESPENSA Y CONDIMENTOS (cilantro, vinagre, orégano, especias, salsas)
+    5. **CONSEJOS PRÁCTICOS (`tip`):** Recomendación breve de compra fresca o lectura de etiquetas por producto.
     """
 
     import time
@@ -684,7 +838,7 @@ def generate_shopping_list_from_parsed_menu_ai(parsed_menu: dict, gemini_key: st
                 data = json.loads(text)
                 cats = data.get("categories", [])
                 if cats:
-                    cats = _ensure_shopping_list_completeness(cats, parsed_menu)
+                    cats = _ensure_shopping_list_completeness(cats, parsed_menu, canonical_items)
                     print(f"[ShoppingList AI] Successfully generated {len(cats)} categories with Gemini.")
                     return cats
             except Exception as e:
