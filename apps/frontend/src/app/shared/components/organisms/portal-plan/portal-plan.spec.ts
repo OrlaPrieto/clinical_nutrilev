@@ -36,39 +36,55 @@ describe('PortalPlanOrganism - Equivalents Modal Redesign', () => {
     component = fixture.componentInstance;
   });
 
-  it('parses replacement strings into emoji, food name, and highlighted quantity', () => {
-    expect(component.parseReplacementOption('🌾 Quinoa cocida: 0.2 tza')).toEqual({
-      emoji: '🌾',
-      name: 'Quinoa cocida',
-      amount: '0.2 tza',
+  it('parses replacement strings into emoji, food name, and structured typographic quantity parts', () => {
+    expect(component.parseReplacementOption('🫒 Aceite: 1 1/3 cucharadas')).toEqual({
+      emoji: '🫒',
+      name: 'Aceite',
+      amount: '1 1/3 cucharadas',
+      whole: '1',
+      fraction: '⅓',
+      unit: 'cucharadas',
+      note: '',
     });
 
     expect(component.parseReplacementOption('🍚 Arroz blanco o integral cocido: 0.1 tza (25g)')).toEqual({
       emoji: '🍚',
       name: 'Arroz blanco o integral cocido',
       amount: '0.1 tza (25g)',
+      whole: '0.1',
+      fraction: '',
+      unit: 'tza',
+      note: '25g',
     });
 
     expect(component.parseReplacementOption('Papa cocida: 1/4 pieza')).toEqual({
       emoji: '',
       name: 'Papa cocida',
       amount: '1/4 pieza',
+      whole: '',
+      fraction: '¼',
+      unit: 'pieza',
+      note: '',
     });
 
     expect(component.parseReplacementOption('Verdura libre al gusto')).toEqual({
       emoji: '',
       name: 'Verdura libre al gusto',
       amount: '',
+      whole: '',
+      fraction: '',
+      unit: '',
+      note: '',
     });
   });
 
-  it('renders Nutrilev-styled equivalents modal with prominent base and substitute quantity badges', () => {
+  it('renders Nutrilev-styled equivalents modal with modern typographic whole + fraction quantities', () => {
     component.selectedIngredientForReplacement.set({
       nombre: 'Arroz o pasta cocida',
       cantidad: '1 taza (140 g)',
       grupo: 'Cereales',
       reemplazos: [
-        '🌾 Quinoa cocida: 0.2 tza',
+        '🫒 Aceite vegetal: 1 1/3 cucharadas',
         '🍚 Arroz blanco o integral cocido: 0.1 tza (25g)',
         '🥔 Papa cocida o al horno: 1/4 pieza',
       ],
@@ -84,15 +100,15 @@ describe('PortalPlanOrganism - Equivalents Modal Redesign', () => {
     const names = Array.from(el.querySelectorAll('[data-testid="equiv-item-name"]')).map((n) =>
       n.textContent?.trim(),
     );
-    const amounts = Array.from(el.querySelectorAll('[data-testid="equiv-item-amount"]')).map((a) =>
-      a.textContent?.trim(),
-    );
-
     expect(names).toEqual([
-      'Quinoa cocida',
+      'Aceite vegetal',
       'Arroz blanco o integral cocido',
       'Papa cocida o al horno',
     ]);
-    expect(amounts).toEqual(['0.2 tza', '0.1 tza (25g)', '1/4 pieza']);
+
+    const firstRow = el.querySelectorAll('[data-testid="equiv-item-amount"]')[0];
+    expect(firstRow?.querySelector('[data-testid="equiv-item-whole"]')?.textContent?.trim()).toBe('1');
+    expect(firstRow?.querySelector('[data-testid="equiv-item-fraction"]')?.textContent?.trim()).toBe('⅓');
+    expect(firstRow?.querySelector('[data-testid="equiv-item-unit"]')?.textContent?.trim()).toBe('cucharadas');
   });
 });

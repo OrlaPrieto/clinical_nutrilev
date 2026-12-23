@@ -741,10 +741,18 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
     return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   }
 
-  parseReplacementOption(raw: string): { emoji: string; name: string; amount: string } {
+  parseReplacementOption(raw: string): {
+    emoji: string;
+    name: string;
+    amount: string;
+    whole: string;
+    fraction: string;
+    unit: string;
+    note: string;
+  } {
     const trimmed = (raw || '').trim();
     if (!trimmed) {
-      return { emoji: '', name: '', amount: '' };
+      return { emoji: '', name: '', amount: '', whole: '', fraction: '', unit: '', note: '' };
     }
 
     // Extract optional leading emoji cluster (e.g. "🌾 ", "🍚 ", "🥔 ")
@@ -754,12 +762,67 @@ export class PortalPlanOrganism implements OnInit, OnDestroy {
 
     const colonIdx = rest.indexOf(':');
     if (colonIdx === -1) {
-      return { emoji, name: rest, amount: '' };
+      return { emoji, name: rest, amount: '', whole: '', fraction: '', unit: '', note: '' };
     }
 
     const name = rest.slice(0, colonIdx).trim();
     const amount = rest.slice(colonIdx + 1).trim();
-    return { emoji, name, amount };
+
+    // Extract optional parenthetical note like "(25g)" or "(120 g)"
+    let note = '';
+    let coreAmount = amount;
+    const parenMatch = amount.match(/\(([^)]+)\)\s*$/);
+    if (parenMatch) {
+      note = parenMatch[1].trim();
+      coreAmount = amount.slice(0, parenMatch.index).trim();
+    }
+
+    const fractionMap: Record<string, string> = {
+      '1/2': '½',
+      '1/3': '⅓',
+      '2/3': '⅔',
+      '1/4': '¼',
+      '3/4': '¾',
+      '1/5': '⅕',
+      '2/5': '⅖',
+      '3/5': '⅗',
+      '4/5': '⅘',
+      '1/6': '⅙',
+      '5/6': '⅚',
+      '1/8': '⅛',
+      '3/8': '⅜',
+      '5/8': '⅝',
+      '7/8': '⅞',
+    };
+    const toTypographicFraction = (f: string) => fractionMap[f] || f;
+
+    let whole = '';
+    let fraction = '';
+    let unit = coreAmount;
+
+    // 1. Mixed number: e.g. "1 1/3 cucharadas"
+    const mixedMatch = coreAmount.match(/^(\d+)\s+(\d+\/\d+)\s*(.*)$/);
+    if (mixedMatch) {
+      whole = mixedMatch[1];
+      fraction = toTypographicFraction(mixedMatch[2]);
+      unit = mixedMatch[3].trim();
+    } else {
+      // 2. Pure fraction: e.g. "1/4 pieza"
+      const fracMatch = coreAmount.match(/^(\d+\/\d+)\s*(.*)$/);
+      if (fracMatch) {
+        fraction = toTypographicFraction(fracMatch[1]);
+        unit = fracMatch[2].trim();
+      } else {
+        // 3. Whole or decimal number: e.g. "0.1 tza", "30 g"
+        const numMatch = coreAmount.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+        if (numMatch) {
+          whole = numMatch[1];
+          unit = numMatch[2].trim();
+        }
+      }
+    }
+
+    return { emoji, name, amount, whole, fraction, unit, note };
   }
 
   canReplace(ing: any): boolean {
