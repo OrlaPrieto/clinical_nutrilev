@@ -4,68 +4,78 @@
         <div class="bg-nutri-surface text-nutri-text w-full sm:max-w-4xl h-[92vh] sm:h-[82vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-sheet border-t sm:border border-nutri-border/[0.08] overflow-hidden flex flex-col animate-sheet-up"
              (click)="$event.stopPropagation()">
 
-            <!-- Drag Handle -->
-            <div class="pt-3 pb-1 flex justify-center shrink-0 sm:hidden">
-                <div class="w-10 h-1.5 rounded-full bg-nutri-border/[0.16]"></div>
-            </div>
-
-            <!-- Header -->
-            <div class="px-5 pt-2 pb-4 border-b border-nutri-border/[0.08] flex items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-nutri-rose/10 flex items-center justify-center text-nutri-rose shrink-0">
-                        <app-a-icon name="menu_book" size="20px"></app-a-icon>
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-nutri-text leading-tight truncate">Equivalentes SMAE</h3>
-                        <p class="text-xs font-medium text-nutri-muted mt-0.5 truncate">Guía oficial de intercambio</p>
-                    </div>
+            <!-- Warm Nutrilev Hero Header -->
+            <div class="relative px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-nutri-border/[0.08] shrink-0"
+                 style="background: var(--nutri-hero-mesh);">
+                <!-- Drag Handle -->
+                <div class="pb-3 flex justify-center sm:hidden">
+                    <div class="w-10 h-1 rounded-full bg-nutri-border/20"></div>
                 </div>
-                <button type="button"
-                        (click)="closeModal()"
-                        aria-label="Cerrar equivalentes"
-                        class="touch-target w-11 h-11 rounded-full bg-nutri-surface-elevated active:scale-95 flex items-center justify-center transition-transform text-nutri-muted shrink-0 cursor-pointer">
-                    <app-a-icon name="close" size="20px"></app-a-icon>
-                </button>
+
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-nutri-surface/90 border border-nutri-rose/15 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                            <img [src]="getCategoryIllustration(selectedCategory())"
+                                 [alt]="selectedCategory()"
+                                 class="w-full h-full object-contain" />
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-widest text-nutri-rose">
+                                Guía oficial de intercambio
+                            </span>
+                            <h3 class="text-lg font-extrabold text-nutri-text leading-tight truncate">
+                                Equivalentes SMAE
+                            </h3>
+                        </div>
+                    </div>
+                    <button type="button"
+                            (click)="closeModal()"
+                            aria-label="Cerrar equivalentes"
+                            class="w-9 h-9 rounded-full bg-nutri-surface/85 dark:bg-nutri-surface-elevated border border-nutri-border/[0.08] hover:border-nutri-rose/30 active:scale-90 flex items-center justify-center transition-all text-nutri-muted hover:text-nutri-text shrink-0 cursor-pointer">
+                        <app-a-icon name="close" size="18px"></app-a-icon>
+                    </button>
+                </div>
             </div>
 
             <!-- Body Wrapper: Split Screen on larger viewports when calculator is open -->
             <div class="flex-1 overflow-hidden flex flex-col md:flex-row relative">
                 
                 <!-- Left Column: Search & Foods List -->
-                <div class="flex-1 flex flex-col overflow-hidden p-6 md:p-8 space-y-6">
+                <div class="flex-1 flex flex-col overflow-hidden px-4 sm:px-6 md:px-7 pt-4 pb-5 space-y-3.5">
                     
                     <!-- Search Input & Tabs Bar -->
-                    <div class="space-y-4 shrink-0">
+                    <div class="space-y-3 shrink-0">
                         <div class="relative w-full">
-                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-nutri-text/30 dark:text-white/20">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-nutri-muted">
                                 <app-a-icon name="search" size="18px"></app-a-icon>
                             </span>
                             <input #searchInput
                                    (input)="onSearch($event)"
                                    type="text" 
                                    placeholder="Buscar alimento..." 
-                                   class="w-full pl-11 pr-10 py-3.5 bg-nutri-bg dark:bg-white/5 rounded-2xl border border-nutri-rose/10 dark:border-white/10 text-sm font-semibold text-nutri-text dark:text-slate-200 outline-none focus:ring-2 focus:ring-nutri-rose/30 transition-all placeholder:text-nutri-text/30 dark:placeholder:text-white/20">
+                                   class="w-full h-11 pl-10 pr-10 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/70 rounded-2xl border border-nutri-border/[0.08] text-sm font-medium text-nutri-text outline-none focus:border-nutri-rose/40 focus:ring-2 focus:ring-nutri-rose/15 transition-all placeholder:text-nutri-muted">
                             @if (searchTerm()) {
-                                <button (click)="clearSearch(searchInput)" 
-                                        class="absolute inset-y-0 right-0 pr-4 flex items-center text-nutri-rose/65 hover:text-nutri-rose transition-colors">
+                                <button type="button"
+                                        (click)="clearSearch(searchInput)" 
+                                        aria-label="Limpiar búsqueda"
+                                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-nutri-muted hover:text-nutri-rose transition-colors cursor-pointer">
                                     <app-a-icon name="cancel" size="18px"></app-a-icon>
                                 </button>
                             }
                         </div>
 
                         <!-- Horizontal Scroll Category List -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-2 scroll-hide scroll-smooth scrollbar-thin">
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1 pr-4 scroll-hide scroll-smooth scrollbar-thin">
                             @for (cat of categories; track cat.id) {
-                                <button (click)="selectCategory(cat.id)"
-                                        [class.bg-nutri-rose]="selectedCategory() === cat.id"
-                                        [class.text-white]="selectedCategory() === cat.id"
-                                        [class.bg-nutri-bg]="selectedCategory() !== cat.id"
-                                        [class.dark:bg-white/5]="selectedCategory() !== cat.id"
-                                        [class.text-nutri-text/60]="selectedCategory() !== cat.id"
-                                        [class.dark:text-slate-400]="selectedCategory() !== cat.id"
-                                        [class.border-nutri-rose/20]="selectedCategory() === cat.id"
-                                        [class.border-nutri-rose/5]="selectedCategory() !== cat.id"
-                                        class="px-4 py-2 text-xs font-bold rounded-full border flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all select-none">
+                                <button type="button"
+                                        (click)="selectCategory(cat.id)"
+                                        [ngClass]="selectedCategory() === cat.id
+                                            ? 'text-white border-transparent shadow-pink-soft'
+                                            : 'bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 text-nutri-muted hover:text-nutri-text border-nutri-border/[0.08]'"
+                                        [style.background]="selectedCategory() === cat.id
+                                            ? 'linear-gradient(135deg, var(--nutri-gradient-from), var(--nutri-gradient-to))'
+                                            : null"
+                                        class="px-3.5 py-2 text-xs font-bold rounded-full border flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all select-none cursor-pointer shrink-0">
                                     <span>{{ cat.emoji }}</span>
                                     <span>{{ cat.label }}</span>
                                 </button>
@@ -74,40 +84,83 @@
                     </div>
 
                     <!-- Foods List Scroll Container -->
-                    <div class="flex-1 overflow-y-auto space-y-3 custom-scrollbar pr-1">
+                    <div class="flex-1 overflow-y-auto custom-scrollbar pr-0.5">
                         @if (filteredFoods().length === 0) {
-                            <div class="flex flex-col items-center justify-center py-16 text-center opacity-40">
-                                <app-a-icon name="search_off" class="mb-4" size="large"></app-a-icon>
-                                <h4 class="font-bold serif">No encontramos equivalencias</h4>
-                                <p class="text-[10px] uppercase font-black tracking-widest mt-2">Intenta buscar otro ingrediente</p>
+                            <div class="flex flex-col items-center justify-center py-14 text-center space-y-2">
+                                <app-a-icon name="search_off" customClass="text-nutri-muted/40" size="36px"></app-a-icon>
+                                <h4 class="font-bold text-sm text-nutri-text">No encontramos equivalencias</h4>
+                                <p class="text-xs text-nutri-muted">Intenta buscar otro ingrediente</p>
                             </div>
                         } @else {
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pb-3">
                                 @for (food of filteredFoods(); track food.name) {
-                                    <div class="group/item flex items-center justify-between p-4 bg-nutri-bg/20 dark:bg-white/1 border border-nutri-rose/5 dark:border-white/5 rounded-3xl hover:border-nutri-rose/20 dark:hover:border-white/10 hover:bg-white dark:hover:bg-white/5 hover:shadow-lg hover:shadow-nutri-rose/[0.02] transition-all duration-300">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-nutri-rose/10 dark:border-white/5 flex items-center justify-center text-xl shrink-0">
+                                    @let portion = parsePortionDisplay(food.equivalentPortion);
+                                    <div (click)="openCalculator(food)"
+                                         class="group/item flex items-center justify-between gap-2.5 px-3.5 py-3 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 border border-nutri-border/[0.08] rounded-2xl hover:border-nutri-rose/30 transition-colors cursor-pointer">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <span class="w-9 h-9 rounded-xl bg-nutri-surface border border-nutri-border/[0.06] flex items-center justify-center text-lg shrink-0 shadow-xs"
+                                                  aria-hidden="true">
                                                 {{ food.emoji }}
-                                            </div>
-                                            <div>
-                                                <h4 class="text-sm font-bold text-nutri-text dark:text-slate-200 group-hover/item:text-nutri-rose transition-colors leading-tight">{{ food.name }}</h4>
-                                                <p class="text-[11px] text-nutri-text/50 dark:text-slate-400 mt-0.5 font-medium flex flex-wrap items-center gap-x-1 gap-y-1">
-                                                    <span>Porción:</span>
-                                                    <span class="font-bold text-nutri-text dark:text-slate-300 mr-1">{{ food.equivalentPortion }}</span>
-                                                    @if (searchTerm()) {
-                                                        <span class="inline-block px-1.5 py-0.5 text-[8px] rounded-md font-extrabold uppercase tracking-widest text-white shrink-0 shadow-sm" [style.background-color]="getCategoryColor(food.category)">
-                                                            {{ food.category }}
-                                                        </span>
-                                                    }
-                                                </p>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <h4 class="text-[13px] sm:text-sm font-semibold text-nutri-text group-hover/item:text-nutri-rose transition-colors leading-snug break-words">
+                                                    {{ food.name }}
+                                                </h4>
+                                                @if (searchTerm()) {
+                                                    <span class="inline-block mt-1 px-1.5 py-0.5 text-[9px] rounded-md font-bold uppercase tracking-wider text-white shrink-0"
+                                                          [style.background-color]="getCategoryColor(food.category)">
+                                                        {{ food.category }}
+                                                    </span>
+                                                }
                                             </div>
                                         </div>
-                                        
-                                        <!-- Open Calculator Action Button -->
-                                        <button (click)="openCalculator(food)"
-                                                class="w-9 h-9 rounded-xl bg-nutri-rose/5 border border-nutri-rose/10 hover:bg-nutri-rose hover:text-white flex items-center justify-center text-nutri-rose transition-all shrink-0 active:scale-95">
-                                            <app-a-icon name="calculate" size="18px"></app-a-icon>
-                                        </button>
+
+                                        <div class="flex items-center gap-2.5 shrink-0">
+                                            <!-- Modern Typographic Portion Column -->
+                                            <div data-testid="smae-item-portion"
+                                                 class="pl-3 border-l border-nutri-border/[0.08] text-right min-w-[78px] flex flex-col items-end justify-center">
+                                                @if (portion.whole || portion.fraction) {
+                                                    <div class="inline-flex items-baseline justify-end flex-wrap tabular-nums leading-none">
+                                                        @if (portion.whole) {
+                                                            <span data-testid="smae-item-whole"
+                                                                  class="text-base font-extrabold text-nutri-text tracking-tight">
+                                                                {{ portion.whole }}
+                                                            </span>
+                                                        }
+                                                        @if (portion.fraction) {
+                                                            <span data-testid="smae-item-fraction"
+                                                                  [ngClass]="portion.whole ? 'ml-1 text-sm font-extrabold text-nutri-rose' : 'text-base font-extrabold text-nutri-rose'">
+                                                                {{ portion.fraction }}
+                                                            </span>
+                                                        }
+                                                        @if (portion.unit) {
+                                                            <span data-testid="smae-item-unit"
+                                                                  class="ml-1 text-[11px] sm:text-xs font-bold text-nutri-text/80">
+                                                                {{ portion.unit }}
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                    @if (portion.note) {
+                                                        <span data-testid="smae-item-note"
+                                                              class="mt-1 text-[11px] font-medium text-nutri-muted tabular-nums leading-none">
+                                                            ≈ {{ portion.note }}
+                                                        </span>
+                                                    }
+                                                } @else {
+                                                    <span class="text-xs font-bold text-nutri-text tabular-nums leading-tight">
+                                                        {{ food.equivalentPortion }}
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <!-- Open Calculator Action Button -->
+                                            <button type="button"
+                                                    (click)="openCalculator(food); $event.stopPropagation()"
+                                                    aria-label="Abrir conversor de porciones"
+                                                    class="w-8 h-8 rounded-xl bg-nutri-surface border border-nutri-border/[0.08] group-hover/item:border-nutri-rose/30 group-hover/item:text-nutri-rose flex items-center justify-center text-nutri-muted transition-colors shrink-0 active:scale-95 cursor-pointer">
+                                                <app-a-icon name="calculate" size="16px"></app-a-icon>
+                                            </button>
+                                        </div>
                                     </div>
                                 }
                             </div>
@@ -207,14 +260,32 @@
                                 </div>
                                 <div class="space-y-2">
                                     @for (rep of suggestedReplacements(); track rep.name) {
-                                        <div class="flex items-center justify-between p-3 bg-nutri-bg/10 dark:bg-white/1 border border-nutri-rose/5 dark:border-white/5 rounded-2xl">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-base">{{ rep.emoji }}</span>
-                                                <span class="text-xs font-bold text-nutri-text/80 dark:text-slate-300 line-clamp-1 pr-2">{{ rep.name }}</span>
+                                        @let repPortion = parsePortionDisplay(rep.scaledPortion);
+                                        <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 bg-nutri-bg/80 dark:bg-nutri-surface-elevated/60 border border-nutri-border/[0.08] rounded-2xl">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-base shrink-0">{{ rep.emoji }}</span>
+                                                <span class="text-xs font-semibold text-nutri-text line-clamp-2 leading-snug">{{ rep.name }}</span>
                                             </div>
-                                            <span class="text-xs font-black text-nutri-rose shrink-0 whitespace-nowrap bg-nutri-rose/5 dark:bg-rose-400/5 px-2.5 py-1 rounded-xl">
-                                                {{ rep.scaledPortion }}
-                                            </span>
+                                            <div class="shrink-0 pl-2.5 border-l border-nutri-border/[0.08] text-right flex flex-col items-end justify-center">
+                                                @if (repPortion.whole || repPortion.fraction) {
+                                                    <div class="inline-flex items-baseline justify-end tabular-nums leading-none">
+                                                        @if (repPortion.whole) {
+                                                            <span class="text-sm font-extrabold text-nutri-text">{{ repPortion.whole }}</span>
+                                                        }
+                                                        @if (repPortion.fraction) {
+                                                            <span [ngClass]="repPortion.whole ? 'ml-0.5 text-xs font-extrabold text-nutri-rose' : 'text-sm font-extrabold text-nutri-rose'">{{ repPortion.fraction }}</span>
+                                                        }
+                                                        @if (repPortion.unit) {
+                                                            <span class="ml-1 text-[11px] font-bold text-nutri-text/80">{{ repPortion.unit }}</span>
+                                                        }
+                                                    </div>
+                                                    @if (repPortion.note) {
+                                                        <span class="mt-0.5 text-[10px] font-medium text-nutri-muted tabular-nums leading-none">≈ {{ repPortion.note }}</span>
+                                                    }
+                                                } @else {
+                                                    <span class="text-xs font-bold text-nutri-text whitespace-nowrap">{{ rep.scaledPortion }}</span>
+                                                }
+                                            </div>
                                         </div>
                                     }
                                 </div>

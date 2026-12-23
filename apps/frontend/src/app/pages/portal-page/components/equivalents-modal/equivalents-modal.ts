@@ -227,6 +227,102 @@ export class EquivalentsModalComponent {
     this.calculatorQuantity.set(next);
   }
 
+  getCategoryIllustration(category: string): string {
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('verdura')) return '/images/illustrations/food-verduras.webp';
+    if (cat.includes('fruta')) return '/images/illustrations/food-frutas.webp';
+    if (cat.includes('cereal')) return '/images/illustrations/food-cereales.webp';
+    if (cat.includes('leguminosa')) return '/images/illustrations/food-leguminosas.webp';
+    if (cat.includes('aoa') || cat.includes('animal')) return '/images/illustrations/food-poa.webp';
+    if (cat.includes('lácteo') || cat.includes('lacteo')) return '/images/illustrations/food-lacteos.webp';
+    if (cat.includes('grasa')) return '/images/illustrations/food-grasas.webp';
+    return '/images/illustrations/food-libres.webp';
+  }
+
+  parsePortionDisplay(raw: string): {
+    raw: string;
+    whole: string;
+    fraction: string;
+    unit: string;
+    note: string;
+  } {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) {
+      return { raw: '', whole: '', fraction: '', unit: '', note: '' };
+    }
+
+    let note = '';
+    let coreAmount = trimmed;
+    const parenMatch = trimmed.match(/\(([^)]+)\)\s*$/);
+    if (parenMatch) {
+      note = parenMatch[1].trim();
+      coreAmount = trimmed.slice(0, parenMatch.index).trim();
+    }
+
+    const fractionMap: Record<string, string> = {
+      '1/2': '½',
+      '1/3': '⅓',
+      '2/3': '⅔',
+      '1/4': '¼',
+      '3/4': '¾',
+      '1/5': '⅕',
+      '2/5': '⅖',
+      '3/5': '⅗',
+      '4/5': '⅘',
+      '1/6': '⅙',
+      '5/6': '⅚',
+      '1/8': '⅛',
+      '3/8': '⅜',
+      '5/8': '⅝',
+      '7/8': '⅞',
+    };
+    const toTypographicFraction = (f: string) => fractionMap[f] || f;
+
+    let whole = '';
+    let fraction = '';
+    let unit = coreAmount;
+
+    // 1. Mixed number: e.g. "1 1/3 cucharadas"
+    const mixedMatch = coreAmount.match(/^(\d+)\s+(\d+\/\d+)\s*(.*)$/);
+    if (mixedMatch) {
+      whole = mixedMatch[1];
+      fraction = toTypographicFraction(mixedMatch[2]);
+      unit = mixedMatch[3].trim();
+    } else {
+      // 2. Pure fraction: e.g. "1/2 taza"
+      const fracMatch = coreAmount.match(/^(\d+\/\d+)\s*(.*)$/);
+      if (fracMatch) {
+        fraction = toTypographicFraction(fracMatch[1]);
+        unit = fracMatch[2].trim();
+      } else {
+        // 3. Whole or decimal number (convert .5 / .25 / .75 / .33 / .67 cleanly to typographic fractions)
+        const numMatch = coreAmount.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+        if (numMatch) {
+          const numStr = numMatch[1].replace(',', '.');
+          unit = numMatch[2].trim();
+          const numVal = Number(numStr);
+          const intPart = Math.floor(numVal);
+          const decPart = Math.round((numVal - intPart) * 100) / 100;
+          const decimalFractionMap: Record<number, string> = {
+            0.25: '¼',
+            0.33: '⅓',
+            0.5: '½',
+            0.67: '⅔',
+            0.75: '¾',
+          };
+          if (decPart > 0 && decimalFractionMap[decPart]) {
+            whole = intPart > 0 ? String(intPart) : '';
+            fraction = decimalFractionMap[decPart];
+          } else {
+            whole = numStr;
+          }
+        }
+      }
+    }
+
+    return { raw: trimmed, whole, fraction, unit, note };
+  }
+
   getCategoryColor(category: string): string {
     const cat = category.toLowerCase();
     if (cat.includes('verduras')) return '#4caf50'; // Green
